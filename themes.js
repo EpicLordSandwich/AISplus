@@ -300,6 +300,7 @@ const FONTS = [
 
   function normalize(s, localAvatar) {
     s = s || {};
+    if (s.theme === 'aqua') s = Object.assign({}, s, { theme: 'liquidglass' }); // migrácia: Aqua → Tekuté sklo
     let links;
     if (Array.isArray(s.links)) links = s.links.map(cleanLink).filter(Boolean);
     else {                                   // predvolené + migrácia zo staršieho nastavenia "docs"

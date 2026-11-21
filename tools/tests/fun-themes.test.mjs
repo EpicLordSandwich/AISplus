@@ -19,7 +19,7 @@ function topRules(css) {
     buf += ch;
   }
   assert.equal(depth, 0, 'nevyvážené zátvorky');
-  return out;
+  return out.flatMap(([s, b]) => (s.startsWith('@') ? topRules(b) : [[s, b]]));
 }
 // Rozdelí zoznam selektorov na čiarkách mimo zátvoriek.
 function splitSelectors(sel) {
@@ -56,11 +56,14 @@ test('palety štýlových tém sú platné', () => {
   }
 });
 
-test('štýlové témy majú jeden pevný režim', () => {
+const DUAL = ['lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'material', 'nostalgia'];
+
+test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   for (const id of ids) {
     const t = BU.THEMES[id];
-    if (id === 'nostalgia') {
-      assert.equal(t.mode, undefined, id);
+    if (DUAL.includes(id)) {
+      assert.equal(t.mode, undefined, id + ' nemá mať pevný režim');
+      assert.ok(t.dark && t.light, id + ' potrebuje obe palety');
       for (const mode of ['dark', 'light']) assert.equal(BU.compute({ theme: id, mode }).mode, mode, id);
       continue;
     }
@@ -69,7 +72,25 @@ test('štýlové témy majú jeden pevný režim', () => {
   }
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'aqua', 'newspaper', 'dos']) {
+test('aqua sa migruje na liquidglass', () => {
+  assert.equal(BU.normalize({ theme: 'aqua' }).theme, 'liquidglass');
+  assert.equal(BU.THEMES.aqua, undefined);
+});
+
+test('liquidglass má zálohy pre @supports a prefers-reduced-transparency', () => {
+  const css = BU.THEMES.liquidglass.css;
+  assert.match(css, /@supports not \(\(backdrop-filter/);
+  assert.match(css, /@media \(prefers-reduced-transparency: reduce\)/);
+});
+
+test('lisa: dither bez skutočnej šedej a titulok s pásikmi', () => {
+  const css = BU.THEMES.lisa.css;
+  assert.match(css, /conic-gradient/);
+  assert.match(css, /repeating-linear-gradient\(0deg, var\(--lf\) 0 1px, var\(--lb\) 1px 3px\)/);
+  assert.ok(!/#(?!000000|ffffff)[0-9a-f]{6}\b/i.test(css), 'lisa smie používať len čiernu a bielu');
+});
+
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'aero', 'xmb', 'material']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');
