@@ -41,16 +41,6 @@
       dark:  P('#151c24', '#1b2430', '#232e3d', '#2d3a4d', '#3a4a60', '#e6edf5', '#9fb0c8', '#7fb2ff', '#4a90d9', '#7fb8ff', '#e0a73e', '#ff8a7a'),
       light: P('#e6edf5', '#f0f4fa', '#ffffff', '#e2eaf4', '#c8d4e4', '#1b2430', '#4d5f78', '#2a6bb0', '#2f6fe0', '#2769df', '#98641a', '#c93a3a'),
     },
-    lime: {
-      name: 'Zelenkastý', tagline: 'Tmavý s limetkovým akcentom', radius: 10, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#1ebd56', '#1db954', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#eef5ee', '#f6faf6', '#ffffff', '#eaf2ea', '#d3e0d5', '#17211a', '#56655a', '#147c3b', '#15803d', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
-    pink: {
-      name: 'Ružová', tagline: 'Jemná ružová v tmavom aj svetlom', radius: 12, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#f57bba', '#f472b6', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#fbeef4', '#fdf6f9', '#ffffff', '#f7e8ef', '#ecd3de', '#2a1620', '#6d5560', '#be185d', '#be185d', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
   mtf: {
       name: 'MTF', tagline: 'Materiálovotechnologická fakulta', radius: 12, font: '', group: 'stu', bar: { color: '#E72B1E', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#f18585', '#ff6b6b', '#5b9bf0', '#e0a73e', '#e8756c'),
@@ -91,28 +81,8 @@
       dark:  P('#000000', '#000000', '#0a0a0a', '#141414', '#ffffff', '#ffffff', '#ffffff', '#66ccff', '#66ccff', '#66ccff', '#ffcc00', '#ff6666'),
       light: P('#ffffff', '#ffffff', '#f5f5f5', '#eaeaea', '#000000', '#000000', '#000000', '#0000cc', '#0000cc', '#0000cc', '#8a5a00', '#9d0006'),
     },
-  pastelYellow: {
-      name: 'Pastelová žltá', tagline: 'Jemná žltá', radius: 12, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#d4c040', '#e8d44d', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#fffbe6', '#fffdf2', '#ffffff', '#fff8d6', '#f0e6a8', '#3a3310', '#6b6330', '#817000', '#af8f0a', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
-  pastelRed: {
-      name: 'Pastelová červená', tagline: 'Jemná červená', radius: 12, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#e08e8e', '#e88a8a', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#fff0f0', '#fff5f5', '#ffffff', '#ffe0e0', '#f0a8a8', '#3a1010', '#6b3030', '#b04040', '#c95454', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
-  pastelBlue: {
-      name: 'Pastelová modrá', tagline: 'Jemná modrá', radius: 12, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#7ca7dd', '#8ab4e8', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#f0f5ff', '#f5f8ff', '#ffffff', '#e0eaff', '#a8bcf0', '#10183a', '#30406b', '#4060b0', '#5474c9', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
-  pastelOrange: {
-      name: 'Pastelová oranžová', tagline: 'Jemná oranžová', radius: 12, font: '', group: 'pastel',
-      dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#da9466', '#e8a87a', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#fff5ee', '#fff8f2', '#ffffff', '#ffe8d6', '#f0c4a8', '#3a1a10', '#6b3a30', '#9e5639', '#c97454', '#1d6fd0', '#8a5a00', '#b3261e'),
-    },
-  pastelPurple: {
-      name: 'Pastelová fialová', tagline: 'Jemná fialová', radius: 12, font: '', group: 'pastel',
+  pastel: {
+      name: 'Pastelová (vlastná farba)', tagline: 'Vyber farbu – paleta sa dopočíta', radius: 12, font: '', group: 'pastel',
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#b596e2', '#b48ae8', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#f5f0ff', '#f8f5ff', '#ffffff', '#e8e0ff', '#c4b0f0', '#1a103a', '#40306b', '#7050b0', '#8464c9', '#1d6fd0', '#8a5a00', '#b3261e'),
     },
@@ -127,6 +97,7 @@ const FONTS = [
   const DEFAULTS = {
     theme: 'classic',
     mode: 'dark', // dark | light | auto
+    pastel: '#be185d', // farba, z ktorej sa odvodí paleta pastelovej témy
     custom: { accent: '', link: '', radius: '', font: '' },
     avatar: { mode: 'original', dataUrl: '', url: '' }, // custom (dataUrl) | url (obrázok z odkazu) | original
     nick: '', // lokálna prezývka (len lokálne, nesyncuje sa)
@@ -372,6 +343,7 @@ const FONTS = [
     return {
       theme: s.theme && s.theme.startsWith('c-') ? s.theme : (THEMES[s.theme] ? s.theme : DEFAULTS.theme),
       mode: ['dark', 'light', 'auto'].includes(s.mode) ? s.mode : DEFAULTS.mode,
+      pastel: HEX.test(s.pastel) ? String(s.pastel).toLowerCase() : DEFAULTS.pastel,
       custom: Object.assign({}, DEFAULTS.custom, s.custom && typeof s.custom === 'object' ? s.custom : {}),
       avatar,
       nick: String(s.nick || '').trim().slice(0, 40),
@@ -446,6 +418,35 @@ const FONTS = [
     if (x == null || y == null) return null;
     return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
+  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const rgbHex = (c) => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
+  const blend = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  function readable(fg, bg, target) {
+    const lightBg = luminance(bg) > 0.18;
+    for (let i = 0; i <= 20; i++) {
+      const cand = blend(fg, lightBg ? '#000000' : '#ffffff', i / 20);
+      if (contrastRatio(cand, bg) >= target) return cand;
+    }
+    return lightBg ? '#000000' : '#ffffff';
+  }
+  function pastelPalette(hex, dark) {
+    const base = HEX.test(hex) ? String(hex).toLowerCase() : DEFAULTS.pastel;
+    if (dark) {
+      const bg0 = blend(base, '#000000', .93), bg = blend(base, '#000000', .90);
+      const bg2 = blend(base, '#000000', .85), bg3 = blend(base, '#000000', .80);
+      const border = blend(base, '#ffffff', .22);
+      return P(bg0, bg, bg2, bg3, border,
+        readable(blend(base, '#ffffff', .72), bg, 4.5), readable(blend(base, '#ffffff', .42), bg, 4.5),
+        readable(blend(base, '#ffffff', .85), bg, 4.5), readable(base, bg, 3),
+        readable('#5b9bf0', bg, 4.5), readable('#e0a73e', bg, 4.5), readable('#e8756c', bg, 4.5));
+    }
+    const bg0 = blend(base, '#ffffff', .90), bg = blend(base, '#ffffff', .95);
+    const bg2 = '#ffffff', bg3 = blend(base, '#ffffff', .86), border = blend(base, '#ffffff', .70);
+    return P(bg0, bg, bg2, bg3, border,
+      readable(blend(base, '#000000', .55), bg, 4.5), readable(blend(base, '#000000', .35), bg, 4.5),
+      readable(blend(base, '#000000', .75), bg, 4.5), readable(base, bg, 3),
+      readable('#1d6fd0', bg, 4.5), readable('#8a5a00', bg, 4.5), readable('#b3261e', bg, 4.5));
+  }
 
   // Zo stavu nastavení spočíta všetky CSS premenné.
   /** Zo stavu nastavení spočíta všetky CSS premenné. @param {any} raw @returns {object} */
@@ -454,7 +455,7 @@ const FONTS = [
     const t = getTheme(s.theme, s.customThemes) || THEMES[DEFAULTS.theme];
     const mode = t.mode || resolveMode(s.mode);
     const dark = mode === 'dark';
-    const p = Object.assign({}, t[mode]);
+    let p = s.theme === 'pastel' ? pastelPalette(s.pastel, dark) : Object.assign({}, t[mode]);
 
     if (s.custom.accent && HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
     if (s.custom.link && HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();
@@ -509,7 +510,7 @@ const FONTS = [
   function hasStorage() {
     return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.sync;
   }
-  const SYNC_KEYS = ['theme', 'mode', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
+  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
   const SYNC_CORE = 'bu:sync:core';
   const SYNC_SNIP = 'bu:sync:snip:';
   const SYNC_THEME = 'bu:sync:theme:';
@@ -518,7 +519,7 @@ const FONTS = [
 
   function coreOf(n) {
     const o = {};
-    for (const k of ['theme', 'mode', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
+    for (const k of ['theme', 'mode', 'pastel', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
     return o;
   }
   function toSyncItems(n) {

@@ -6,7 +6,8 @@ Unofficial. Not affiliated with STU.
 
 ## Features
 
-- Themes (20+), light/dark/auto mode, custom accent/link/radius/font
+- Themes, light/dark/auto mode, custom accent/link/radius/font
+- Pastelová téma: vyberieš farbu pri výbere témy a paleta sa dopočíta s WCAG kontrastom
 - Špeciálne témy s pevným režimom a vlastnou CSS vrstvou: Retro XP, Retro 95, Game Boy, Aqua sklo, Noviny (svetlé); Jantárový terminál, CRT, C64, DOS, Synthwave (tmavé)
 - Nostalgia: stránka vyzerá ako pri vypnutom betterAIS; výnimky sú bordová hlavička s tlačidlami a panel „Osobná administratíva" (svetlý aj tmavý režim)
 - Custom nickname and profile picture (file/URL/original)

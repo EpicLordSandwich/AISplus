@@ -58,5 +58,17 @@ eq(/\/auth\/img\.png/.test(BU.sanitizeCss('.x{background:url(/auth/img.png)}')),
 eq(/evil\.example/.test(BU.sanitizeCss('.x{background:URL(  "HTTPS://evil.example/p.png"  )}')), false, 'sanitizeCss: uppercase/quoted remote url removed');
 eq(JSON.stringify(Object.keys(BU.normalize({ extra: { interval: 25 } }))), JSON.stringify(Object.keys(BU.normalize(null))), 'normalize shape stable');
 
+/* ===== pastelová téma odvodená z farby ===== */
+eq(BU.normalize({ pastel: '#123abc' }).pastel, '#123abc', 'pastel color normalized');
+eq(BU.normalize({ pastel: 'nonsense' }).pastel, BU.DEFAULTS.pastel, 'invalid pastel color falls back');
+eq(BU.compute({ theme: 'pastel', mode: 'light', pastel: '#ff0000' }).vars['--bg'] !== BU.compute({ theme: 'pastel', mode: 'light', pastel: '#00ff00' }).vars['--bg'], true, 'pastel: color changes palette');
+for (const mode of ['dark', 'light']) {
+  const v = BU.compute({ theme: 'pastel', mode, pastel: '#12ab9f' }).vars;
+  const pairs = [['--text', '--bg'], ['--text', '--bg-2'], ['--muted', '--bg'], ['--link', '--bg'], ['--info', '--bg'], ['--warn', '--bg'], ['--crit', '--bg']];
+  eq(pairs.every(([f, b]) => BU.contrastRatio(v[f], v[b]) >= 4.5), true, `pastel ${mode}: text pairs contrast`);
+  eq(BU.contrastRatio(v['--accent'], v['--bg']) >= 3, true, `pastel ${mode}: accent contrast`);
+  eq(/^#[0-9a-f]{6}$/.test(v['--bg']), true, `pastel ${mode}: valid bg hex`);
+}
+
 console.log(failed ? `ZLYHALO: ${failed}` : 'VŠETKO OK');
 process.exitCode = failed ? 1 : 0;

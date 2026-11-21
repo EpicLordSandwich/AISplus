@@ -21,6 +21,9 @@ Browser extension (Chrome/Firefox, MV3) for `is.stuba.sk`. Themes, dark/light mo
 - Secrets never in code.
 - Storage keys must not change (`bu`, `bu-avatar-shot`, `bu:cache`, `bu:off`).
 
+## Pastel theme
+- Single theme id `pastel` replaces the old pastel group. `S.pastel` (#rrggbb, stored inside `bu`, synced via SYNC_KEYS) seeds `pastelPalette()` in `themes.js`; it blends the color into light/dark palettes and uses `contrastRatio()` to keep text ≥ 4.5:1 and accent ≥ 3:1. The color picker lives in `options.js` under the Pastelové group.
+
 ## Design principles
 - Consistency across settings: everything driven by theme CSS variables.
 - Content is product: tables, forms, schedule. Design serves data readability.

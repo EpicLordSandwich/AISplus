@@ -73,6 +73,17 @@
       const det = document.createElement('details'); det.className = 'theme-group'; det.open = true;
       const sum = document.createElement('summary'); sum.textContent = g.label;
       det.appendChild(sum);
+      if (g.key === 'pastel') {
+        const row = document.createElement('div'); row.className = 'setting-row pastel-row';
+        const info = document.createElement('div'); info.className = 'setting-info';
+        const strong = document.createElement('strong'); strong.textContent = 'Farba pastelovej témy';
+        const small = document.createElement('small'); small.textContent = 'Vyber odtieň – zvyšok palety sa dopočíta.';
+        info.append(strong, small);
+        const input = document.createElement('input'); input.type = 'color'; input.id = 'pastelColor'; input.value = S.pastel;
+        input.addEventListener('input', () => { S = BU.normalize(Object.assign({}, S, { pastel: input.value })); BU.applyVars(BU.compute(S)); });
+        input.addEventListener('change', () => commit({ pastel: input.value }, input));
+        row.append(info, input); det.appendChild(row);
+      }
       const grid = document.createElement('div'); grid.className = 'grid-themes';
       items.forEach(([id, t]) => {
         const b = renderThemeBtnEl(id, t, mode);
@@ -92,7 +103,9 @@
     }
   }
   function renderThemeBtnEl(id, t, mode) {
-    const p = t[mode] || t[t.mode] || t.dark || t.light;
+    const p = id === 'pastel'
+      ? (() => { const v = BU.compute(Object.assign({}, S, { theme: 'pastel' })).vars; return { bg: v['--bg'], bg0: v['--bg-0'], bg2: v['--bg-2'], bg3: v['--bg-3'], border: v['--border'], text: v['--text'], link: v['--link'], accent: v['--accent'] }; })()
+      : t[mode] || t[t.mode] || t.dark || t.light;
     const b = document.createElement('button');
       b.className = 'theme' + (S.theme === id ? ' on' : '');
       const pv = document.createElement('div'); pv.className = 'pv'; pv.style.background = p.bg;
