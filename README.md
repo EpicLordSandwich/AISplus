@@ -8,7 +8,7 @@ Unofficial. Not affiliated with STU.
 
 - Themes, light/dark/auto mode, custom accent/link/radius/font
 - Pastelová téma: vyberieš farbu pri výbere témy a paleta sa dopočíta s WCAG kontrastom
-- Špeciálne témy s vlastnou CSS vrstvou (inšpirované reálnymi vzhľadmi): Retro XP, Retro 95, Game Boy, Noviny, Amiga Workbench, BeOS, Windows Aero (svetlé); Jantárový terminál, CRT, C64, DOS, Synthwave, NeXTSTEP, XMB (tmavé); Lisa, Ubuntu (Yaru), PlayStation 2, Mac OS X, Liquid Glass, Wii, Material You (svetlý aj tmavý režim)
+- Špeciálne témy s vlastnou CSS vrstvou (inšpirované reálnymi vzhľadmi): Retro XP, Retro 95, Game Boy, Noviny, Amiga Workbench, BeOS, Windows Aero, Mac OS X, Liquid Glass, Wii (svetlé); Jantárový terminál, CRT, C64, DOS, Synthwave, NeXTSTEP, XMB, Ubuntu (Yaru), PlayStation 2 (tmavé); Lisa (svetlý aj tmavý režim)
 - Nostalgia: stránka vyzerá ako pri vypnutom betterAIS; výnimky sú bordová hlavička s tlačidlami a panel „Osobná administratíva" (svetlý aj tmavý režim)
 - Custom nickname and profile picture (file/URL/original)
 - Rozvrh na domovskej stránke: Dnes / Zajtra / Celý týždeň, vlastné skupiny, 30-minútová vyrovnávacia pamäť

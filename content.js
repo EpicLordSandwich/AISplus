@@ -410,6 +410,7 @@
         const b = e.target.closest('button[data-a]');
         if (!b) return;
         if (b.dataset.a === 'mode') {
+          if (BU.THEMES[S.theme] && BU.THEMES[S.theme].mode) return;
           const next = BU.resolveMode(S.mode) === 'dark' ? 'light' : 'dark';
           S = BU.normalize(Object.assign({}, S, { mode: next }));
           applyAll(); BU.save(S);
@@ -431,6 +432,7 @@
       } else { box.classList.add('bu-float'); document.body.appendChild(box); }
     }
     const modeBtn = box.querySelector('[data-a="mode"]');
+    modeBtn.hidden = !!(BU.THEMES[S.theme] && BU.THEMES[S.theme].mode);
     if (modeBtn.dataset.m !== eff) {
       modeBtn.dataset.m = eff;
       modeBtn.innerHTML = eff === 'dark' ? ICON_SUN : ICON_MOON;

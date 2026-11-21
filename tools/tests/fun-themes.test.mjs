@@ -56,7 +56,7 @@ test('palety štýlových tém sú platné', () => {
   }
 });
 
-const DUAL = ['lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'material', 'nostalgia'];
+const DUAL = ['lisa', 'nostalgia'];
 
 test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   for (const id of ids) {
@@ -72,6 +72,11 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
+test('material you bol odstránený', () => {
+  assert.equal(BU.THEMES.material, undefined);
+  assert.ok(!BU.FUN_THEME_IDS.includes('material'));
+});
+
 test('liquidglass má zálohy pre @supports a prefers-reduced-transparency', () => {
   const css = BU.THEMES.liquidglass.css;
   assert.match(css, /@supports not \(\(backdrop-filter/);
@@ -85,7 +90,7 @@ test('lisa: dither bez skutočnej šedej a titulok s pásikmi', () => {
   assert.ok(!/#(?!000000|ffffff)[0-9a-f]{6}\b/i.test(css), 'lisa smie používať len čiernu a bielu');
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'aero', 'xmb', 'material']) {
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'aero', 'xmb']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');

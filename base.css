@@ -1,4 +1,5 @@
 @charset "UTF-8";
+[hidden] { display: none !important; }
 /* ===== betterUIS – základ (všetky farby idú cez premenné z themes.js) =====
    Celý restyle visí na html[data-bu-off]: keď content script attribute nastaví,
    všetky pravidlá nižšie sa vypnú a UIS ostane v pôvodnom vzhľade (kill-switch).

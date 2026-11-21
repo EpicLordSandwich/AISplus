@@ -15,6 +15,11 @@ test('náhľady pošty, úloh a rozvrhu sú len na domovskej stránke', () => {
   assert.doesNotMatch(anchor, /mainpage/);
 });
 
+test('téma s pevným režimom skryje prepínač v hlavičke', () => {
+  assert.match(content, /modeBtn\.hidden = !!\(BU\.THEMES\[S\.theme\] && BU\.THEMES\[S\.theme\]\.mode\)/);
+  assert.match(content, /if \(BU\.THEMES\[S\.theme\] && BU\.THEMES\[S\.theme\]\.mode\) return;/);
+});
+
 test('vlastné odkazy v lište sa na prihlasovacej stránke skryjú', () => {
   assert.match(content, /function isLoginPage\(\)/);
   assert.match(body('linksBar'), /isLoginPage\(\)/);

@@ -96,7 +96,7 @@ const FONTS = [
 
   const DEFAULTS = {
     theme: 'classic',
-    mode: 'dark', // dark | light | auto
+    mode: 'light', // dark | light | auto (predvolený svetlý režim po inštalácii)
     pastel: '#be185d', // farba, z ktorej sa odvodí paleta pastelovej témy
     custom: { accent: '', link: '', radius: '', font: '' },
     avatar: { mode: 'original', dataUrl: '', url: '' }, // custom (dataUrl) | url (obrázok z odkazu) | original

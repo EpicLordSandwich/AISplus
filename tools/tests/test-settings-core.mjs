@@ -48,6 +48,7 @@ eq(BU.normalize({ avatar: { mode: 'custom', dataUrl: 'data:image/png;base64,xx' 
 /* ===== základné normalize sanity (regresia) ===== */
 const n = BU.normalize(null);
 eq(n.theme, 'classic', 'default theme');
+eq(BU.DEFAULTS.mode, 'light', 'default mode is light');
 eq(n.enabled, true, 'default enabled');
 eq(BU.normalize({ links: [{ name: 'x', url: '/auth/x.pl', icon: 'mail' }] }).links.length, 1, 'links normalized');
 eq(BU.normalize({ links: [{ name: 'x', url: 'https://evil.example.com/x', icon: 'mail' }] }).links[0].url, 'https://evil.example.com/x', 'absolute http(s) links allowed');

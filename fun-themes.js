@@ -275,22 +275,21 @@ html[data-bu-theme="macosx"][data-bu-mode="dark"] { --m-stripe: repeating-linear
 
   /* ================= Liquid Glass (2025) ================= */
   // Rozmazanie len na kartách, hlavičke a vyskakovacích paneloch (nie na každom prvku). Záloha: nepriesvitné karty.
-  const GLASS = `${CARDS}, fieldset`;
+  const GLASS = '.bu-card, #bu-mail, #bu-schedule, #bu-todo, fieldset';
   const liquidglass = `
 html[data-bu-theme="liquidglass"][data-bu-mode="light"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #ffb8d9 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #9ad0ff 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #b9f0d6 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #d6c2ff 0, transparent 60%), linear-gradient(180deg, #eef2fb, #e4eaf7); --g-card: rgba(255,255,255,.40); --g-pop: rgba(255,255,255,.72); --g-solid: #ffffff; --g-bdr: rgba(255,255,255,.55); --g-btn: rgba(255,255,255,.50); --g-field: rgba(255,255,255,.60); --g-hi: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12); --g-sh: 0 8px 32px rgba(40,60,140,.16); }
 html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #4a1f7a 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #0e4a8a 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #0b5b57 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #6a1f5a 0, transparent 60%), linear-gradient(180deg, #0d1024, #080a18); --g-card: rgba(32,36,76,.46); --g-pop: rgba(24,28,64,.78); --g-solid: #1a1d3a; --g-bdr: rgba(255,255,255,.18); --g-btn: rgba(255,255,255,.12); --g-field: rgba(0,0,0,.30); --g-hi: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.05); --g-sh: 0 8px 32px rgba(0,0,0,.40); }
-& { background-image: var(--g-bg) !important; background-attachment: fixed !important; }
-& body { background-image: var(--g-bg) !important; background-attachment: fixed !important; }
-& #header, & .sd-header { background: var(--g-card) !important; backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid var(--g-bdr) !important; box-shadow: var(--g-hi) !important; }
+& body { background-image: var(--g-bg) !important; background-attachment: scroll !important; }
+& #header, & .sd-header { background: var(--g-card) !important; backdrop-filter: blur(12px) saturate(130%); -webkit-backdrop-filter: blur(12px) saturate(130%); border-bottom: 1px solid var(--g-bdr) !important; box-shadow: var(--g-hi) !important; }
 & nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; border-bottom: 1px solid var(--g-bdr) !important; }
-& :is(${GLASS}) { background: var(--g-card) !important; backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid var(--g-bdr) !important; border-radius: 24px !important; box-shadow: var(--g-hi), var(--g-sh) !important; }
+& :is(${GLASS}) { background: var(--g-card) !important; backdrop-filter: blur(12px) saturate(130%); -webkit-backdrop-filter: blur(12px) saturate(130%); border: 1px solid var(--g-bdr) !important; border-radius: 24px !important; box-shadow: var(--g-hi), var(--g-sh) !important; }
 & :is(${HEADS}) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-bottom: 1px solid var(--g-bdr) !important; }
 & :is(th, thead td):not(.bu-keep) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-color: var(--g-bdr) !important; }
 & :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--g-btn) !important; border: 1px solid var(--g-bdr) !important; border-radius: 999px !important; padding-left: 16px; padding-right: 16px; box-shadow: var(--g-hi), 0 2px 8px rgba(0,0,0,.12) !important; }
 & #bu-ctl .bu-btn { padding-left: 0; padding-right: 0; }
 & input[type="submit"] { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
 & :is(${FIELDS}) { background: var(--g-field) !important; border: 1px solid var(--g-bdr) !important; border-radius: 14px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.10) !important; }
-& :is(${POPS}) { background: var(--g-pop) !important; backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 1px solid var(--g-bdr) !important; border-radius: 22px !important; box-shadow: var(--g-hi), 0 16px 48px rgba(0,0,0,.28) !important; }
+& :is(${POPS}) { background: var(--g-solid) !important; border: 1px solid var(--g-bdr) !important; border-radius: 22px !important; box-shadow: var(--g-hi), 0 16px 48px rgba(0,0,0,.28) !important; }
 & img.bu-avatar { box-shadow: 0 0 0 2px var(--g-bdr), 0 4px 14px rgba(0,0,0,.25) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 & :is(${GLASS}), & #header, & .sd-header { background: var(--g-solid) !important; }
@@ -305,8 +304,7 @@ html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient
   const wii = `
 html[data-bu-theme="wii"][data-bu-mode="light"] { --w-card:#ffffff; --w-line:#c6dcec; --w-in: inset 0 2px 0 #ffffff, inset 0 -12px 18px -8px rgba(140,190,225,.38); --w-sh: 0 6px 16px rgba(60,130,190,.22); --w-bar:#ffffff; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, #ffffff 0, transparent 70%); }
 html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4a7a; --w-in: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -12px 18px -8px rgba(62,198,255,.14); --w-sh: 0 6px 18px rgba(0,0,0,.45); --w-bar:#0a1830; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(62,198,255,.16) 0, transparent 70%); }
-& { background-image: var(--w-top) !important; background-attachment: fixed !important; }
-& body { background-image: var(--w-top) !important; background-attachment: fixed !important; padding-bottom: 64px !important; }
+& body { background-image: var(--w-top) !important; background-attachment: scroll !important; padding-bottom: 64px !important; }
 & body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 52px; z-index: 9000; pointer-events: none; background: var(--w-bar); border-top: 2px solid var(--w-line); border-radius: 50% 50% 0 0 / 24px 24px 0 0; box-shadow: 0 -4px 14px rgba(60,130,190,.18); }
 & #header, & .sd-header { border-bottom: 1px solid var(--w-line) !important; box-shadow: 0 4px 14px rgba(60,130,190,.14) !important; }
 & :is(${CARDS}), & fieldset { background: var(--w-card) !important; border: 1px solid var(--w-line) !important; border-radius: 18px !important; box-shadow: var(--w-in), var(--w-sh) !important; }
@@ -433,28 +431,6 @@ html[data-bu-theme="aero"][data-bu-mode="light"] { --a-glass: linear-gradient(18
 & img.bu-avatar { border: 2px solid rgba(200,190,255,.7) !important; box-shadow: 0 0 14px rgba(170,150,255,.6) !important; }
 `;
 
-  /* ================= Material (tónové povrchy) ================= */
-  const material = `
-html[data-bu-theme="material"][data-bu-mode="light"] { --md-sc:#e8def8; --md-on:#1d192b; --md-field:#e7e0ec; --md-el: 0 1px 2px rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15); }
-html[data-bu-theme="material"][data-bu-mode="dark"] { --md-sc:#4a4458; --md-on:#e8def8; --md-field:#36343b; --md-el: 0 1px 2px rgba(0,0,0,.50), 0 1px 3px 1px rgba(0,0,0,.30); }
-& #header, & .sd-header { border-bottom: 0 !important; box-shadow: var(--md-el) !important; }
-& li.bu-links a.bu-link { border-radius: 999px !important; }
-& :is(${CARDS}), & fieldset { border: 1px solid var(--border) !important; border-radius: 28px !important; box-shadow: none !important; }
-& :is(${HEADS}) { background-color: var(--md-sc) !important; border-bottom: 0 !important; }
-& :is(${HEADS}) :is(a, span, b, strong, div) { color: var(--md-on) !important; }
-& :is(th, thead td):not(.bu-keep) { background-color: var(--md-sc) !important; border-color: var(--border) !important; }
-& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: color-mix(in srgb, var(--accent) 8%, transparent) !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--md-sc) !important; color: var(--md-on) !important; border: 0 !important; border-radius: 999px !important; padding-left: 20px; padding-right: 20px; box-shadow: none !important; }
-& #bu-ctl .bu-btn { padding-left: 0; padding-right: 0; }
-& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { box-shadow: var(--md-el) !important; }
-& input[type="submit"] { background-color: var(--accent) !important; color: var(--on-accent) !important; }
-& :is(${FIELDS}) { background-color: var(--md-field) !important; border: 0 !important; border-bottom: 2px solid var(--muted) !important; border-radius: 12px 12px 4px 4px !important; }
-& :is(${FIELDS}):focus { border-bottom-color: var(--accent) !important; outline: 0 !important; }
-& :is(${POPS}) { border: 0 !important; border-radius: 20px !important; box-shadow: 0 4px 12px rgba(0,0,0,.25) !important; }
-& img.bu-avatar { border-radius: 50% !important; }
-& ::selection { background: var(--md-sc); color: var(--md-on); }
-`;
-
   const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace';
   const ROUND = 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", system-ui, sans-serif';
 
@@ -521,30 +497,35 @@ html[data-bu-theme="material"][data-bu-mode="dark"] { --md-sc:#4a4458; --md-on:#
     },
     ubuntu: {
       name: 'Ubuntu (Yaru)', tagline: 'Oranžový akcent, baklažánová hlavička (Ubuntu)', radius: 6, font: 'Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif', group: 'fun',
+      mode: 'dark',
       dark:  P('#2c001e', '#2b2630', '#35303a', '#413b47', '#554e5c', '#f2f2f2', '#c3bccb', '#ff9a73', '#e95420', '#7fbcff', '#f5c05a', '#ff8f87'),
       light: P('#ebe9e7', '#fafafa', '#ffffff', '#f0eeec', '#cdc7c2', '#333333', '#5e5c64', '#b6360a', '#e95420', '#0b5fa5', '#8a5a00', '#c01c28'),
       css: build('ubuntu', ubuntu),
     },
     ps2: {
       name: 'PlayStation 2', tagline: 'Tmavomodré pozadie, azúrová žiara a veže (PS2)', radius: 10, font: '', group: 'fun',
+      mode: 'dark',
       dark:  P('#02051a', '#050d3a', '#071045', '#0c1a66', '#2f6fd0', '#ffffff', '#b4cdf5', '#6fd3ff', '#2ec4ff', '#8fd8ff', '#ffd36b', '#ff9a9a'),
       light: P('#cfe0f7', '#eef5fd', '#ffffff', '#dce9f9', '#9dbbe6', '#0a1a4d', '#41578f', '#0a4fc2', '#0a7fd8', '#0a62a6', '#7a5200', '#b3261e'),
       css: build('ps2', ps2),
     },
     macosx: {
       name: 'Mac OS X', tagline: 'Pásikové pozadie, lesklé pilulky a semafor (Aqua, 2001)', radius: 6, font: '"Lucida Grande", "Lucida Sans Unicode", system-ui, sans-serif', group: 'fun',
+      mode: 'light',
       dark:  P('#303032', '#3a3a3c', '#46464a', '#56565a', '#1a1a1a', '#f2f2f2', '#ceced1', '#afd0ff', '#6aa6f7', '#8cc4ff', '#f0c060', '#ff9a90'),
       light: P('#dedede', '#ececec', '#ffffff', '#dcdcdc', '#a5a5a5', '#111111', '#555555', '#0a3fc0', '#2f7be0', '#0a5fb0', '#7a5200', '#b3261e'),
       css: build('macosx', macosx),
     },
     liquidglass: {
       name: 'Liquid Glass', tagline: 'Priesvitné sklo nad farebným pozadím (Apple, 2025)', radius: 24, font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif', group: 'fun',
+      mode: 'light',
       dark:  P('#12152e', '#0d1024', '#1a1d3a', '#262a52', '#4a4f86', '#f4f6ff', '#b9bfe6', '#7dbbff', '#0a84ff', '#8cc8ff', '#f5c562', '#ff9a94'),
       light: P('#eaeffa', '#eef2fb', '#ffffff', '#e2e8f6', '#c4cde6', '#141a33', '#4a5373', '#0a56c8', '#0a7aff', '#0a62b0', '#7a5200', '#b3261e'),
       css: build('liquidglass', liquidglass),
     },
     wii: {
       name: 'Wii', tagline: 'Kanály s modrou žiarou a spodná lišta (Wii)', radius: 18, font: ROUND, group: 'fun',
+      mode: 'light',
       dark:  P('#0a1830', '#0c1d38', '#132a4d', '#1a3560', '#2b4a7a', '#eaf6ff', '#a6c4e0', '#7fd8ff', '#3ec6ff', '#7fd8ff', '#ffd27a', '#ff9a94'),
       light: P('#ffffff', '#e9f1f7', '#ffffff', '#dcebf5', '#b9d3e6', '#1c3347', '#4d687e', '#0a62a8', '#0e7fc0', '#0a62a8', '#7a5200', '#b3261e'),
       css: build('wii', wii),
@@ -578,12 +559,6 @@ html[data-bu-theme="material"][data-bu-mode="dark"] { --md-sc:#4a4458; --md-on:#
       mode: 'dark',
       dark:  P('#0d0a2c', '#150f40', '#1f1760', '#2c2282', '#6a58b8', '#f4f0ff', '#c4baf2', '#a8d8ff', '#9aa8ff', '#9fd8ff', '#ffd884', '#ff9aaa'),
       css: build('xmb', xmb),
-    },
-    material: {
-      name: 'Material You', tagline: 'Pastelové povrchy, zaoblenie 28 px, pilulky (Material You)', radius: 28, font: 'Roboto, "Google Sans", system-ui, sans-serif', group: 'fun',
-      dark:  P('#211f26', '#141218', '#1d1b20', '#2b2930', '#49454f', '#e6e0e9', '#cac4d0', '#d0bcff', '#d0bcff', '#8fcdff', '#f1c36a', '#f2b8b5'),
-      light: P('#f3edf7', '#fef7ff', '#f7f2fa', '#ece6f0', '#cac4d0', '#1d1b20', '#49454f', '#6750a4', '#6750a4', '#00639b', '#7d5700', '#b3261e'),
-      css: build('material', material),
     },
   };
 
