@@ -28,6 +28,7 @@
     try { if (!isTop && window.top.location.origin === location.origin) return window.top.location.pathname; } catch (e) { swallow(e); }
     return location.pathname;
   }
+  function isLoginPage() { return /^\/system\/login\.pl$/i.test(location.pathname); }
   function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()) || S.theme === 'nostalgia'; }
   function setOff(off) {
     const root = document.documentElement;
@@ -244,7 +245,7 @@
     if (!ol) return;
     const loggedIn = !!document.querySelector('#header .info') || !!document.querySelector('#header img[src*="foto.pl"]');
     let li = ol.querySelector('li.bu-links');
-    if (!loggedIn) { if (li) li.remove(); return; }
+    if (isLoginPage() || !loggedIn) { if (li) li.remove(); return; }
     if (!S.links.length) { if (li) li.remove(); return; }
     if (!li) {
       const items = [...ol.children].filter((c) => c.tagName === 'LI' && !c.classList.contains('bu-links'));
@@ -1398,8 +1399,6 @@
   try { schedNarrowMq.addEventListener('change', (e) => { schedNarrow = e.matches; schedRenderKey = ''; schedRender(); }); } catch (e) { swallow(e); }
   let schedRenderKey = '';
   let schedVisitKey = '';
-  let schedAnchorWarned = false;
-
   function schedOn() {
     return !offNow() && document.documentElement.dataset.buOff !== '1' && !!(S.ui && S.ui.schedule);
   }
@@ -1411,20 +1410,7 @@
   }
   function homeAnchor() {
     const menitko = document.getElementById('menitko');
-    if (menitko && menitko.parentNode) return menitko;
-    const main = document.querySelector('#stranka .mainpage');
-    if (main && main.parentNode) {
-      if (!schedAnchorWarned) {
-        schedAnchorWarned = true;
-        console.debug('betterAIS: chýba kotva #menitko, karty sa vkladajú do #stranka .mainpage');
-      }
-      return main.firstElementChild || main;
-    }
-    if (!schedAnchorWarned) {
-      schedAnchorWarned = true;
-      console.debug('betterAIS: chýba kotva #menitko aj #stranka .mainpage, karty na domovskej stránke sa nevytvoria');
-    }
-    return null;
+    return menitko && menitko.parentNode ? menitko : null;
   }
   function schedPanel() {
     const anchor = homeAnchor();
