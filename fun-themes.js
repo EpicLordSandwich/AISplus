@@ -143,21 +143,6 @@ html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]), html[d
   /* ================= CRT (zelený fosfor, podľa Jantára) ================= */
   const crt = crtamber.replace(/crtamber/g, 'crt');
 
-  /* ================= Aqua / sklo ================= */
-  const aqua = `
-html[data-bu-theme="aqua"][data-bu-mode="light"]:not([data-bu-off]), html[data-bu-theme="aqua"][data-bu-mode="light"]:not([data-bu-off]) body { background-image: radial-gradient(900px 500px at 12% -5%, #bfe3ff 0%, transparent 60%), radial-gradient(800px 500px at 95% 10%, #d9ecff 0%, transparent 55%), linear-gradient(180deg, #eaf3fb, #dcebf8) !important; background-attachment: fixed !important; }
-html[data-bu-theme="aqua"][data-bu-mode="dark"]:not([data-bu-off]), html[data-bu-theme="aqua"][data-bu-mode="dark"]:not([data-bu-off]) body { background-image: radial-gradient(900px 500px at 12% -5%, #153a66 0%, transparent 60%), radial-gradient(800px 500px at 95% 10%, #123055 0%, transparent 55%), linear-gradient(180deg, #101e30, #0a1422) !important; background-attachment: fixed !important; }
-& #header, & .sd-header { background-color: color-mix(in srgb, var(--bg-0) 72%, transparent) !important; backdrop-filter: blur(14px) saturate(1.5); border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent) !important; }
-& nav[aria-label="breadcrumb"] { background-color: color-mix(in srgb, var(--bg-2) 55%, transparent) !important; backdrop-filter: blur(10px); border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent) !important; border-top: 0 !important; }
-& :is(${CARDS}), & fieldset { background-color: color-mix(in srgb, var(--bg-2) 62%, transparent) !important; backdrop-filter: blur(14px) saturate(1.4); border: 1px solid color-mix(in srgb, var(--text) 16%, transparent) !important; box-shadow: 0 8px 24px rgba(10,40,90,.14), inset 0 1px 0 rgba(255,255,255,.45) !important; }
-& :is(${HEADS}) { background-color: color-mix(in srgb, var(--bg-3) 55%, transparent) !important; }
-& :is(${BTNS}) { background-image: linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,.12) 50%, rgba(255,255,255,0) 51%, rgba(255,255,255,.18) 100%) !important; border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)) !important; padding-left: 14px; padding-right: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
-& :is(${BTNS}):hover { background-color: var(--accent-soft) !important; }
-& :is(${FIELDS}) { border-radius: 8px !important; background-color: color-mix(in srgb, var(--bg-2) 80%, transparent) !important; }
-& :is(${POPS}) { background-color: color-mix(in srgb, var(--bg-2) 82%, transparent) !important; backdrop-filter: blur(18px) saturate(1.5); border-radius: 14px !important; box-shadow: 0 16px 40px rgba(10,40,90,.25) !important; }
-& img.bu-avatar { box-shadow: 0 0 0 2px rgba(255,255,255,.6), 0 3px 10px rgba(10,40,90,.3) !important; }
-`;
-
   /* ================= Noviny ================= */
   const newspaper = `
 & #header, & .sd-header { border-bottom: 4px double var(--border) !important; }

@@ -138,6 +138,4 @@
 
   g.BU = g.BU || {};
   g.BU.notif = { stripDiacritics, fuzzyScore, compareCells, cellNum, cellDate, toCsv, hasFormControls, redactText, parseCol, isSaturated, photoId, studentIdFromHtml, pickOwnPhoto };
-  // Backward-compatible alias (some tests/old code still reference BUNOTIF).
-  g.BUNOTIF = g.BU.notif;
 })(self);

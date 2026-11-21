@@ -72,11 +72,6 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
-test('aqua sa migruje na liquidglass', () => {
-  assert.equal(BU.normalize({ theme: 'aqua' }).theme, 'liquidglass');
-  assert.equal(BU.THEMES.aqua, undefined);
-});
-
 test('liquidglass má zálohy pre @supports a prefers-reduced-transparency', () => {
   const css = BU.THEMES.liquidglass.css;
   assert.match(css, /@supports not \(\(backdrop-filter/);

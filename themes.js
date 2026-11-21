@@ -300,14 +300,9 @@ const FONTS = [
 
   function normalize(s, localAvatar) {
     s = s || {};
-    if (s.theme === 'aqua') s = Object.assign({}, s, { theme: 'liquidglass' }); // migrácia: Aqua → Tekuté sklo
     let links;
     if (Array.isArray(s.links)) links = s.links.map(cleanLink).filter(Boolean);
-    else {                                   // predvolené + migrácia zo staršieho nastavenia "docs"
-      const d = s.docs || {};
-      links = PRESETS.filter((p) => !(p.icon === 'file' && d.show === false))
-        .map((p) => cleanLink(Object.assign({}, p, p.icon === 'file' && 'hideOriginal' in d ? { hideOriginal: d.hideOriginal } : {})));
-    }
+    else links = PRESETS.map((p) => cleanLink(p));
     let customThemes = null;
     if (s.customThemes && typeof s.customThemes === 'object') {
       customThemes = {};
@@ -327,9 +322,7 @@ const FONTS = [
     const disabledPages = Array.isArray(s.disabledPages)
       ? [...new Set(s.disabledPages.map((p) => String(p).slice(0, 300)).filter((p) => p.startsWith('/')))].slice(0, 200) : [];
     const av = (s.avatar && typeof s.avatar === 'object') ? s.avatar : (localAvatar && typeof localAvatar === 'object' ? localAvatar : {});
-    const avMode = ['custom', 'url', 'original'].includes(av.mode) ? av.mode : DEFAULTS.avatar.mode;
-    // migrácia: starý 'pedro' režim už neexistuje (pedro.gif odstránený) -> original
-    const mode = av.mode === 'pedro' ? 'original' : avMode;
+    const mode = ['custom', 'url', 'original'].includes(av.mode) ? av.mode : DEFAULTS.avatar.mode;
     const cropNum = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : (lo < 0 ? 0 : lo); };
     const crop = av.crop && typeof av.crop === 'object'
       ? { zoom: cropNum(av.crop.zoom, 1, 3), x: cropNum(av.crop.x, -1, 1), y: cropNum(av.crop.y, -1, 1) } : null;
@@ -624,6 +617,6 @@ const FONTS = [
   g.BU = {
     THEMES, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
     normalize, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
-    getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, swallow, log, store, features, sanitizeCss, copyText, toast,
+    getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, store, features, sanitizeCss, copyText, toast,
   };
 })(self);
