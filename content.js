@@ -41,6 +41,7 @@
       delete root.dataset.buMode;
       delete root.dataset.buFont;
       delete root.dataset.buNostalgia;
+      for (const slot of Object.keys(BU.PART_VARIANTS)) delete root.dataset['bu' + slot[0].toUpperCase() + slot.slice(1)];
     } else {
       delete root.dataset.buOff;
       delete root.dataset.buNostalgia;

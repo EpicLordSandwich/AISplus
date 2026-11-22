@@ -90,6 +90,15 @@
   // Staré id tém, ktoré sa v konfigurácii už nevyskytujú – migrujú sa pri normalize().
   const LEGACY_THEMES = { aero: 'frutiger', lisa: 'classic' };
 
+  const PART_VARIANTS = {
+    top: ['classic', 'accent', 'floating', 'underline', 'glass'],
+    card: ['flat', 'soft', 'outline', 'solid', 'glass'],
+    btn: ['flat', 'pill', 'outline', 'filled', 'raised'],
+    field: ['box', 'underline', 'filled', 'pill', 'inset'],
+    table: ['plain', 'lines', 'zebra', 'grid', 'rounded'],
+    menu: ['flat', 'soft', 'outline', 'solid', 'glass'],
+  };
+
   const FONTS = [
     { label: 'Podľa témy', value: '' },
     { label: 'Systémové', value: 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "DejaVu Sans", sans-serif' },
@@ -112,6 +121,7 @@
     customThemes: null,     // importované témy { 'c-xxx': {name, tagline, radius, font, dark, light} }
     experimental: false, // experimental mode: fetch latest from GitHub; stable otherwise
     rename: { uisToAis: false }, // premenovanie UIS → AIS v texte stránok (predvolene vypnuté)
+    parts: { top: 'classic', card: 'flat', btn: 'flat', field: 'box', table: 'plain', menu: 'flat' }, // vymeniteľné komponenty
   };
 
   // Ikonky pre odkazy v lište (feather-štýl, viewBox 24)
@@ -351,6 +361,7 @@
       customThemes: customThemes,
       experimental: bool(s.experimental, DEFAULTS.experimental),
       rename: { uisToAis: bool(s.rename && s.rename.uisToAis, DEFAULTS.rename.uisToAis) },
+      parts: Object.fromEntries(Object.entries(PART_VARIANTS).map(([slot, list]) => [slot, oneOf(s.parts && s.parts[slot], list, DEFAULTS.parts[slot])])),
     };
   }
 
@@ -462,9 +473,11 @@
     const r = s.custom.radius !== '' && s.custom.radius != null ? Number(s.custom.radius) : t.radius;
     const font = s.custom.font || t.font || '';
     const bar = (t.bar && typeof t.bar === 'object') ? t.bar : {};
+    const parts = (t.css || s.theme === 'nostalgia') ? null : { ...s.parts };
     return {
-      mode, font, theme: s.theme, bar: !!(t.bar && t.bar.color), colorblind: (s.ui && s.ui.colorblind) || 'off',
+      mode, font, theme: s.theme, parts, bar: !!(t.bar && t.bar.color), colorblind: (s.ui && s.ui.colorblind) || 'off',
       vars: {
+        '--logo-filter': p.onAccent === '#ffffff' ? 'invert(1) brightness(1.15)' : 'none',
         '--bg-0': p.bg0, '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3,
         '--border': p.border, '--text': p.text, '--muted': p.muted,
         '--link': p.link, '--accent': p.accent, '--on-accent': p.onAccent,
@@ -499,6 +512,12 @@
     const safeFont = out.font || 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "DejaVu Sans", sans-serif';
     root.style.setProperty('--font', safeFont);
     root.dataset.buFont = '1';
+    for (const slot of Object.keys(PART_VARIANTS)) {
+      const key = 'bu' + slot[0].toUpperCase() + slot.slice(1);
+      const v = out.parts && out.parts[slot];
+      if (v) { if (root.dataset[key] !== v) root.dataset[key] = v; }
+      else if (root.dataset[key] !== undefined) delete root.dataset[key];
+    }
   }
 
   const varKeys = () => Object.keys(compute(DEFAULTS).vars);
@@ -507,7 +526,7 @@
   function hasStorage() {
     return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.sync;
   }
-  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
+  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'parts', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
   const SYNC_CORE = 'bu:sync:core';
   const SYNC_SNIP = 'bu:sync:snip:';
   const SYNC_THEME = 'bu:sync:theme:';
@@ -516,7 +535,7 @@
 
   function coreOf(n) {
     const o = {};
-    for (const k of ['theme', 'mode', 'pastel', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
+    for (const k of ['theme', 'mode', 'pastel', 'parts', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
     return o;
   }
   function toSyncItems(n) {
@@ -618,7 +637,7 @@
   };
   g.log = log;
   g.BU = {
-    THEMES, LEGACY_THEMES, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
+    THEMES, LEGACY_THEMES, PART_VARIANTS, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
     normalize, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
     getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, store, features, sanitizeCss, copyText, toast,
   };

@@ -158,6 +158,37 @@
       return b;
   }
 
+  /* ================= komponenty ================= */
+  const PART_LABELS = {
+    top: { classic: 'Klasická', accent: 'Akcent', floating: 'Plávajúca', underline: 'Podčiarknutá', glass: 'Sklo' },
+    card: { flat: 'Plochá', soft: 'Mäkká', outline: 'Rám', solid: 'Tuhá', glass: 'Sklo' },
+    btn: { flat: 'Ploché', pill: 'Kapsula', outline: 'Rám', filled: 'Vyplnené', raised: 'Vyvýšené' },
+    field: { box: 'Rám', underline: 'Podčiarnuté', filled: 'Vyplnené', pill: 'Kapsula', inset: 'Vtlačené' },
+    table: { plain: 'Základné', lines: 'Linky', zebra: 'Pruhy', grid: 'Mriežka', rounded: 'Zaoblené' },
+    menu: { flat: 'Ploché', soft: 'Mäkké', outline: 'Rám', solid: 'Tuhé', glass: 'Sklo' },
+  };
+  function renderParts() {
+    const t = BU.getTheme(S.theme, S.customThemes) || BU.THEMES.classic;
+    const locked = !!(t.css || S.theme === 'nostalgia');
+    const note = $('partsLocked');
+    if (note) note.hidden = !locked;
+    for (const [slot, list] of Object.entries(BU.PART_VARIANTS)) {
+      const sel = $('part' + slot[0].toUpperCase() + slot.slice(1));
+      if (!sel) continue;
+      if (!sel.options.length) {
+        for (const v of list) {
+          const o = document.createElement('option');
+          o.value = v; o.textContent = PART_LABELS[slot][v] || v;
+          sel.appendChild(o);
+        }
+        sel.onchange = (e) => commit({ parts: Object.assign({}, S.parts, { [slot]: e.target.value }) }, e.target);
+      }
+      sel.value = (S.parts && S.parts[slot]) || BU.DEFAULTS.parts[slot];
+      sel.disabled = locked;
+    }
+  }
+  if ($('resetParts')) $('resetParts').onclick = () => commit({ parts: Object.assign({}, BU.DEFAULTS.parts) }, $('resetParts'));
+
   /* ================= render ================= */
   function render() {
     const out = BU.compute(S);
@@ -166,6 +197,7 @@
     document.getElementById('mode').hidden = !!t.mode;
     document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.mode));
     renderStore(out.mode);
+    renderParts();
 
     const p = t[out.mode] || t[t.mode] || t.dark || t.light;
     $('accent').value = S.custom.accent || p.accent;

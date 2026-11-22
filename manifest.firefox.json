@@ -70,7 +70,8 @@
         "https://is.stuba.sk/*"
       ],
       "css": [
-        "base.css"
+        "base.css",
+        "parts.css"
       ],
       "js": [
         "themes.js",

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>betterAIS: nastavenia</title>
   <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="parts.css">
 </head>
 <body>
 <div class="wrap">
@@ -40,6 +41,30 @@
         <h2>Témy</h2>
         <p class="sub">Každá téma má tmavý aj svetlý variant. Klikni a použije sa hneď. Vlastnú tému vo formáte theme.json môžeš importovať v Pokročilých.</p>
         <div class="store" id="store"></div>
+      </div>
+
+      <div class="card" id="partsCard">
+        <h2>Komponenty</h2>
+        <p class="sub">Tvar hlavičky, kariet, tlačidiel, polí, tabuliek a okien pre témy bez vlastnej CSS vrstvy. Zmena sa uloží hneď a je vidieť aj v tomto okne.</p>
+        <p class="muted" id="partsLocked" hidden>Táto téma má pevný štýl komponentov.</p>
+        <div class="field-grid">
+          <label class="field">Horný panel<select id="partTop"></select></label>
+          <label class="field">Karty<select id="partCard"></select></label>
+          <label class="field">Tlačidlá<select id="partBtn"></select></label>
+          <label class="field">Polia<select id="partField"></select></label>
+          <label class="field">Tabuľky<select id="partTable"></select></label>
+          <label class="field">Okná<select id="partMenu"></select></label>
+        </div>
+        <div class="field-row parts-actions"><button id="resetParts" class="ghost">Obnoviť komponenty</button></div>
+        <div class="parts-preview">
+          <div class="bu-card">
+            <div class="bu-card-head">Náhľad karty</div>
+            <input type="text" value="Textové pole" aria-label="Náhľad textového poľa">
+            <div class="field-row"><button type="button">Tlačidlo</button><input type="button" value="Odoslať"></div>
+            <table class="bu-tt-table"><thead><tr><th>Stĺpec</th><th>Hodnota</th></tr></thead><tbody><tr><td>Riadok</td><td>1</td></tr></tbody></table>
+          </div>
+          <div class="bu-pop">Náhľad okna</div>
+        </div>
       </div>
 
       <div class="card">
