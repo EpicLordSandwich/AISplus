@@ -1,14 +1,14 @@
-// betterUIS – content script: téma, karty, menu, profilovka, vlastné odkazy v lište,
+// betterAIS – content script: téma, karty, menu, profilovka, vlastné odkazy v lište,
 // CSS snippety, príkazová paleta (Ctrl+K), kill-switch a diagnostika.
 //
 // SÚBOR JE JEDEN IIFE ZÁMERNE (Chrome content script, bez bundlera):
 //  - všetky funkcie zdieľajú S, ready, isTop a chrome.runtime v jednom scope;
 //  - poradie načítania (themes.js → text-utils.js → content.js) je
-//    fixné v manifestoch a v package.ps1; rozdelenie by vyžadovalo zdieľaný
+//    fixné v manifestoch a v tools/package.mjs; rozdelenie by vyžadovalo zdieľaný
 //    globálny stav a zvýšilo riziko poradia načítania bez build kroku;
 //  - smoke-fixture.html overuje table-tools, paletu a umiestnenie ovládacích prvkov.
 // Pri pridaní novej funkcie pridaj volanie do runLightContentPass / runHeavyDomScan
-// a (ak treba) nový modul ako pure logic (viď grades.js) s testom v tools/tests/.
+// a (ak treba) nový modul ako pure logic (viď schedule.js/demo.js) s testom v tools/tests/.
 (function () {
   'use strict';
   if (!self.BU || !self.BU.notif) throw new Error('betterAIS core not loaded (themes.js/text-utils.js missing)');
@@ -233,7 +233,7 @@
       const tagged = document.querySelectorAll('.bu-card').length;
       const heads = document.querySelectorAll('.bu-card-head').length;
       if (total > 0 && (tagged < total || heads < tagged)) {
-        console.warn('betterUIS: tagCards – označených ' + tagged + '/' + total + ' kariet, hlavičiek ' + heads);
+        console.warn('betterAIS: tagCards – označených ' + tagged + '/' + total + ' kariet, hlavičiek ' + heads);
       }
       (window.__buTagStats = { total, tagged, heads, at: Date.now() });
     } catch (e) { swallow(e); }
@@ -641,7 +641,7 @@
     });
   }
 
-  /* ================= 8) Diagnostika (Alt+Shift+D = výpis, Alt+Shift+I = vybrať prvok) ================= */
+  /* ================= 8) Diagnostika (Ctrl+Shift+U/Y cez manifest, len v Demo režime) ================= */
   /* Redakcia citlivých údajov (osobné číslo, ISIC fotka…) pred kopírovaním von –
      pravidlá sú v text-utils.js (testované v node). Voláme priamo BU.notif.redactText. */
   function slim(el, max) {
@@ -725,7 +725,7 @@
       stop();
       const chain = [];
       for (let n = el; n && n !== document.documentElement; n = n.parentElement) chain.push(describe(n));
-      const text = '=== betterUIS: vybraný prvok ===\nURL: ' + BU.notif.redactText(location.pathname + location.search) +
+      const text = '=== betterAIS: vybraný prvok ===\nURL: ' + BU.notif.redactText(location.pathname + location.search) +
         '\n--- predkovia (od vnútra von) ---\n' + chain.slice(0, 12).join('\n') + '\n--- HTML ---\n' + slim(el, 6000);
       BU.toast((await BU.copyText(text)) ? BU.t('picked') : BU.t('copyFail'));
     };

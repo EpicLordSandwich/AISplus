@@ -1,4 +1,4 @@
-// betterUIS – čistá logika zdieľaná content scriptom (bez chrome.* a DOMParsera),
+// betterAIS – čistá logika zdieľaná content scriptom (bez chrome.* a DOMParsera),
 // aby bola testovateľná v node: hľadanie bez diakritiky, table-tools, redakcia výpisu.
 // background.js ju načíta cez importScripts; Firefox ju má v background.scripts.
 (function (g) {

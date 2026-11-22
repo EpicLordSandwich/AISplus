@@ -1,6 +1,6 @@
 @charset "UTF-8";
 [hidden] { display: none !important; }
-/* ===== betterUIS – základ (všetky farby idú cez premenné z themes.js) =====
+/* ===== betterAIS – základ (všetky farby idú cez premenné z themes.js) =====
    Celý restyle visí na html[data-bu-off]: keď content script attribute nastaví,
    všetky pravidlá nižšie sa vypnú a UIS ostane v pôvodnom vzhľade (kill-switch).
    Pravidlá s .bu-keep neneutralizujú prvky so sémantickými (sýtymi) farbami –
@@ -414,7 +414,7 @@ html:not([data-bu-off]) .bu-tt-bar .bu-tt-csv { padding: 5px 14px; font: inherit
 html:not([data-bu-off]) .bu-tt-table tbody tr:nth-child(odd) td:not(.bu-keep) { background-color: color-mix(in srgb, var(--text) 4%, transparent) !important; }
 
 /* =====================================================================
-   VLASTNÉ KOMPONENTY betterUIS – tieto fungujú aj keď je restyle vypnutý
+   VLASTNÉ KOMPONENTY betterAIS – tieto fungujú aj keď je restyle vypnutý
    (používajú predvolené premenné z :root), aby diagnostika ostala dostupná.
    ===================================================================== */
 

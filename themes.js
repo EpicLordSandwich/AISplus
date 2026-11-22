@@ -1,11 +1,11 @@
 // Spoločné pre content script, popup aj nastavenia: témy, výpočet CSS premenných, ukladanie, i18n.
-// Toto je jediné „jadro“ betterUIS, všetko ostatné len číta BU.*.
+// Toto je jediné „jadro“ betterAIS, všetko ostatné len číta BU.*.
 (function (g) {
   'use strict';
 
   // Spoločný pomocník pre „ignorované“ výnimky (jedno miesto, nie kópia boilerplate).
   // Zaznamená príčinu (debug), aby bolo možné diagnostikovať problémy, ale nespadne.
-  const swallow = (e) => { try { if (e) console.debug('betterUIS:swallowed', e); } catch (err) { void err; } };
+  const swallow = (e) => { try { if (e) console.debug('betterAIS:swallowed', e); } catch (err) { void err; } };
   g.swallow = swallow;
 
   // P(bg0 hlavička, bg pozadie, bg2 karty, bg3 hlavičky kariet/hover, border, text, muted, link, accent, info, warn, crit)
@@ -177,7 +177,7 @@
     enabled: true,          // hlavný vypínač
     ui: { hideOperinfo: false, aisLogo: true, mail: true, schedule: true, todo: true, colorblind: 'off', schedView: 'today', scheduleView: 'compact', schedGroups: '' }, // skryť .operinfo.sd-box; AIS logo; náhľady na hlavnej stránke
     snippets: [],           // vlastné CSS snippety [{ id, name, css, on }]
-    disabledPages: [],      // cesty (/auth/...), kde je betterUIS vypnutý
+    disabledPages: [],      // cesty (/auth/...), kde je betterAIS vypnutý
     customThemes: null,     // importované témy { 'c-xxx': {name, tagline, radius, font, dark, light} }
     experimental: false, // experimental mode: fetch latest from GitHub; stable otherwise
     rename: { uisToAis: false }, // premenovanie UIS → AIS v texte stránok (predvolene vypnuté)
@@ -224,7 +224,7 @@
       myLinks: 'Moje odkazy',
       palEnter: '↵ otvoriť', palEsc: 'Esc zavrieť', palArrows: '↑↓ výber',
       findTitle: 'Hľadať v AIS (Ctrl+K)',
-      addTitle: 'Pridať túto stránku do lišty', setTitle: 'Nastavenia betterUIS',
+      addTitle: 'Pridať túto stránku do lišty', setTitle: 'Nastavenia betterAIS',
       modeLight: 'Prepnúť na svetlý režim', modeDark: 'Prepnúť na tmavý režim',
       mode: 'Režim', modeDarkBtn: 'Tmavý', modeLightBtn: 'Svetlý', modeAutoBtn: 'Auto', theme: 'Téma',
       thisPage: 'Táto stránka', disableHere: 'Vypnúť na tejto stránke', enableHere: 'Zapnúť na tejto stránke',
@@ -247,7 +247,7 @@
       myLinks: 'My links',
       palEnter: '↵ open', palEsc: 'Esc close', palArrows: '↑↓ select',
       findTitle: 'Search AIS (Ctrl+K)',
-      addTitle: 'Add this page to the bar', setTitle: 'betterUIS settings',
+      addTitle: 'Add this page to the bar', setTitle: 'betterAIS settings',
       modeLight: 'Switch to light mode', modeDark: 'Switch to dark mode',
       mode: 'Mode', modeDarkBtn: 'Dark', modeLightBtn: 'Light', modeAutoBtn: 'Auto', theme: 'Theme',
       thisPage: 'This page', disableHere: 'Disable on this page', enableHere: 'Enable on this page',
@@ -265,7 +265,7 @@
       searchPh: 'Пошук в AIS…', noResults: 'Нічого не знайдено',
       confirmLink: 'Додати', dialogTitle: 'Нове посилання в панель', myLinks: 'Мої посилання',
       palEnter: '↵ відкрити', palEsc: 'Esc закрити', palArrows: '↑↓ вибір',
-      findTitle: 'Пошук в AIS (Ctrl+K)', addTitle: 'Додати цю сторінку до панелі', setTitle: 'Налаштування betterUIS',
+      findTitle: 'Пошук в AIS (Ctrl+K)', addTitle: 'Додати цю сторінку до панелі', setTitle: 'Налаштування betterAIS',
       modeLight: 'Перемкнути на світлий режим', modeDark: 'Перемкнути на темний режим',
       mode: 'Режим', modeDarkBtn: 'Темний', modeLightBtn: 'Світлий', modeAutoBtn: 'Авто', theme: 'Тема',
       thisPage: 'Ця сторінка', disableHere: 'Вимкнути на цій сторінці', enableHere: 'Увімкнути на цій сторінці',
@@ -281,7 +281,7 @@
       searchPh: 'Поиск в AIS…', noResults: 'Ничего не найдено',
       confirmLink: 'Добавить', dialogTitle: 'Новая ссылка в панель', myLinks: 'Мои ссылки',
       palEnter: '↵ открыть', palEsc: 'Esc закрыть', palArrows: '↑↓ выбор',
-      findTitle: 'Поиск в AIS (Ctrl+K)', addTitle: 'Добавить эту страницу в панель', setTitle: 'Настройки betterUIS',
+      findTitle: 'Поиск в AIS (Ctrl+K)', addTitle: 'Добавить эту страницу в панель', setTitle: 'Настройки betterAIS',
       modeLight: 'Переключить на светлый режим', modeDark: 'Переключить на тёмный режим',
       mode: 'Режим', modeDarkBtn: 'Тёмный', modeLightBtn: 'Светлый', modeAutoBtn: 'Авто', theme: 'Тема',
       thisPage: 'Эта страница', disableHere: 'Отключить на этой странице', enableHere: 'Включить на этой странице',
@@ -679,7 +679,7 @@
       await chrome.storage.sync.set(items);
     } catch (e) { swallow(e); syncOk = false; }
     const truncated = skipped.length > 0;
-    if (truncated) console.warn('betterUIS: sync skipped (too large):', skipped);
+    if (truncated) console.warn('betterAIS: sync skipped (too large):', skipped);
     return { state: n, truncated, ok: !!localOk, syncOk: !!syncOk, skipped };
   }
 
