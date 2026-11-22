@@ -55,6 +55,14 @@
   function cacheOff() {
     try { localStorage.setItem('bu:off', JSON.stringify({ enabled: S.enabled, paths: S.disabledPages })); } catch (e) { swallow(e); }
   }
+  function markNostalgia() {
+    const root = document.documentElement;
+    root.dataset.buTheme = 'nostalgia';
+    root.dataset.buOff = '1';
+    try {
+      localStorage.setItem('bu:cache', JSON.stringify({ theme: 'nostalgia', vars: {}, mode: 'light' }));
+    } catch (e) { swallow(e); }
+  }
 
   /* ================= 1) Téma (bez blikania: cache v localStorage) ================= */
   try {
@@ -64,7 +72,7 @@
     if (offEarly) setOff(true);
     else if (c) {
       BU.applyVars(c);
-      if (c.theme === 'nostalgia') document.documentElement.dataset.buOff = '1';
+      if (c.theme === 'nostalgia') { markNostalgia(); document.documentElement.dataset.buOff = '1'; }
       else applyThemeCss(c.theme);
     }
   } catch (e) { swallow(e); }
@@ -99,7 +107,7 @@
     else delete document.documentElement.dataset.buDemo;
     if (off) {
       setOff(true);
-      if (S.theme === 'nostalgia') nostalgiaHeader();
+      if (S.theme === 'nostalgia') { markNostalgia(); ensureNostalgiaHeader(); }
       return;
     }
     setOff(false);
@@ -1822,22 +1830,14 @@
 
 
   /* ================= Nostalgia – pôvodný AIS header ================= */
-  function nostalgiaHeader() {
-    let old = document.getElementById('bu-nostalgia-header');
-    if (S.theme !== 'nostalgia') { if (old) old.remove(); return; }
-    const hdr = document.getElementById('header') || document.getElementById('stranka') || document.body;
-    if (!hdr) return;
-    if (!old) { old = document.createElement('div'); old.id = 'bu-nostalgia-header'; hdr.parentNode.insertBefore(old, hdr); }
-    const info = document.querySelector('#header .info');
-    const name = info ? (Array.from(info.querySelectorAll('div')).filter((d) => d.textContent.trim() && !d.classList.contains('dvdr')).pop() || {}).textContent : '';
+  function buildNostalgiaHeaderHtml(name) {
     const now = new Date();
     const date = String(now.getDate()).padStart(2,'0') + '. ' + String(now.getMonth()+1).padStart(2,'0') + '. ' + now.getFullYear() + '  ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
     const mailB = document.querySelector('.bu-mail-badge');
     const docB = document.querySelector('.bu-doc-badge');
     const mailN = mailB ? mailB.textContent.trim() : '0';
     const docN = docB ? docB.textContent.trim() : '0';
-    old.innerHTML =
-      '<div class="bu-n-ie1">' +
+    return '<div class="bu-n-ie1">' +
         '<div class="bu-n-svatek"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAMAAAC67D+PAAAABGdBTUEAAK/INwWK6QAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAMUExURf///zMzM5mZmf///1twn90AAAAEdFJOU////wBAKqn0AAAAVUlEQVR42mJghgOAAGIAYUYQyQwQQAzMjAwgwMjMDBBADMxAmgmImZkBAggsBGIyMAMEEANInomJCagCIIAY4IAZIIDAasEsZoAAQjIBIICQzAUIMAAg5ACIKpeePQAAAABJRU5ErkJggg==" alt="">' + date + '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAMAAAC67D+PAAAABGdBTUEAAK/INwWK6QAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAJUExURTMzM/////////YNsiUAAAADdFJOU///ANfKDUEAAABVSURBVHjaYmCAASaAAGJgYIQABiaAAAIyQRwgyQQQQEiiAAEEVsYIVgsQQEiiAAEEFmQECTMBBBADExOYycTEBBBADExQUSYmgAACMhnBGpmYAAIMAA5oAEuqWa5vAAAAAElFTkSuQmCC" alt=""> Meniny má</div>' +
         '<div class="bu-n-vlajky"><a href="#" title="English version"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAALCAYAAACZIGYHAAAACXBIWXMAAAsSAAALEgHS3X78AAAB2ElEQVQokWP4//8/w7Mdew6+e/fu/6GTN1/L2Xb/Z1Cp/X/m4r0H56W1/8MwiA8SB8mfOXrpw8OZCz7d75iwC6SfZdesdblqTF91fj98/Fkn1F/k1JqE76m12/8zYAG+TqrfJiVo/fy3ab0gd0bCRyY+XtfZK457MTKo1Dr4OqluBUn+WbJCULAsFyTJDzLioa4t3CT5y4cZPq7d8o7p319W3lB/3l+//4It27zvtjfjrOXHvIy0JKYJCXAICPBy8P999eYls5iIOIYhFw58/ff9xy8mHm5BEP/D5x8f33348eHctRdZjFdsvHx+33+4GZvziQGsivK+TL/vP/xCrgEgANLPxKooz0OJISD9LMeya/4ZaUk8hIUJSOLfl6/vmTg52B4aOHDDFIMCFgRgYQYLk9PXXvxjSqvd/q1x6hFRLg5WNpCiz6s3fv68c/9/BmZmuAHIgJGDneNtTRsD49Nn/0D6QPqZZjV7ci3s8OFi+f7t1/uuyQz/dHX/5J1m4Lj3+MNDZM0gfn7r7u9/ubhZhVuqGJguX2aZZMrwY2epgS5TaoTlto+zFu3+unM/03vfwI/25fsFN++7zYXNFYs3XuE0DZ7PdeX26zegtMIuK3XFLS1oMgDJNeu8LzH+5QAAAABJRU5ErkJggg==" alt="EN"></a><a href="#" title="Česká verze"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAALCAYAAACZIGYHAAAACXBIWXMAAAsSAAALEgHS3X78AAAA9UlEQVQokWP8//8/g1fhnIPTi33s+LjZGUgAHxkYGBwEBQUvMAq61hkwMDCcZ2Nl/rGgKpDDXEuGVIMMmBgYGARAvF+//3JENa5h6Fp25CMJhvAzMDAoMKGLztx4ht8uZ967J68/EW0ShiEg8PT1JyGXgoXfd5y8840YQ1hwSfz+85czu28LwxRnmYuOsrwfcKn7+/jJH5yGsP7/973xwf7/Rj339QkEEgtWQyR+fXk39fZWIclfn/Frh5mCLhDz8uLHrGenhYjSjWTIAxCD9f/fH/13dnAYfXkOijaSADjFulilHey4t9uO5+8vUvVf1Hj91AAAAktbHf5HAS4AAAAASUVORK5CYII=" alt="CZ"></a></div>' +
       '</div>' +
@@ -1847,7 +1847,33 @@
         '<span class="bu-n-right"><a href="/auth/posta/" title="Pošta">' + mailN + ' správ</a><img class="bu-n-sep" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAZCAMAAADHTrRNAAAABGdBTUEAAK/INwWK6QAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAAAGUExURf///wAAAFXC034AAAAOSURBVHjaYmAgFQAEGAAAMgABszQfPgAAAABJRU5ErkJggg==" alt=""><a href="/auth/dok_server/" title="Dokumenty">' + docN + ' dokumentov</a><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyBpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMC1jMDYwIDYxLjEzNDc3NywgMjAxMC8wMi8xMi0xNzozMjowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNSBXaW5kb3dzIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjQyQkVBOTk2QTUwQzExRThBMzYwOEMyRjg1RDk0MDExIiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOjQyQkVBOTk3QTUwQzExRThBMzYwOEMyRjg1RDk0MDExIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6NDJCRUE5OTRBNTBDMTFFOEEzNjA4QzJGODVEOTQwMTEiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6NDJCRUE5OTVBNTBDMTFFOEEzNjA4QzJGODVEOTQwMTEiLz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4nHkWWAAAAf0lEQVR42uyU4QrAIAiEu9j7v7KbsIYTsyPq1yaEpPlhXgQRKSutlsX2AzcDAcjtn+XjNFCL9Ek1r2b3Nj4EMpC2p4DXYdjrRB1pXs+xHYbQLE+JEhVlMEplP/hMkGyG4cwYaGU66810SmWrZi9u7RioLEFnr7i/Nr73wZ4CDADv4osrAT8vGwAAAABJRU5ErkJggg==" alt="Odhlásenie" title="Odhlásenie"><span>Prihlásený: ' + name + '</span></span>' +
       '</div>';
   }
-  function runLightContentPass() { tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); nostalgiaHeader(); mailPreview(); schedPreview(); todoPreview(); }
+  function ensureNostalgiaHeader() {
+    const existing = document.getElementById('bu-nostalgia-header');
+    if (S.theme !== 'nostalgia') { if (existing) existing.remove(); return; }
+    if (!document.body) return;
+    if (document.getElementById('hlavicka')) return;
+    if (existing) return;
+
+    const info = document.querySelector('#header .info');
+    const name = info
+      ? (Array.from(info.querySelectorAll('div')).filter((d) => d.textContent.trim() && !d.classList.contains('dvdr')).pop() || {}).textContent || ''
+      : '';
+
+    const el = document.createElement('div');
+    el.id = 'bu-nostalgia-header';
+    el.innerHTML = buildNostalgiaHeaderHtml(name.trim());
+    document.body.insertBefore(el, document.body.firstChild);
+  }
+  function nostalgiaBoot() {
+    if (S.theme !== 'nostalgia') return;
+    ensureNostalgiaHeader();
+  }
+  document.addEventListener('DOMContentLoaded', nostalgiaBoot);
+  window.addEventListener('load', nostalgiaBoot);
+  new MutationObserver(() => { if (!document.getElementById('bu-nostalgia-header')) nostalgiaBoot(); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+
+  function runLightContentPass() { tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); mailPreview(); schedPreview(); todoPreview(); }
 
   /* ================= prezývka v hlavičke ================= */
   function swapNick() {

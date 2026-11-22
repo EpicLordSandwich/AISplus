@@ -112,11 +112,50 @@ test('Nostalgia je kill-switch: iba pôvodný header je viditeľný', () => {
   const css = readFileSync('base.css', 'utf8');
   assert.match(content, /offNow\(\).*S\.theme === 'nostalgia'/);
   assert.match(content, /dataset\.buOff = '1'/);
-  assert.match(content, /if \(S\.theme === 'nostalgia'\) nostalgiaHeader\(\)/);
+  assert.match(content, /if \(off\) \{\s*setOff\(true\);\s*if \(S\.theme === 'nostalgia'\) \{ markNostalgia\(\); ensureNostalgiaHeader\(\); \}/);
   assert.match(css, /html\[data-bu-theme="nostalgia"\] #bu-nostalgia-header/);
-  assert.match(css, /html\[data-bu-theme="nostalgia"\] #header,/, 'moderný header skrytý');
+  assert.match(css, /html\[data-bu-theme="nostalgia"\] #header,\s*html\[data-bu-theme="nostalgia"\] \.sd-header,\s*html\[data-bu-theme="nostalgia"\] #bu-ctl \{ display: none !important; \}/);
+  assert.doesNotMatch(css, /html\[data-bu-theme="nostalgia"\] #hlavicka/, 'natívna hlavička sa nesmie skryť');
   assert.ok(!BU.THEMES.nostalgia.css, 'Nostalgia nesmie mať vlastnú CSS vrstvu');
 });
+
+test('Nostalgia: markNostalgia nastaví buTheme aj v off vetve a zapíše cache', () => {
+  const content = readFileSync('content.js', 'utf8');
+  const mark = fnBody(content, 'markNostalgia');
+  assert.match(mark, /root\.dataset\.buTheme = 'nostalgia'/);
+  assert.match(mark, /root\.dataset\.buOff = '1'/);
+  assert.match(mark, /localStorage\.setItem\('bu:cache', JSON\.stringify\(\{ theme: 'nostalgia', vars: \{\}, mode: 'light' \}\)\)/);
+  assert.match(content, /if \(c\.theme === 'nostalgia'\) \{ markNostalgia\(\);/);
+});
+
+test('Nostalgia: hlavička sa vkladá nezávisle od offNow()', () => {
+  const content = readFileSync('content.js', 'utf8');
+  assert.ok(!/runLightContentPass\(\)[^\n]*nostalgiaHeader\(\)/.test(content), 'staré volanie v runLightContentPass');
+  assert.match(content, /document\.addEventListener\('DOMContentLoaded', nostalgiaBoot\)/);
+  assert.match(content, /window\.addEventListener\('load', nostalgiaBoot\)/);
+  assert.match(content, /new MutationObserver\(\(\) => \{ if \(!document\.getElementById\('bu-nostalgia-header'\)\) nostalgiaBoot\(\); \}\)/);
+  const boot = fnBody(content, 'nostalgiaBoot');
+  assert.match(boot, /ensureNostalgiaHeader\(\)/);
+  const ensure = fnBody(content, 'ensureNostalgiaHeader');
+  assert.match(ensure, /if \(!document\.body\) return;/);
+  assert.match(ensure, /if \(document\.getElementById\('hlavicka'\)\) return;/);
+  assert.match(ensure, /if \(existing\) return;/);
+  assert.match(ensure, /document\.body\.insertBefore\(el, document\.body\.firstChild\)/);
+  assert.match(ensure, /buildNostalgiaHeaderHtml\(name\.trim\(\)\)/);
+});
+
+// Telo funkcie s vyváženými zátvorkami (bez @-pravidiel a bez JS v reťazcoch).
+function fnBody(src, name) {
+  const i = src.indexOf('function ' + name + '(');
+  assert.ok(i >= 0, 'chýba funkcia ' + name);
+  const open = src.indexOf('{', i);
+  let depth = 0;
+  for (let j = open; j < src.length; j++) {
+    if (src[j] === '{') depth++;
+    else if (src[j] === '}' && --depth === 0) return src.slice(open + 1, j);
+  }
+  assert.fail('nevyvážené zátvorky v ' + name);
+}
 
 test('frutiger: pozadie je pevná vrstva bez backdrop-filter a bez background-attachment', () => {
   const css = BU.THEMES.frutiger.css;
