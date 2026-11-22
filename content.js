@@ -29,7 +29,7 @@
     return location.pathname;
   }
   function isLoginPage() { return /^\/system\/login\.pl$/i.test(location.pathname); }
-  function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()) || S.theme === 'nostalgia'; }
+  function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()); }
   function setOff(off) {
     const root = document.documentElement;
     if (off) {
@@ -40,8 +40,7 @@
       if (themeStyle) themeStyle.textContent = '';
       delete root.dataset.buMode;
       delete root.dataset.buFont;
-      if (S.theme === 'nostalgia' && S.enabled && !S.disabledPages.includes(pagePath())) root.dataset.buNostalgia = '1';
-      else delete root.dataset.buNostalgia;
+      delete root.dataset.buNostalgia;
     } else {
       delete root.dataset.buOff;
       delete root.dataset.buNostalgia;
@@ -59,10 +58,7 @@
     if (offEarly) setOff(true);
     else if (c) {
       BU.applyVars(c);
-      if (c.theme === 'nostalgia') {
-        document.documentElement.dataset.buOff = '1';
-        document.documentElement.dataset.buNostalgia = '1';
-      } else applyThemeCss(c.theme);
+      applyThemeCss(c.theme);
     }
   } catch (e) { swallow(e); }
 
@@ -91,10 +87,6 @@
     if (ready && off !== wasOff) { location.reload(); return; }   // kill-switch sa zmenil → čistý štart stránky
     if (off) {
       setOff(true);
-      if (S.theme === 'nostalgia' && S.enabled && !S.disabledPages.includes(pagePath())) {
-        BU.applyVars(BU.compute(S));
-        controls();
-      }
       mailPreview(); schedPreview(); todoPreview(); return;
     }
     setOff(false);
@@ -395,7 +387,7 @@
   const ICON_SET = '<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 
   function controls() {
-    if (!isTop || (offNow() && S.theme !== 'nostalgia')) return;
+    if (!isTop || offNow()) return;
     const eff = BU.resolveMode(S.mode);
     let box = document.getElementById('bu-ctl');
     if (!box) {
@@ -432,6 +424,7 @@
       } else { box.classList.add('bu-float'); document.body.appendChild(box); }
     }
     const modeBtn = box.querySelector('[data-a="mode"]');
+    if (!modeBtn) return;
     modeBtn.hidden = !!(BU.THEMES[S.theme] && BU.THEMES[S.theme].mode);
     if (modeBtn.dataset.m !== eff) {
       modeBtn.dataset.m = eff;
