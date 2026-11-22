@@ -611,9 +611,27 @@ html:not([data-bu-off]) .bu-card .polozky,
 html:not([data-bu-off]) .bu-card .polozky-obr {
   padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important;
 }
-html:not([data-bu-off]) .bu-card .sekce-drive { display: none !important; }
+/* Pôvodné ovládacie tlačidlá kariet (nastavenia, minimalizácia) – zobrazíme ich */
+html:not([data-bu-off]) .bu-card-head > .menusectionclose,
+html:not([data-bu-off]) .bu-card-head > .menusectionsetup,
+html:not([data-bu-off]) .bu-card-head > .menusectiondown,
+html:not([data-bu-off]) .bu-card-head > .sekce-drive,
+html:not([data-bu-off]) .bu-card .menusectionclose,
 html:not([data-bu-off]) .bu-card .menusectionsetup,
-html:not([data-bu-off]) .bu-card .menusectionclose { display: none !important; }
+html:not([data-bu-off]) .bu-card .menusectiondown,
+html:not([data-bu-off]) .bu-card .sekce-drive {
+  display: inline-flex !important; align-items: center; justify-content: center; flex: none;
+  width: 24px !important; height: 24px !important;
+  margin: 0 0 0 4px !important; padding: 0 !important;
+  border: 1px solid var(--border) !important; border-radius: var(--radius-sm) !important;
+  background: var(--bg-2) !important; color: var(--text) !important;
+  font: inherit !important; font-size: 13px !important; line-height: 1 !important;
+  opacity: .75; cursor: pointer; transition: background-color .12s, border-color .12s, opacity .12s;
+}
+html:not([data-bu-off]) .bu-card .menusectionclose:hover,
+html:not([data-bu-off]) .bu-card .menusectionsetup:hover,
+html:not([data-bu-off]) .bu-card .menusectiondown:hover,
+html:not([data-bu-off]) .bu-card .sekce-drive:hover { opacity: 1; border-color: var(--accent) !important; color: var(--accent) !important; }
 
 /* ===== Badge nových dokumentov pri odkaze Dokumentový server ===== */
 li.bu-links a .bu-doc-badge {
