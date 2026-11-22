@@ -257,6 +257,23 @@
   };
   if ($('resetKeybinds')) $('resetKeybinds').onclick = () => saveKeybinds(BU.DEFAULTS.keybinds.map((k) => Object.assign({}, k)));
 
+  /* ================= demo profil ================= */
+  function renderDemo() {
+    if (!$('demoName') || !BU.demo) return;
+    $('demoName').textContent = BU.demo.profile.name;
+    const img = $('demoAvatar');
+    if (img) img.src = BU.demo.profile.avatar;
+    const counts = $('demoCounts');
+    if (counts && BU.schedule) {
+      const now = new Date();
+      const mails = BU.demo.mails(now).length;
+      const todos = BU.demo.todos(now).length;
+      const hours = BU.schedule.parseSchedule(BU.demo.scheduleHtml(now), BU.demo.scheduleUrl(now)).events.length;
+      counts.textContent = mails + ' správ · ' + hours + ' hodín · ' + todos + ' úloh';
+    }
+  }
+  if ($('demoOn')) $('demoOn').onchange = (e) => commit({ dev: { demo: e.target.checked } }, e.target);
+
   /* ================= render ================= */
   function render() {
     const out = BU.compute(S);
@@ -291,6 +308,9 @@
     if (document.activeElement !== $('nick')) $('nick').value = S.nick || '';
 
     $('experimentalOn').checked = !!S.experimental;
+    if ($('demoOn')) $('demoOn').checked = !!(S.dev && S.dev.demo);
+    if ($('demoBanner')) $('demoBanner').hidden = !(S.dev && S.dev.demo);
+    renderDemo();
 
     const pic = $('pic');
     const avStatus = $('avStatus');
@@ -391,7 +411,7 @@
   function readJson(f) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
   }
-  $('exportCfg').onclick = () => { download('betteruis-nastavenia.json', JSON.stringify(S, null, 2)); toastMsg('Exportované'); };
+  $('exportCfg').onclick = () => { download('betterais-nastavenia.json', JSON.stringify(BU.exportState(S), null, 2)); toastMsg('Exportované'); };
   $('importCfg').onclick = () => $('cfgFile').click();
   $('cfgFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';
@@ -497,7 +517,7 @@
       })(),
     };
     const text = '=== betterAIS diagnostika ===\n' + JSON.stringify(diag, null, 2) +
-      '\n\nPozn.: vlož aj výpis z Ctrl+Shift+U (stránka UIS) pre presnú štruktúru.';
+      '\n\nPozn.: výpis z Ctrl+Shift+U (stránka AIS) pridaj, len ak je zapnutý Demo režim.';
     const ok = await BU.copyText(text);
     if ($('diagStatus')) $('diagStatus').textContent = ok ? 'Skopírované, vlož (Ctrl+V).' : 'Kopírovanie zlyhalo, skús Ctrl+C ručne.';
   };

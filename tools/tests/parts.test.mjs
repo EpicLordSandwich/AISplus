@@ -108,5 +108,5 @@ test('export a import nastavení zachová parts', () => {
   const parts = { top: 'floating', card: 'outline', btn: 'filled', field: 'inset', table: 'zebra', menu: 'solid' };
   const exported = JSON.stringify(BU.normalize({ parts }), null, 2);
   assert.deepEqual(BU.normalize(JSON.parse(exported)).parts, parts);
-  assert.ok(readFileSync('options.js', 'utf8').includes('JSON.stringify(S'), 'export používa celý S');
+  assert.ok(readFileSync('options.js', 'utf8').includes('JSON.stringify(BU.exportState(S)'), 'export používa celý S');
 });

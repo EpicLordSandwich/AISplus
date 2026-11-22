@@ -23,6 +23,13 @@ test('ikony lišty sú štvorcové PNG a AIS logo ostáva web accessible', () =>
   assert.ok(!/icon128\.png/.test(readFileSync('options.html', 'utf8')), 'nastavenia už používajú AIS logo');
 });
 
+test('demo.js je pred content.js v oboch manifestoch', () => {
+  for (const f of ['manifest.json', 'manifest.firefox.json']) {
+    const js = JSON.parse(readFileSync(f, 'utf8')).content_scripts[0].js;
+    assert.ok(js.indexOf('demo.js') >= 0 && js.indexOf('demo.js') < js.indexOf('content.js'), f);
+  }
+});
+
 test('verzia v package.json sa zhoduje s manifestom', () => {
   const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
   assert.equal(read('package.json').version, read('manifest.json').version);

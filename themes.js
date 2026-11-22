@@ -183,6 +183,7 @@
     rename: { uisToAis: false }, // premenovanie UIS → AIS v texte stránok (predvolene vypnuté)
     parts: { top: 'classic', card: 'flat', btn: 'flat', field: 'box', table: 'plain', menu: 'flat' }, // vymeniteľné komponenty
     keybinds: [{ id: 'kb-palette', combo: 'Mod+K', action: 'palette' }, { id: 'kb-mode', combo: 'Mod+Shift+M', action: 'toggleMode' }],
+    dev: { demo: false }, // lokálny vývojársky režim: nesyncuje sa, nie je v exporte
   };
 
   // Ikonky pre odkazy v lište (feather-štýl, viewBox 24)
@@ -228,7 +229,7 @@
       mode: 'Režim', modeDarkBtn: 'Tmavý', modeLightBtn: 'Svetlý', modeAutoBtn: 'Auto', theme: 'Téma',
       thisPage: 'Táto stránka', disableHere: 'Vypnúť na tejto stránke', enableHere: 'Zapnúť na tejto stránke',
       notUIS: 'Otvor is.stuba.sk',
-      hint: 'Paleta príkazov: Ctrl+K · Diagnostika: Ctrl+Shift+U',
+      hint: 'Paleta príkazov: Ctrl+K',
       allSettings: 'Všetky nastavenia…',
       ttFilter: 'Filtrovať…', ttSort: 'Zoradiť podľa tohto stĺpca', csvOk: 'Tabuľka skopírovaná ako CSV',
     },
@@ -251,7 +252,7 @@
       mode: 'Mode', modeDarkBtn: 'Dark', modeLightBtn: 'Light', modeAutoBtn: 'Auto', theme: 'Theme',
       thisPage: 'This page', disableHere: 'Disable on this page', enableHere: 'Enable on this page',
       notUIS: 'Open is.stuba.sk',
-      hint: 'Palette: Ctrl+K · Diagnostics: Ctrl+Shift+U',
+      hint: 'Palette: Ctrl+K',
       allSettings: 'All settings…',
       ttFilter: 'Filter…', ttSort: 'Sort by this column', csvOk: 'Table copied as CSV',
     },
@@ -268,7 +269,7 @@
       modeLight: 'Перемкнути на світлий режим', modeDark: 'Перемкнути на темний режим',
       mode: 'Режим', modeDarkBtn: 'Темний', modeLightBtn: 'Світлий', modeAutoBtn: 'Авто', theme: 'Тема',
       thisPage: 'Ця сторінка', disableHere: 'Вимкнути на цій сторінці', enableHere: 'Увімкнути на цій сторінці',
-      notUIS: 'Відкрийте is.stuba.sk', hint: 'Палітра команд: Ctrl+K · Діагностика: Ctrl+Shift+U',
+      notUIS: 'Відкрийте is.stuba.sk', hint: 'Палітра команд: Ctrl+K',
       allSettings: 'Усі налаштування…', ttFilter: 'Фільтрувати…', ttSort: 'Сортувати за цим стовпцем', csvOk: 'Таблицю скопійовано як CSV',
     },
     ru: {
@@ -284,7 +285,7 @@
       modeLight: 'Переключить на светлый режим', modeDark: 'Переключить на тёмный режим',
       mode: 'Режим', modeDarkBtn: 'Тёмный', modeLightBtn: 'Светлый', modeAutoBtn: 'Авто', theme: 'Тема',
       thisPage: 'Эта страница', disableHere: 'Отключить на этой странице', enableHere: 'Включить на этой странице',
-      notUIS: 'Откройте is.stuba.sk', hint: 'Палитра команд: Ctrl+K · Диагностика: Ctrl+Shift+U',
+      notUIS: 'Откройте is.stuba.sk', hint: 'Палитра команд: Ctrl+K',
       allSettings: 'Все настройки…', ttFilter: 'Фильтровать…', ttSort: 'Сортировать по этому столбцу', csvOk: 'Таблица скопирована как CSV',
     },
   };
@@ -432,6 +433,7 @@
             && (ACTION_IDS.has(k.action) || (k.action.startsWith('goLink:') && links.some((l) => l.id === k.action.slice(7)))))
           .filter((k, i, arr) => arr.findIndex((x) => x.combo === k.combo) === i)
         : DEFAULTS.keybinds.map((k) => Object.assign({}, k)),
+      dev: { demo: bool(s.dev && s.dev.demo, DEFAULTS.dev.demo) },
     };
   }
 
@@ -681,6 +683,13 @@
     return { state: n, truncated, ok: !!localOk, syncOk: !!syncOk, skipped };
   }
 
+  // Export nastavení nikdy neobsahuje vývojársky Demo režim.
+  function exportState(s) {
+    const o = normalize(s);
+    delete o.dev;
+    return o;
+  }
+
   const log = {
     warn:  (ctx, e) => { try { console.warn('[betterAIS] ' + ctx, e); } catch (err) { void err; } },
     error: (ctx, e) => { try { console.error('[betterAIS] ' + ctx, e); } catch (err) { void err; } },
@@ -708,7 +717,7 @@
   g.log = log;
   g.BU = {
     THEMES, LEGACY_THEMES, PART_VARIANTS, ACTIONS, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
-    normalize, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
+    normalize, exportState, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
     isValidCombo, isReservedCombo, comboFromEvent, findKeybindConflict,
     getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, store, features, sanitizeCss, copyText, toast,
   };

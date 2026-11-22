@@ -78,6 +78,7 @@
         "fun-themes.js",
         "text-utils.js",
         "schedule.js",
+        "demo.js",
         "content.js"
       ],
       "run_at": "document_start",

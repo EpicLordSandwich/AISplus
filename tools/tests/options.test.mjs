@@ -37,7 +37,19 @@ test('všetky ovládacie prvky používajú v JS existujúce ID', () => {
     'importTheme', 'copyDiag', 'reset', 'toast',
     'partTop', 'partCard', 'partBtn', 'partField', 'partTable', 'partMenu', 'resetParts',
     'keybinds', 'addKeybind', 'resetKeybinds', 'keybindStatus',
+    'demoOn', 'demoBanner', 'demoName', 'demoCounts', 'demoAvatar',
   ]) assert.ok(html.includes('id="' + id + '"'), 'chýba ID ' + id);
+});
+
+test('demo režim je v hraničnom režime gated a je len lokálny', () => {
+  assert.match(html, /Fungujú len pri zapnutom Demo režime/);
+  assert.match(html, /platí len pri Demo režime/);
+  assert.match(content, /function devGate\(\)/);
+  assert.match(content, /if \(!devGate\(\)\) return;/);
+  assert.match(content, /Demo: on/);
+  assert.ok(!/notifcore\.js/.test(content), 'chybová správa už odkazuje na text-utils.js');
+  const i18n = readFileSync('themes.js', 'utf8');
+  assert.ok(!/Diagnostika: Ctrl\+Shift\+U|Diagnostics: Ctrl\+Shift\+U/.test(i18n));
 });
 
 test('dispatcher skratiek je jediný a používa spoločný debounce', () => {

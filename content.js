@@ -11,11 +11,16 @@
 // a (ak treba) nový modul ako pure logic (viď grades.js) s testom v tools/tests/.
 (function () {
   'use strict';
-  if (!self.BU || !self.BU.notif) throw new Error('betterUIS core not loaded (themes.js/notifcore.js missing)');
+  if (!self.BU || !self.BU.notif) throw new Error('betterAIS core not loaded (themes.js/text-utils.js missing)');
   const BU = self.BU;
   const isTop = window.top === window;
   let lastCmd = 0;
   function cmdOnce() { const n = performance.now(); if (n - lastCmd < 300) return false; lastCmd = n; return true; }
+  function devGate() {
+    if (S.dev && S.dev.demo) return true;
+    BU.toast('Zapni Demo režim v Nastavenia → Vývojár');
+    return false;
+  }
 
   let S = BU.normalize(null);
   let ready = false;
@@ -86,6 +91,11 @@
     const off = offNow();
     const wasOff = document.documentElement.dataset.buOff === '1';
     if (ready && off !== wasOff) { location.reload(); return; }   // kill-switch sa zmenil → čistý štart stránky
+    const demo = !!(S.dev && S.dev.demo);
+    const wasDemo = document.documentElement.dataset.buDemo === '1';
+    if (ready && demo !== wasDemo) { location.reload(); return; }
+    if (demo) document.documentElement.dataset.buDemo = '1';
+    else delete document.documentElement.dataset.buDemo;
     if (off) {
       setOff(true);
       mailPreview(); schedPreview(); todoPreview(); return;
@@ -494,6 +504,7 @@
     return divs.length ? divs[divs.length - 1] : null;
   }
   function avatarName() {
+    if (S.dev && S.dev.demo) return BU.demo.profile.name;
     if (S.nick) return S.nick;
     const el = getNameEl();
     return el ? el.textContent.trim() : 'A';
@@ -548,11 +559,12 @@
   }
   function avatar() {
     if (offNow()) { avatarCandidates().forEach(restoreAvatar); return; }
-    const mode = S.avatar.mode;
-    const src = mode === 'custom' ? S.avatar.dataUrl : (mode === 'url' ? S.avatar.url : '');
+    const demo = !!(S.dev && S.dev.demo);
+    const mode = demo ? 'custom' : S.avatar.mode;
+    const src = demo ? BU.demo.profile.avatar : (mode === 'custom' ? S.avatar.dataUrl : (mode === 'url' ? S.avatar.url : ''));
     const key = mode + ':' + (src ? src.length + ':' + src.slice(-24) : '0');
     const imgs = avatarCandidates();
-    rememberIsicPhoto(imgs);
+    if (!demo) rememberIsicPhoto(imgs);
     imgs.forEach((img) => {
       if (!src) { restoreAvatar(img); return; }
       if (!img.dataset.buAv) {
@@ -631,7 +643,7 @@
 
   /* ================= 8) Diagnostika (Alt+Shift+D = výpis, Alt+Shift+I = vybrať prvok) ================= */
   /* Redakcia citlivých údajov (osobné číslo, ISIC fotka…) pred kopírovaním von –
-     pravidlá sú v notifcore.js (testované v node). Voláme priamo BU.notif.redactText. */
+     pravidlá sú v text-utils.js (testované v node). Voláme priamo BU.notif.redactText. */
   function slim(el, max) {
     const c = el.cloneNode(true);
     c.querySelectorAll('script, style, noscript').forEach((n) => n.remove());
@@ -654,7 +666,10 @@
       ' [pos=' + cs.position + ' z=' + cs.zIndex + ' bg=' + cs.backgroundColor + ' disp=' + cs.display + ']';
   }
   async function dump() {
-    const parts = ['=== betterUIS dump ===', 'URL: ' + BU.notif.redactText(location.pathname + location.search), 'Viewport: ' + innerWidth + 'x' + innerHeight, ''];
+    if (!devGate()) return;
+    const parts = ['=== betterAIS dump ===', 'URL: ' + BU.notif.redactText(location.pathname + location.search), 'Viewport: ' + innerWidth + 'x' + innerHeight];
+    if (S.dev && S.dev.demo) parts.push('Demo: on');
+    parts.push('');
     parts.push('--- KARTA (pôvodné HTML) ---', rawCardHtml || '(na tejto stránke nie je .menu-drzak)', '');
     if (window.__buTagStats) parts.push('--- tagCards stats ---', JSON.stringify(window.__buTagStats), '');
     const header = document.getElementById('header');
@@ -683,7 +698,7 @@
 
   let picking = false;
   function startPicker() {
-    if (picking || !isTop) return;
+    if (!devGate() || picking || !isTop) return;
     picking = true;
     const box = document.createElement('div');
     box.id = 'bu-pick';
@@ -1016,6 +1031,7 @@
   let mailCollapsed = false;
 
   function mailOn() {
+    if (S.dev && S.dev.demo) return !offNow() && document.documentElement.dataset.buOff !== '1';
     return !offNow() && document.documentElement.dataset.buOff !== '1' && !!(S.ui && S.ui.mail);
   }
   function mailMk(tag, cls, text) {
@@ -1142,6 +1158,11 @@
   }
   async function mailFetch() {
     if (!mailOn() || mailFetching) return;
+    if (S.dev && S.dev.demo) {
+      const items = BU.demo.mails(new Date());
+      mailState = { items, unread: items.filter((m) => m.unread).length, time: Date.now(), status: 'demo', error: '' };
+      mailRender(); return;
+    }
     mailFetching = true;
     mailState = Object.assign({}, mailState, { status: 'obnovujem…', error: '' });
     mailRender();
@@ -1172,6 +1193,11 @@
   }
   function mailStart() {
     if (mailTimer) return;
+    if (S.dev && S.dev.demo) {           // demo ignoruje vyrovnávaciu pamäť bu:mail a nič do nej nepíše
+      mailFetch();
+      mailTimer = setInterval(mailFetch, MAIL_REFRESH_MS);
+      return;
+    }
     mailTimer = setInterval(mailFetch, MAIL_REFRESH_MS);
     chrome.storage.local.get(['bu:mail', 'bu:mail-collapsed']).then((r) => {
       const c = r && r['bu:mail'];
@@ -1210,11 +1236,14 @@
   /* ================= spúšťanie ================= */
   /* ================= 13b) Zoznam úloh To-Do (voliteľný, hlavná stránka) ================= */
   const TODO_CACHE = 'bu:todo';
+  const TODO_DEMO_CACHE = 'bu:demo:todo';
+  const todoCacheKey = () => (S.dev && S.dev.demo) ? TODO_DEMO_CACHE : TODO_CACHE;
   const TODO_TYPES = ['úloha','zápočet','skúška'];
   let todoItems = [];
   let todoTimer = null;
 
   function todoOn() {
+    if (S.dev && S.dev.demo) return !offNow() && document.documentElement.dataset.buOff !== '1';
     return !offNow() && document.documentElement.dataset.buOff !== '1' && !!(S.ui && S.ui.todo);
   }
   function todoPanel() {
@@ -1226,14 +1255,15 @@
     return p;
   }
   function todoLoad() {
-    chrome.storage.local.get(TODO_CACHE).then((r) => {
-      const c = r && r[TODO_CACHE];
-      todoItems = Array.isArray(c) ? c : [];
+    const key = todoCacheKey();
+    chrome.storage.local.get(key).then((r) => {
+      const c = r && r[key];
+      todoItems = Array.isArray(c) ? c : ((S.dev && S.dev.demo) ? BU.demo.todos(new Date()) : []);
       todoRender();
-    }).catch(() => { todoItems = []; todoRender(); });
+    }).catch(() => { todoItems = (S.dev && S.dev.demo) ? BU.demo.todos(new Date()) : []; todoRender(); });
   }
   function todoSave() {
-    try { chrome.storage.local.set({ [TODO_CACHE]: todoItems }); } catch (e) { swallow(e); }
+    try { chrome.storage.local.set({ [todoCacheKey()]: todoItems }); } catch (e) { swallow(e); }
   }
   function todoUid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
   function todoRender() {
@@ -1418,6 +1448,7 @@
   let schedRenderKey = '';
   let schedVisitKey = '';
   function schedOn() {
+    if (S.dev && S.dev.demo) return !offNow() && document.documentElement.dataset.buOff !== '1';
     return !offNow() && document.documentElement.dataset.buOff !== '1' && !!(S.ui && S.ui.schedule);
   }
   function schedEl(tag, cls, txt) {
@@ -1447,6 +1478,7 @@
   }
   let schedOwnId = '';
   function ownId() {
+    if (S.dev && S.dev.demo) return BU.demo.profile.id;
     if (schedOwnId) return schedOwnId;
     const a = document.querySelector('#menu-popup .user-info a[href*="clovek.pl?id="]');
     const img = document.querySelector('#pfp img');
@@ -1482,6 +1514,7 @@
     return !ev.group;
   }
   function schedRememberCurrent() {
+    if (S.dev && S.dev.demo) return;
     if (!/rozvrhy_view\.pl/.test(location.href)) return;
     const id = ownId();
     if (!id) return;
@@ -1710,6 +1743,11 @@
   }
   async function schedFetch() {
     if (!schedOn() || schedFetching) return;
+    if (S.dev && S.dev.demo) {            // bez fetchu, bez SCHED_CACHE a bez bu:schedUrl
+      const now = new Date();
+      schedState = { html: BU.demo.scheduleHtml(now), url: BU.demo.scheduleUrl(now), time: now.getTime(), status: 'demo', error: '', diagnostic: '' };
+      schedRender(); return;
+    }
     const urls = schedUrls();
     if (!urls.length) {
       schedState = Object.assign({}, schedState, { status: '', error: 'ID študenta sa nepodarilo zistiť.', diagnostic: 'Skontroluj prihlásenie do AIS.' });
@@ -1751,6 +1789,7 @@
     if (schedStarted) return;
     schedStarted = true;
     schedTimer = setInterval(() => { if (schedOn()) schedFetch(); }, SCHED_REFRESH_MS);
+    if (S.dev && S.dev.demo) { schedFetch(); return; }
     chrome.storage.local.get([SCHED_CACHE, 'bu:sched-view']).then((r) => {
       const v = r && r['bu:sched-view'];
       if (SCHED_VIEWS.some(([id]) => id === v)) { schedView = v; schedRenderKey = ''; }
@@ -1814,7 +1853,7 @@
     targets.forEach((el) => {
       if (!el) return;
       if (!el.dataset.buOrigName) el.dataset.buOrigName = el.textContent.trim();
-      const wanted = S.nick || el.dataset.buOrigName;
+      const wanted = (S.dev && S.dev.demo) ? BU.demo.profile.name : (S.nick || el.dataset.buOrigName);
       if (el.textContent !== wanted) el.textContent = wanted;
     });
   }

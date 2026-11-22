@@ -13,6 +13,7 @@
     <h1>betterAIS <small>nastavenia vzhľadu</small></h1>
     <span class="ver" id="verBadge"></span>
   </header>
+  <p class="demo-banner" id="demoBanner" hidden>Demo režim zapnutý</p>
 
   <nav class="nav" aria-label="Sekcie nastavení">
     <a href="#vzhlad">Vzhľad</a>
@@ -21,6 +22,7 @@
     <a href="#pristupnost">Prístupnosť</a>
     <a href="#skratky">Skratky</a>
     <a href="#pokrocile">Pokročilé</a>
+    <a href="#vyvojar">Vývojár</a>
     <a href="#nebezpecna" class="danger">Nebezpečná zóna</a>
   </nav>
 
@@ -235,6 +237,36 @@
         <p class="muted">Nastavenia sa okrem profilovky zrkadlia aj cez <code>chrome.storage.sync</code>, ak si prihlásený rovnakým účtom v prehliadači.</p>
       </div>
 
+    </section>
+
+    <section class="panel" id="vyvojar">
+      <div class="card">
+        <h2>Demo profil</h2>
+        <p class="sub">Demo nahrádza len meno, fotku, poštu, rozvrh a To-Do na domovskej stránke. Ostatný obsah AIS zostáva skutočný, pred zdieľaním ho skontroluj.</p>
+        <div class="setting-row">
+          <div class="setting-info"><strong>Demo režim</strong><small>Zapne fiktívny profil a náhľady. Nesynchronizuje sa a nie je v exporte nastavení.</small></div>
+          <label class="switch"><input type="checkbox" id="demoOn"> Zapnuté</label>
+        </div>
+        <div class="demo-preview">
+          <img id="demoAvatar" alt="Náhľad demo profilovky">
+          <div>
+            <strong id="demoName">Eva Vzorová</strong>
+            <p class="muted" id="demoCounts"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Vývojárske skratky</h2>
+        <p class="sub">Fungujú len pri zapnutom Demo režime.</p>
+        <table class="keys">
+          <tbody>
+            <tr><th><kbd>Ctrl+Shift+U</kbd></th><td>Diagnostický výpis stránky (dump)</td></tr>
+            <tr><th><kbd>Ctrl+Shift+Y</kbd></th><td>Vybrať prvok na stránke</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="card">
         <h2>Experimentálne a aktualizácie</h2>
         <p class="sub">Experimentálny režim kontroluje dostupnosť novšej verzie na GitHube. Novú verziu vieš nahrať aj ručne ako zip.</p>
@@ -251,14 +283,13 @@
 
       <div class="card">
         <h2>Diagnostika</h2>
-        <p class="sub">Ak niečo vyzerá zle, otvor to na stránke AIS a stlač <b>Ctrl+Shift+U</b>. Skopíruje sa štruktúra stránky s utajenými osobnými údajmi. <b>Ctrl+Shift+Y</b> vyberie konkrétny prvok.</p>
+        <p class="sub">Ak niečo vyzerá zle, otvor to na stránke AIS a stlač <b>Ctrl+Shift+U</b>; platí len pri Demo režime. Skopíruje sa štruktúra stránky s utajenými osobnými údajmi. <b>Ctrl+Shift+Y</b> vyberie konkrétny prvok.</p>
         <div class="field-row">
           <button id="copyDiag" class="ghost">Skopírovať údaje pre hlásenie chyby</button>
           <span class="muted" id="diagStatus"></span>
         </div>
         <p class="muted">Obsahuje verziu, prehliadač, jazyk a sanitizované nastavenia (bez profilovky a snippetov).</p>
       </div>
-
     </section>
 
     <section class="panel" id="nebezpecna">
@@ -273,6 +304,8 @@
 <div class="toast" id="toast">Uložené</div>
 <script src="themes.js"></script>
 <script src="fun-themes.js"></script>
+<script src="schedule.js"></script>
+<script src="demo.js"></script>
 <script src="options.js"></script>
 </body>
 </html>
