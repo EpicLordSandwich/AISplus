@@ -24,3 +24,13 @@ test('vlastné odkazy v lište sa na prihlasovacej stránke skryjú', () => {
   assert.match(content, /function isLoginPage\(\)/);
   assert.match(body('linksBar'), /isLoginPage\(\)/);
 });
+
+test('téma none vypne skin, ale funkcie (pošta, rozvrh) zostanú', () => {
+  assert.match(content, /function markNone\(\)/);
+  assert.match(content, /const skinless = S\.theme === 'none';/);
+  assert.match(content, /if \(skinless\) \{\s*setOff\(true\);\s*markNone\(\);/);
+  assert.doesNotMatch(content, /offNow\(\).*S\.theme === 'none'/);
+  const css = readFileSync('base.css', 'utf8');
+  assert.match(css, /html\[data-bu-skin="none"\]/);
+  assert.match(css, /html\[data-bu-skin="none"\] #bu-ctl/);
+});

@@ -17,12 +17,17 @@
 
   const THEMES = {
     classic: {
-      name: 'Classic', tagline: 'Teplé neutrálne tóny', radius: 12, font: '', group: 'general',
+      name: 'Default', tagline: 'Teplé neutrálne tóny', radius: 12, font: '', group: 'general',
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#3f74d9', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1f5fbf', '#3f74d9', '#2e6ccb', '#966319', '#c53b30'),
     },
+    none: {
+      name: 'None', tagline: 'Bez vzhľadu – pošta, rozvrh a ďalšie funkcie zostávajú', radius: 0, font: '', group: 'general',
+      dark:  P('#000000', '#000000', '#0a0a0a', '#141414', '#2a2a2a', '#f5f5f5', '#9a9a9a', '#b0b0b0', '#ffffff', '#b0b0b0', '#d4a843', '#e83c43'),
+      light: P('#ffffff', '#f7f7f7', '#ffffff', '#efefef', '#dcdcdc', '#111111', '#666666', '#444444', '#111111', '#444444', '#8a6a20', '#c93a3a'),
+    },
     stu: {
-      name: 'FEI', tagline: 'Elektrotechniky a informatiky', radius: 12, font: '', group: 'stu', bar: { color: '#0039A6', text: '#ffffff' },
+      name: 'Faculty Electrical', tagline: 'Elektrotechnika a informatika', radius: 12, font: '', group: 'stu', bar: { color: '#0039A6', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#85a0ff', '#2f6bff', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#dbe4fb', '#f2f5fd', '#ffffff', '#e3e9fb', '#c6d0f1', '#0f1a42', '#4d5a89', '#1c4ac4', '#2f5fe0', '#2759df', '#98641a', '#c93a3a'),
     },
@@ -42,32 +47,32 @@
       light: P('#e6edf5', '#f0f4fa', '#ffffff', '#e2eaf4', '#c8d4e4', '#1b2430', '#4d5f78', '#2a6bb0', '#2f6fe0', '#2769df', '#98641a', '#c93a3a'),
     },
   mtf: {
-      name: 'MTF', tagline: 'Materiálovotechnologická fakulta', radius: 12, font: '', group: 'stu', bar: { color: '#E72B1E', text: '#ffffff' },
+      name: 'Faculty Materials', tagline: 'Materiálové technológie', radius: 12, font: '', group: 'stu', bar: { color: '#E72B1E', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#f18585', '#ff6b6b', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#fde8e8', '#ffffff', '#fffafa', '#fde0e0', '#f0b0b0', '#330808', '#662020', '#c02018', '#e72b1e', '#1565c0', '#8a5a00', '#b3261e'),
     },
   svf: {
-      name: 'SvF', tagline: 'Stavebná fakulta', radius: 12, font: '', group: 'stu', bar: { color: '#FF7900', text: '#ffffff' },
+      name: 'Faculty Civil', tagline: 'Stavebníctvo', radius: 12, font: '', group: 'stu', bar: { color: '#FF7900', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#ff9a4d', '#ffb070', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#fff3e6', '#ffffff', '#fffaf5', '#ffe8d6', '#f0c4a8', '#331808', '#663818', '#aa4f00', '#e56d00', '#1565c0', '#8a5a00', '#b3261e'),
     },
   fchpt: {
-      name: 'FCHPT', tagline: 'Chemickej a potravinárskej technológie', radius: 12, font: '', group: 'stu', bar: { color: '#ECC200', text: '#333333' },
+      name: 'Faculty Chemistry', tagline: 'Chemická a potravinárska technológia', radius: 12, font: '', group: 'stu', bar: { color: '#ECC200', text: '#333333' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#e8d44d', '#f0e070', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#fffbe6', '#ffffff', '#fffdf2', '#fff8d6', '#f0e6a8', '#332e08', '#665c18', '#856e00', '#af8f00', '#1565c0', '#8a5a00', '#b3261e'),
     },
   fad: {
-      name: 'FAD', tagline: 'Architektúry a dizajnu', radius: 12, font: '', group: 'stu', bar: { color: '#009B3A', text: '#ffffff' },
+      name: 'Faculty Architecture', tagline: 'Architektúra a dizajn', radius: 12, font: '', group: 'stu', bar: { color: '#009B3A', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#4ade80', '#70e090', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#e8f5ec', '#ffffff', '#f5faf6', '#e0f0e6', '#a8d8b8', '#083318', '#186630', '#007a2e', '#009b3a', '#1565c0', '#8a5a00', '#b3261e'),
     },
   fiit: {
-      name: 'FIIT', tagline: 'Informatiky a informačných technológií', radius: 12, font: '', group: 'stu', bar: { color: '#00A9E0', text: '#ffffff' },
+      name: 'Faculty IT', tagline: 'Informatika a informačné technológie', radius: 12, font: '', group: 'stu', bar: { color: '#00A9E0', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#4ac8f0', '#70d0f0', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#e6f6fc', '#ffffff', '#f5fcfe', '#d6f0fa', '#a8daf0', '#082833', '#185066', '#007195', '#009acd', '#1565c0', '#8a5a00', '#b3261e'),
     },
   sjf: {
-      name: 'SjF', tagline: 'Strojnícka fakulta', radius: 12, font: '', group: 'stu', bar: { color: '#747678', text: '#ffffff' },
+      name: 'Faculty Mechanical', tagline: 'Strojníctvo', radius: 12, font: '', group: 'stu', bar: { color: '#747678', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#a4a4a4', '#b0b0b0', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#f0f0f0', '#ffffff', '#f8f8f8', '#e8e8e8', '#c8c8c8', '#222222', '#555555', '#5a5c5e', '#747678', '#1565c0', '#8a5a00', '#b3261e'),
     },

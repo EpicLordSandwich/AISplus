@@ -863,3 +863,12 @@ html:not([data-bu-off]) #bu-slots .bu-slots-spin {
 html:not([data-bu-off]) #bu-slots .bu-slots-spin:disabled { opacity: .6; cursor: default; }
 html:not([data-bu-off]) #bu-slots .bu-slots-result { margin: 10px 0 0; color: var(--muted); }
 html:not([data-bu-off]) #bu-slots[data-bu-slots-result="jackpot"] .bu-slots-result { color: var(--accent); font-weight: 700; }
+
+html[data-bu-skin="none"] {
+  --bg: transparent; --bg-2: transparent; --bg-3: transparent;
+  --border: #c0c0c0; --text: #333333; --muted: #666666;
+  --link: #831135; --accent: #831135; --on-accent: #ffffff;
+  --radius: 4px; --radius-sm: 3px;
+}
+html[data-bu-skin="none"] #bu-ctl,
+html[data-bu-skin="none"] #bu-toast { display: none !important; }

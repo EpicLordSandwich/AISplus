@@ -29,7 +29,7 @@ eq(BU.resolveMode('dark'), 'dark', 'resolveMode: dark');
 eq(BU.resolveMode('light'), 'light', 'resolveMode: light');
 eq(BU.validateTheme(null), null, 'validateTheme: null -> null');
 eq(BU.validateTheme({ colors: { dark: BU.THEMES.classic.dark, light: BU.THEMES.classic.light } }).name, 'Téma', 'validateTheme: valid');
-eq(BU.getTheme('classic', null).name, 'Classic', 'getTheme: builtin');
+eq(BU.getTheme('classic', null).name, 'Default', 'getTheme: builtin');
 eq(BU.getTheme('nostalgia', null).name, 'Nostalgia', 'getTheme: Nostalgia builtin');
 eq(BU.compute({ theme: 'nostalgia', mode: 'light' }).theme, 'nostalgia', 'compute: Nostalgia theme id');
 eq(BU.compute({ theme: 'nostalgia', mode: 'light' }).vars['--bg-0'], BU.THEMES.nostalgia.light.bg0, 'compute: Nostalgia light header token');

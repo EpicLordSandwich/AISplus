@@ -200,29 +200,6 @@ html[data-bu-theme="ubuntu"][data-bu-mode="dark"] { --u-b1:#3f3a42; --u-b2:#4a44
 & ::selection { background: var(--accent); color: var(--on-accent); }
 `;
 
-  /* ================= PS2 (modrá noc) ================= */
-  const ps2 = `
-html[data-bu-theme="ps2"][data-bu-mode="dark"] { --p-bg: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(60,120,255,.30) 0, transparent 70%), radial-gradient(ellipse 100% 90% at 50% 40%, #0a1a6b 0%, #061046 55%, #02051a 100%); --p-card: rgba(0,0,0,.58); --p-pop: rgba(2,6,32,.95); --p-line: #5ab4ff; --p-glow: 0 0 16px rgba(60,140,255,.30), 0 6px 22px rgba(0,0,10,.55); --p-field: rgba(0,0,0,.45); --p-head: linear-gradient(180deg, rgba(90,180,255,.30), rgba(90,180,255,.04)); --p-btn: linear-gradient(180deg, rgba(90,180,255,.38), rgba(20,60,160,.38)); --p-tower: rgba(120,190,255,.20); }
-html[data-bu-theme="ps2"][data-bu-mode="light"] { --p-bg: radial-gradient(ellipse 90% 70% at 50% 25%, #ffffff 0%, #dcebfb 60%, #bcd6f3 100%); --p-card: rgba(255,255,255,.78); --p-pop: rgba(255,255,255,.97); --p-line: #7aa8e0; --p-glow: 0 0 12px rgba(70,130,220,.20), 0 4px 16px rgba(30,60,120,.18); --p-field: #ffffff; --p-head: linear-gradient(180deg, rgba(60,140,230,.22), rgba(60,140,230,.04)); --p-btn: linear-gradient(180deg, #ffffff, #cfe2f8); --p-tower: rgba(40,100,200,.10); }
-&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
-  linear-gradient(0deg, var(--p-tower), transparent) 6% 100% / 2.6vw 62% no-repeat,
-  linear-gradient(0deg, var(--p-tower), transparent) 18% 100% / 3vw 85% no-repeat,
-  linear-gradient(0deg, var(--p-tower), transparent) 86% 100% / 3.4vw 72% no-repeat,
-  var(--p-bg) !important; }
-& body { background: transparent !important; }
-& #header, & .sd-header { background: var(--p-card) !important; border-bottom: 1px solid var(--p-line) !important; box-shadow: 0 0 14px rgba(60,140,255,.25) !important; }
-& nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; border-bottom: 1px solid var(--p-line) !important; }
-& :is(${CARDS}), & fieldset { background: var(--p-card) !important; border: 1px solid var(--p-line) !important; border-radius: 10px !important; box-shadow: var(--p-glow) !important; }
-& :is(${HEADS}) { background: var(--p-head) !important; border-bottom: 1px solid var(--p-line) !important; }
-& :is(th, thead td):not(.bu-keep) { background: var(--p-head) !important; border-bottom: 1px solid var(--p-line) !important; }
-& tr:hover > :is(td, th):not(.bu-keep) { background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--p-btn) !important; border: 1px solid var(--p-line) !important; border-radius: 6px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
-& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { box-shadow: 0 0 12px var(--accent), inset 0 1px 0 rgba(255,255,255,.35) !important; }
-& :is(${FIELDS}) { background: var(--p-field) !important; border: 1px solid var(--p-line) !important; border-radius: 6px !important; }
-& :is(${POPS}) { background: var(--p-pop) !important; border: 1px solid var(--p-line) !important; border-radius: 10px !important; box-shadow: var(--p-glow) !important; }
-& img.bu-avatar { border: 2px solid var(--p-line) !important; box-shadow: 0 0 10px var(--accent) !important; }
-`;
-
   /* ================= macOS X (Aqua 2001 / Graphite) ================= */
   const macosx = `
 html[data-bu-theme="macosx"][data-bu-mode="light"] { --m-stripe: repeating-linear-gradient(0deg, #ececec 0 2px, #e6e6e6 2px 4px); --m-head: linear-gradient(180deg, #f6f6f6 0, #e2e2e2 50%, #cfcfcf 100%); --m-btn: linear-gradient(180deg, #fdfdfd, #d6d6d6); --m-gloss: linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 51%); --m-bd: #8e8e8e; --m-p1: #7dbbff; --m-p2: #2a74dc; --m-pbd: #1a55a8; }
@@ -343,28 +320,6 @@ html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4
 & ::selection { background: #ffcb00; color: #000000; }
 `;
 
-  /* ================= NeXTSTEP (svetlosivé okná, čierne titulky) ================= */
-  const next = `
-html[data-bu-theme="next"][data-bu-mode="light"] { --n-up: inset 1px 1px 0 #ffffff, inset 2px 2px 0 #f0f0f0, inset -1px -1px 0 #000000, inset -2px -2px 0 #555555; --n-dn: inset 1px 1px 0 #000000, inset 2px 2px 0 #555555, inset -1px -1px 0 #ffffff, inset -2px -2px 0 #f0f0f0; }
-html[data-bu-theme="next"][data-bu-mode="dark"] { --n-up: inset 1px 1px 0 #8a8a8a, inset 2px 2px 0 #5a5a5a, inset -1px -1px 0 #000000, inset -2px -2px 0 #1a1a1a; --n-dn: inset 1px 1px 0 #000000, inset 2px 2px 0 #1a1a1a, inset -1px -1px 0 #8a8a8a; }
-& #header, & .sd-header { border-bottom: 1px solid #000000 !important; box-shadow: inset 0 -1px 0 #555555 !important; }
-& :is(${CARDS}), & fieldset { border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up), 3px 3px 0 #000000 !important; transform: none !important; }
-& :is(${HEADS}) { background: #000000 !important; border-bottom: 1px solid #555555 !important; font-weight: 700; }
-& :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; }
-& :is(th, thead td):not(.bu-keep) { background-color: var(--bg-3) !important; border: 1px solid #000000 !important; box-shadow: var(--n-up) !important; }
-& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #ffffff !important; color: #000000 !important; }
-& tr:hover > :is(td, th) :is(a, span, b, font), & #bu-mail .bu-mail-list li:hover :is(a, span, b, strong, div) { color: #000000 !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--bg-3) !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up) !important; transform: none !important; }
-& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--bg-2) !important; }
-& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: var(--n-dn) !important; }
-& :is(${FIELDS}) { background-color: var(--bg-2) !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-dn) !important; }
-& :is(${POPS}) { border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up), 4px 4px 0 #000000 !important; }
-& a:not(.bu-keep) { text-decoration: underline !important; }
-& img.bu-avatar { border-radius: 0 !important; border: 1px solid #000000 !important; filter: grayscale(1); }
-& li.bu-links a.bu-link, & #bu-mail .bu-mail-badge { border-radius: 0 !important; }
-& ::selection { background: var(--bg-3); color: #000000; }
-`;
-
   /* ================= Frutiger Aero (nebo, bubliny, lesklé sklo) ================= */
   const frutiger = `
 html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.35) 49%, rgba(255,255,255,0) 50%, rgba(255,255,255,.16) 100%); --fa-aqua: linear-gradient(180deg, #7fd0ff 0, #2b97e6 100%); --fa-green: linear-gradient(180deg, #e6ffcb 0, #a6ec62 49%, #5fc522 50%, #93e350 100%); --fa-btn: linear-gradient(180deg, #ffffff 0, #ecf8ff 49%, #cde9fb 50%, #e6f5ff 100%); --fa-btn-h: linear-gradient(180deg, #ffffff 0, #dbf4ff 49%, #a8dcfa 50%, #c8edff 100%); --fa-ring: #5fa6d8; --fa-deep: #0e6bb8; }
@@ -435,7 +390,7 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 
   const FUN = {
     retroxp: {
-      name: 'Retro XP', tagline: 'Modré okno, béžové tlačidlá, nostalgia z roku 2001', radius: 4, font: 'Tahoma, "Segoe UI", Verdana, sans-serif', group: 'fun',
+      name: 'System X', tagline: 'Modré okno, béžové tlačidlá, retro vzhľad', radius: 4, font: 'Tahoma, "Segoe UI", Verdana, sans-serif', group: 'fun',
       mode: 'light',
       light: P('#ece9d8', '#f5f4ea', '#ffffff', '#ece9d8', '#aca899', '#111111', '#4d4a3c', '#0033cc', '#316ac5', '#0a5bc4', '#8a5a00', '#b3261e'),
       css: build('retroxp', retroxp),
@@ -453,13 +408,13 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
       css: build('crtamber', crtamber),
     },
     gameboy: {
-      name: 'Game Boy', tagline: 'Štyri odtiene zelenej, pixelové tiene', radius: 0, font: MONO, group: 'fun',
+      name: '8-Bit Green', tagline: 'Štyri odtiene zelenej, pixelové tiene', radius: 0, font: MONO, group: 'fun',
       mode: 'light',
       light: P('#8bac0f', '#9bbc0f', '#a8c716', '#8bac0f', '#0f380f', '#0f380f', '#173f17', '#0f380f', '#306230', '#0f380f', '#173f17', '#3a1a0f'),
       css: build('gameboy', gameboy),
     },
     c64: {
-      name: 'Commodore 64', tagline: 'Modrá obrazovka a svetlomodrý rám', radius: 0, font: MONO, group: 'fun',
+      name: 'Blue Screen Retro', tagline: 'Modrá obrazovka a svetlomodrý rám', radius: 0, font: MONO, group: 'fun',
       dark:  P('#352879', '#40318d', '#4a3ba0', '#5547b0', '#7869c4', '#e6e2ff', '#cfcaff', '#ffffaa', '#a99bff', '#aaeeff', '#ffe08a', '#ffb0a0'),
       mode: 'dark',
       css: build('c64', c64),
@@ -483,72 +438,59 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
       css: build('newspaper', newspaper),
     },
     dos: {
-      name: 'DOS (Norton)', tagline: 'Modrý panel, tyrkysová lišta, dvojité rámy', radius: 0, font: MONO, group: 'fun',
+      name: 'Blue Panel', tagline: 'Modrý panel, tyrkysová lišta, dvojité rámy', radius: 0, font: MONO, group: 'fun',
       dark:  P('#00007a', '#0000aa', '#0000b4', '#2c2cc8', '#55ffff', '#ffffff', '#d0d0ff', '#ffff55', '#55ffff', '#55ffff', '#ffff55', '#ff7777'),
       mode: 'dark',
       css: build('dos', dos),
     },
     ubuntu: {
-      name: 'Ubuntu (Yaru)', tagline: 'Oranžový akcent, baklažánová hlavička (Ubuntu)', radius: 6, font: 'Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif', group: 'fun',
+      name: 'Computer', tagline: 'Oranžový akcent, tmavá hlavička', radius: 6, font: 'Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif', group: 'fun',
       mode: 'dark',
       dark:  P('#2c001e', '#2b2630', '#35303a', '#413b47', '#554e5c', '#f2f2f2', '#c3bccb', '#ff9a73', '#e95420', '#7fbcff', '#f5c05a', '#ff8f87'),
       light: P('#ebe9e7', '#fafafa', '#ffffff', '#f0eeec', '#cdc7c2', '#333333', '#5e5c64', '#b6360a', '#e95420', '#0b5fa5', '#8a5a00', '#c01c28'),
       css: build('ubuntu', ubuntu),
     },
-    ps2: {
-      name: 'PlayStation 2', tagline: 'Tmavomodré pozadie, azúrová žiara a veže (PS2)', radius: 10, font: '', group: 'fun',
-      mode: 'dark',
-      dark:  P('#02051a', '#050d3a', '#071045', '#0c1a66', '#2f6fd0', '#ffffff', '#b4cdf5', '#6fd3ff', '#2ec4ff', '#8fd8ff', '#ffd36b', '#ff9a9a'),
-      light: P('#cfe0f7', '#eef5fd', '#ffffff', '#dce9f9', '#9dbbe6', '#0a1a4d', '#41578f', '#0a4fc2', '#0a7fd8', '#0a62a6', '#7a5200', '#b3261e'),
-      css: build('ps2', ps2),
-    },
     macosx: {
-      name: 'Mac OS X', tagline: 'Pásikové pozadie, lesklé pilulky a semafor (Aqua, 2001)', radius: 6, font: '"Lucida Grande", "Lucida Sans Unicode", system-ui, sans-serif', group: 'fun',
+      name: 'OS Y', tagline: 'Pásikové pozadie a lesklé pilulky', radius: 6, font: '"Lucida Grande", "Lucida Sans Unicode", system-ui, sans-serif', group: 'fun',
       mode: 'light',
       dark:  P('#303032', '#3a3a3c', '#46464a', '#56565a', '#1a1a1a', '#f2f2f2', '#ceced1', '#afd0ff', '#6aa6f7', '#8cc4ff', '#f0c060', '#ff9a90'),
       light: P('#dedede', '#ececec', '#ffffff', '#dcdcdc', '#a5a5a5', '#111111', '#555555', '#0a3fc0', '#2f7be0', '#0a5fb0', '#7a5200', '#b3261e'),
       css: build('macosx', macosx),
     },
     liquidglass: {
-      name: 'Liquid Glass', tagline: 'Priesvitné sklo nad farebným pozadím (Apple, 2025)', radius: 24, font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif', group: 'fun',
+      name: 'Frosted Glass', tagline: 'Priesvitné sklo nad farebným pozadím', radius: 24, font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif', group: 'fun',
       mode: 'light',
       dark:  P('#12152e', '#0d1024', '#1a1d3a', '#262a52', '#4a4f86', '#f4f6ff', '#b9bfe6', '#7dbbff', '#0a84ff', '#8cc8ff', '#f5c562', '#ff9a94'),
       light: P('#eaeffa', '#eef2fb', '#ffffff', '#e2e8f6', '#c4cde6', '#141a33', '#4a5373', '#0a56c8', '#0a7aff', '#0a62b0', '#7a5200', '#b3261e'),
       css: build('liquidglass', liquidglass),
     },
     wii: {
-      name: 'Wii', tagline: 'Kanály s modrou žiarou a spodná lišta (Wii)', radius: 18, font: ROUND, group: 'fun',
+      name: "Console '06", tagline: 'Kanály s modrou žiarou a spodná lišta', radius: 18, font: ROUND, group: 'fun',
       mode: 'light',
       dark:  P('#0a1830', '#0c1d38', '#132a4d', '#1a3560', '#2b4a7a', '#eaf6ff', '#a6c4e0', '#7fd8ff', '#3ec6ff', '#7fd8ff', '#ffd27a', '#ff9a94'),
       light: P('#ffffff', '#e9f1f7', '#ffffff', '#dcebf5', '#b9d3e6', '#1c3347', '#4d687e', '#0a62a8', '#0e7fc0', '#0a62a8', '#7a5200', '#b3261e'),
       css: build('wii', wii),
     },
     amiga: {
-      name: 'Amiga Workbench', tagline: 'Modrý podklad, biele okná, oranžový výber (Amiga)', radius: 0, font: '"Topaz New", Topaz, ui-monospace, "Cascadia Mono", Consolas, monospace', group: 'fun',
+      name: 'Workbench Blue', tagline: 'Modrý podklad, biele okná, oranžový výber', radius: 0, font: '"Topaz New", Topaz, ui-monospace, "Cascadia Mono", Consolas, monospace', group: 'fun',
       mode: 'light',
       light: P('#ffffff', '#ffffff', '#ffffff', '#ffffff', '#000000', '#000000', '#000000', '#0055aa', '#b35400', '#0055aa', '#8a4b00', '#a00000'),
       css: build('amiga', amiga),
     },
     beos: {
-      name: 'BeOS', tagline: 'Žltá záložka titulku na sivom okne (BeOS)', radius: 0, font: '"Bitstream Vera Sans", Verdana, "DejaVu Sans", sans-serif', group: 'fun',
+      name: 'Bee OS', tagline: 'Žltá záložka titulku na sivom okne', radius: 0, font: '"Bitstream Vera Sans", Verdana, "DejaVu Sans", sans-serif', group: 'fun',
       mode: 'light',
       light: P('#d8d8d8', '#d8d8d8', '#e8e8e8', '#cbcbcb', '#898989', '#000000', '#2e2e2e', '#0033a0', '#7a5c00', '#0a4f8f', '#6e4a00', '#a00000'),
       css: build('beos', beos),
     },
-    next: {
-      name: 'NeXTSTEP', tagline: 'Svetlosivé okná, čierne titulky, biele skosenie (NeXT)', radius: 0, font: 'Helvetica, Arial, "Liberation Sans", sans-serif', group: 'fun',
-      mode: 'light',
-      light: P('#9a9a9a', '#aaaaaa', '#c4c4c4', '#9a9a9a', '#555555', '#000000', '#2b2b2b', '#00007a', '#2b2b2b', '#00007a', '#4a2e00', '#7a0000'),
-      css: build('next', next),
-    },
     frutiger: {
-      name: 'Frutiger Aero', tagline: 'Slnečné nebo, bubliny, lesklé sklo a tráva (2004-2013)', radius: 14, font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif', group: 'fun',
+      name: 'Green City', tagline: 'Slnečné nebo, bubliny, lesklé sklo a tráva', radius: 14, font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif', group: 'fun',
       mode: 'light',
       light: P('#bfe6fb', '#e8f6ff', '#ffffff', '#d6edfb', '#7fb6dc', '#0b2b44', '#3d5f7a', '#0a56b0', '#1a78c8', '#0a62a8', '#7a5000', '#b3261e'),
       css: build('frutiger', frutiger),
     },
     xmb: {
-      name: 'XMB', tagline: 'Fialovo-modrý podklad s vlnami (XrossMediaBar)', radius: 14, font: '', group: 'fun',
+      name: 'Wave Menu', tagline: 'Fialovo-modrý podklad s vlnami', radius: 14, font: '', group: 'fun',
       mode: 'dark',
       dark:  P('#0d0a2c', '#150f40', '#1f1760', '#2c2282', '#6a58b8', '#f4f0ff', '#c4baf2', '#a8d8ff', '#9aa8ff', '#9fd8ff', '#ffd884', '#ff9aaa'),
       css: build('xmb', xmb),

@@ -90,7 +90,7 @@ test('lisa a aero už nie sú v katalógu, staré id sa migrujú', () => {
   assert.equal(BU.normalize({ theme: 'aero' }).theme, 'frutiger');
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'frutiger', 'xmb']) {
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'frutiger', 'xmb']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');
@@ -157,6 +157,17 @@ function fnBody(src, name) {
   assert.fail('nevyvážené zátvorky v ' + name);
 }
 
+test('témy sú bez značkových názvov, ps2 a next sú odstránené', () => {
+  assert.equal(BU.THEMES.ps2, undefined);
+  assert.equal(BU.THEMES.next, undefined);
+  assert.equal(BU.normalize({ theme: 'ps2' }).theme, 'classic');
+  assert.equal(BU.normalize({ theme: 'next' }).theme, 'classic');
+  const names = Object.values(BU.THEMES).map((t) => t.name);
+  for (const brand of ['Retro XP', 'Game Boy', 'Commodore', 'Norton', 'Ubuntu', 'PlayStation', 'Liquid Glass', 'Wii', 'Amiga', 'BeOS', 'NeXTSTEP', 'Frutiger', 'XMB', 'FEI', 'FIIT', 'MTF', 'SvF', 'FCHPT', 'FAD', 'SjF']) {
+    assert.ok(!names.some((n) => n.includes(brand)), 'zostala značka: ' + brand);
+  }
+});
+
 test('frutiger: pozadie je pevná vrstva bez backdrop-filter a bez background-attachment', () => {
   const css = BU.THEMES.frutiger.css;
   assert.equal(BU.THEMES.frutiger.mode, 'light');
@@ -176,7 +187,7 @@ test('frutiger: tmavý text na modrom gradiente spĺňa 4,5:1', () => {
 });
 
 test('ťažké témy používajú jednu pevnú vrstvu bez background-attachment', () => {
-  for (const id of ['ps2', 'xmb', 'liquidglass']) {
+  for (const id of ['xmb', 'liquidglass']) {
     const css = BU.THEMES[id].css;
     assert.ok(!/background-attachment/.test(css), id + ': background-attachment');
     assert.match(css, /::before \{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none/);

@@ -50,6 +50,7 @@
     } else {
       delete root.dataset.buOff;
       delete root.dataset.buNostalgia;
+      delete root.dataset.buSkin;
     }
   }
   function cacheOff() {
@@ -63,6 +64,15 @@
       localStorage.setItem('bu:cache', JSON.stringify({ theme: 'nostalgia', vars: {}, mode: 'light' }));
     } catch (e) { swallow(e); }
   }
+  function markNone() {
+    const root = document.documentElement;
+    root.dataset.buTheme = 'none';
+    root.dataset.buOff = '1';
+    root.dataset.buSkin = 'none';
+    try {
+      localStorage.setItem('bu:cache', JSON.stringify({ theme: 'none', vars: {}, mode: 'light' }));
+    } catch (e) { swallow(e); }
+  }
 
   /* ================= 1) Téma (bez blikania: cache v localStorage) ================= */
   try {
@@ -73,6 +83,7 @@
     else if (c) {
       BU.applyVars(c);
       if (c.theme === 'nostalgia') { markNostalgia(); document.documentElement.dataset.buOff = '1'; }
+      else if (c.theme === 'none') markNone();
       else applyThemeCss(c.theme);
     }
   } catch (e) { swallow(e); }
@@ -98,8 +109,10 @@
   }
   function applyAll() {
     const off = offNow();
+    const skinless = S.theme === 'none';
+    const wantOff = off || skinless;
     const wasOff = document.documentElement.dataset.buOff === '1';
-    if (ready && off !== wasOff) { location.reload(); return; }   // kill-switch sa zmenil → čistý štart stránky
+    if (ready && wantOff !== wasOff) { location.reload(); return; }   // kill-switch sa zmenil → čistý štart stránky
     const demo = !!(S.dev && S.dev.demo);
     const wasDemo = document.documentElement.dataset.buDemo === '1';
     if (ready && demo !== wasDemo) { location.reload(); return; }
@@ -108,6 +121,12 @@
     if (off) {
       setOff(true);
       if (S.theme === 'nostalgia') { markNostalgia(); ensureNostalgiaHeader(); }
+      return;
+    }
+    if (skinless) {
+      setOff(true);
+      markNone();
+      if (ready) runLightContentPass();
       return;
     }
     setOff(false);
