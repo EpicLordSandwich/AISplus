@@ -833,3 +833,32 @@ html[data-bu-theme="nostalgia"] #bu-nostalgia-header .bu-n-sep { width:1px; heig
 html[data-bu-theme="nostalgia"] #header,
 html[data-bu-theme="nostalgia"] .sd-header,
 html[data-bu-theme="nostalgia"] #bu-ctl { display: none !important; }
+
+html:not([data-bu-off]) #bu-slots {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: var(--font);
+  box-sizing: border-box;
+}
+html:not([data-bu-off]) #bu-slots .bu-slots-title { margin: 0 0 10px; font-size: 1.1rem; }
+html:not([data-bu-off]) #bu-slots .bu-slots-reels { display: flex; gap: 8px; margin-bottom: 10px; }
+html:not([data-bu-off]) #bu-slots .bu-slot-reel {
+  width: 62px; height: 62px;
+  display: grid; place-items: center;
+  font-size: 32px; line-height: 1;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+html:not([data-bu-off]) #bu-slots .bu-slots-spin {
+  padding: 7px 16px; border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent); color: var(--on-accent);
+  cursor: pointer;
+}
+html:not([data-bu-off]) #bu-slots .bu-slots-spin:disabled { opacity: .6; cursor: default; }
+html:not([data-bu-off]) #bu-slots .bu-slots-result { margin: 10px 0 0; color: var(--muted); }
+html:not([data-bu-off]) #bu-slots[data-bu-slots-result="jackpot"] .bu-slots-result { color: var(--accent); font-weight: 700; }

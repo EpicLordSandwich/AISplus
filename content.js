@@ -1873,7 +1873,51 @@
   new MutationObserver(() => { if (!document.getElementById('bu-nostalgia-header')) nostalgiaBoot(); })
     .observe(document.documentElement, { childList: true, subtree: true });
 
-  function runLightContentPass() { tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); mailPreview(); schedPreview(); todoPreview(); }
+  function slotMachine() {
+    if (!isTop || offNow()) return;
+    if (!pagePath().startsWith('/auth/herna')) return;
+    const host = document.querySelector('#stranka .mainpage');
+    if (!host) return;
+    let el = document.getElementById('bu-slots');
+    if (!el) {
+      el = document.createElement('section');
+      el.id = 'bu-slots';
+      el.innerHTML =
+        '<h2 class="bu-slots-title">Melónový automat</h2>' +
+        '<div class="bu-slots-reels">' +
+          '<span class="bu-slot-reel">🍉</span><span class="bu-slot-reel">🍈</span><span class="bu-slot-reel">🍋</span>' +
+        '</div>' +
+        '<button type="button" class="bu-slots-spin">Roztočiť</button>' +
+        '<p class="bu-slots-result" role="status" aria-live="polite">Stlač Roztočiť a skús šťastie.</p>';
+      host.prepend(el);
+      el.querySelector('.bu-slots-spin').addEventListener('click', () => slotSpinUi(el));
+    }
+  }
+  function slotSpinUi(el) {
+    const reels = Array.from(el.querySelectorAll('.bu-slot-reel'));
+    const result = el.querySelector('.bu-slots-result');
+    const btn = el.querySelector('.bu-slots-spin');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    result.textContent = 'Roztočujeme…';
+    delete el.dataset.buSlotsResult;
+    const final = BU.slots.spin();
+    const finish = () => {
+      final.forEach((i, k) => { reels[k].textContent = BU.slots.SYMBOLS[i]; });
+      const kind = BU.slots.evaluate(final);
+      el.dataset.buSlotsResult = kind;
+      result.textContent = kind === 'jackpot' ? 'JACKPOT! Tri rovnaké.' : kind === 'pair' ? 'Dve rovnaké – pekné.' : 'Tentokrát nič, skús znova.';
+      btn.disabled = false;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    let ticks = 0;
+    const iv = setInterval(() => {
+      BU.slots.spin().forEach((i, k) => { reels[k].textContent = BU.slots.SYMBOLS[i]; });
+      if (++ticks >= 8) { clearInterval(iv); finish(); }
+    }, 70);
+  }
+
+  function runLightContentPass() { tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); mailPreview(); schedPreview(); todoPreview(); slotMachine(); }
 
   /* ================= prezývka v hlavičke ================= */
   function swapNick() {

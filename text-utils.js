@@ -136,6 +136,19 @@
     return (sources || []).find((s) => photoId(s) === ownId) || '';
   }
 
+  const SLOT_SYMBOLS = ['🍉', '🍈', '🍋', '🍒', '🔔', '⭐', '7️⃣'];
+  function slotSpin(rand) {
+    const r = typeof rand === 'function' ? rand : Math.random;
+    return [0, 1, 2].map(() => Math.min(SLOT_SYMBOLS.length - 1, Math.max(0, Math.floor(r() * SLOT_SYMBOLS.length))));
+  }
+  function slotEvaluate(reels) {
+    if (!Array.isArray(reels) || reels.length !== 3) return 'none';
+    if (reels[0] === reels[1] && reels[1] === reels[2]) return 'jackpot';
+    if (reels[0] === reels[1] || reels[1] === reels[2] || reels[0] === reels[2]) return 'pair';
+    return 'none';
+  }
+
   g.BU = g.BU || {};
   g.BU.notif = { stripDiacritics, fuzzyScore, compareCells, cellNum, cellDate, toCsv, hasFormControls, redactText, parseCol, isSaturated, photoId, studentIdFromHtml, pickOwnPhoto };
+  g.BU.slots = { SYMBOLS: SLOT_SYMBOLS, spin: slotSpin, evaluate: slotEvaluate };
 })(self);
