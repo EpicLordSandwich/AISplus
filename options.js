@@ -50,9 +50,12 @@
   async function commit(patch, trigger) {
     const fresh = await BU.load();
     S = BU.normalize(Object.assign({}, fresh, patch));
-    await BU.save(S);
+    const res = await BU.save(S);
     render();
     markSaved(trigger);
+    if (!res) return;
+    if (res.syncOk === false) toastMsg('Synchronizácia zlyhala, nastavenia sú uložené len lokálne.');
+    else if (res.truncated) toastMsg('Časť nastavení je príliš veľká na synchronizáciu, ostáva len lokálne.');
   }
   const setCustom = (k, v, el) => commit({ custom: Object.assign({}, S.custom, { [k]: v }) }, el);
 

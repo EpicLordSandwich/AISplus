@@ -69,6 +69,8 @@ chrome.runtime.onInstalled.addListener((details) => {
 });
 
 // Sync → local: jeden zapisovateľ (B2). Iba background prenáša vzdialené zmeny do local.
+// Zlučuj len kľúče, ktoré v syncu naozaj sú – BU.normalize() by inak dosadil predvolené
+// hodnoty a zmazal lokálne dáta. Ozvenu vlastného zápisu spoznáme podľa zhody s local.
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'sync') return;
   try {
@@ -78,27 +80,37 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
       if (k === 'bu:sync:core' || k.startsWith('bu:sync:snip:') || k.startsWith('bu:sync:theme:')) items[k] = v;
     }
     if (!Object.keys(items).length) return;
-    // poskladaj core + shardy
-    const core = items['bu:sync:core'] || {};
+    const core = items['bu:sync:core'];
     const snippets = [];
     const customThemes = {};
     for (const [k, v] of Object.entries(items)) {
       if (k.startsWith('bu:sync:snip:')) snippets.push(v);
       else if (k.startsWith('bu:sync:theme:')) customThemes[k.slice('bu:sync:theme:'.length)] = v;
     }
-    // snippet shards absent → keep local snippets (do not wipe with [])
-    const remoteBase = { ...core, customThemes: Object.keys(customThemes).length ? customThemes : null };
-    if (snippets.length) remoteBase.snippets = snippets;
-    const remote = BU.normalize(remoteBase);
     const lr = await chrome.storage.local.get(BU.KEY).catch(() => ({}));
-    const local = lr && lr[BU.KEY] ? BU.normalize(lr[BU.KEY]) : BU.normalize(null);
-    const syncKeys = ['theme', 'mode', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename', 'snippets', 'customThemes'];
-    const merged = BU.normalize({ ...local });
-    for (const k of syncKeys) if (remote[k] !== undefined) merged[k] = remote[k];
-    // lokálne polia (nick, avatar) ostanú z local
-    merged.nick = local.nick;
-    merged.avatar = local.avatar;
-    await chrome.storage.local.set({ [BU.KEY]: merged });
+    if (!lr || !lr[BU.KEY]) return;
+    const local = BU.normalize(lr[BU.KEY]);
+
+    const syncKeys = ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename'];
+    const incoming = {};
+    if (core && typeof core === 'object') {
+      for (const k of Object.keys(core)) if (syncKeys.includes(k)) incoming[k] = core[k];
+    }
+    if (Object.keys(customThemes).length) incoming.customThemes = customThemes;
+    if (snippets.length) incoming.snippets = snippets;
+
+    // Položky nad SYNC_MAX_ITEM sa nikdy neoteslali – kratšou množinou local neprepíš.
+    if (incoming.snippets && local.snippets.length > incoming.snippets.length) delete incoming.snippets;
+    const localThemeCount = local.customThemes ? Object.keys(local.customThemes).length : 0;
+    if (incoming.customThemes && localThemeCount > Object.keys(incoming.customThemes).length) delete incoming.customThemes;
+
+    const candidate = BU.normalize({ ...local, ...incoming });
+    const changed = {};
+    for (const k of Object.keys(incoming)) {
+      if (JSON.stringify(candidate[k]) !== JSON.stringify(local[k])) changed[k] = incoming[k];
+    }
+    if (!Object.keys(changed).length) return;
+    await chrome.storage.local.set({ [BU.KEY]: BU.normalize({ ...local, ...changed }) });
   } catch (e) { swallow(e); }
 });
 
