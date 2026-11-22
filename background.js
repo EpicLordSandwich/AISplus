@@ -10,6 +10,7 @@ if (typeof importScripts === 'function') importScripts('themes.js', 'fun-themes.
 
 const UPDATE_URL = 'https://api.github.com/repos/EpicLordSandwich/BetterAIS/releases/latest';
 const UPDATE_ZIP = 'https://github.com/EpicLordSandwich/BetterAIS/releases/latest';
+const UPDATE_TTL = 30 * 60 * 1000;
 
 /* ================= relay ================= */
 
@@ -39,6 +40,9 @@ async function checkUpdate() {
   try {
     const S = await settings();
     if (!S.experimental) { await chrome.storage.local.remove('bu-update'); return { ok: false, status: 'off' }; }
+    const cached = await chrome.storage.local.get('bu-update').catch((e) => { swallow(e); return {}; });
+    const hit = cached && cached['bu-update'];
+    if (hit && Number.isFinite(hit.at) && Date.now() - hit.at < UPDATE_TTL) return { ok: true, ...hit };
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     let resp, m;

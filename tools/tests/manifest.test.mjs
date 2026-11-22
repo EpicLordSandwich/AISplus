@@ -9,6 +9,16 @@ test('manifesty sa líšia len v povolených kľúčoch', () => {
   assert.deepEqual(chrome, firefox);
 });
 
+test('kontrola aktualizácií má host permission pre GitHub API', () => {
+  for (const f of ['manifest.json', 'manifest.firefox.json']) {
+    const man = JSON.parse(readFileSync(f, 'utf8'));
+    const hosts = man.host_permissions || [];
+    assert.ok(hosts.some((h) => /^https:\/\/api\.github\.com(\/\*)?$/.test(h)), f + ': chýba api.github.com');
+  }
+  const bg = readFileSync('background.js', 'utf8');
+  assert.match(bg, /fetch\(UPDATE_URL/);
+});
+
 test('ikony lišty sú štvorcové PNG a AIS logo ostáva web accessible', () => {
   const man = JSON.parse(readFileSync('manifest.json', 'utf8'));
   assert.deepEqual(Object.keys(man.icons), ['16', '32', '48', '128']);

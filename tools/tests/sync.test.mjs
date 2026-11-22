@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 globalThis.self = globalThis;
 
 const store = () => {
-  const local = {}, sync = {}, listeners = [];
+  const local = {}, sync = {}, listeners = [], messages = [];
   const writes = { local: 0, sync: 0 };
   const area = (data, counter) => ({
     get: async (keys) => {
@@ -25,8 +25,8 @@ const store = () => {
       onChanged: { addListener: (fn) => listeners.push(fn) },
     },
     commands: { onCommand: { addListener: () => {} } },
-    runtime: { id: 'betterais', onInstalled: { addListener: () => {} }, onMessage: { addListener: () => {} }, getManifest: () => ({ version: '1.5.0' }) },
-    _local: local, _sync: sync, _writes: writes,
+    runtime: { id: 'betterais', onInstalled: { addListener: () => {} }, onMessage: { addListener: (fn) => messages.push(fn) }, getManifest: () => ({ version: '1.5.0' }) },
+    _local: local, _sync: sync, _writes: writes, _messages: messages,
     emit: async () => { for (const fn of listeners) await fn({ 'bu:sync:core': {} }, 'sync'); },
     reset: () => {
       for (const k of Object.keys(local)) delete local[k];
@@ -102,4 +102,46 @@ test('(d) pastel sa prenesie cez sync', async () => {
   const after = BU.normalize(chrome._local[BU.KEY]);
   assert.equal(after.pastel, '#123abc');
   assert.equal(after.theme, 'pastel');
+});
+
+test('(e) keybinds sa prenesú cez sync core', async () => {
+  chrome.reset();
+  const keybinds = [{ id: 'k1', combo: 'Alt+Shift+G', action: 'palette' }];
+  await BU.save(BU.normalize({ ...BU.normalize(null), keybinds }));
+  assert.deepEqual(chrome._sync['bu:sync:core'].keybinds, keybinds, 'core musí obsahovať keybinds');
+
+  chrome.reset();
+  await seed({ keybinds: [] });
+  await chrome.storage.sync.set({ 'bu:sync:core': { keybinds } });
+  await chrome.emit();
+  const after = BU.normalize(chrome._local[BU.KEY]);
+  assert.deepEqual(after.keybinds, keybinds, 'sync handler musí preniesť keybinds do local');
+});
+
+test('(f) kontrola aktualizácií nevolá GitHub API pri každom otvorení', async () => {
+  chrome.reset();
+  await seed({ experimental: true });
+  let fetches = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    fetches++;
+    return { ok: true, json: async () => ({ tag_name: 'v9.9.9', html_url: 'https://github.com/EpicLordSandwich/BetterAIS/releases/tag/v9.9.9' }) };
+  };
+  const waitFor = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 1)); };
+  const check = async () => {
+    let result;
+    chrome._messages[0]({ type: 'bu-update-check' }, { id: chrome.runtime.id }, (r) => { result = r; });
+    await waitFor(() => result != null);
+    assert.ok(result, 'background musí odpovedať');
+    return result;
+  };
+  try {
+    const first = await check();
+    assert.equal(first.ok, true);
+    assert.equal(first.available, true);
+    assert.equal(fetches, 1, 'prvé otvorenie musí načítať API');
+    const second = await check();
+    assert.equal(second.version, 'v9.9.9');
+    assert.equal(fetches, 1, 'druhé otvorenie nesmie znova volať API');
+  } finally { globalThis.fetch = realFetch; }
 });

@@ -13,6 +13,9 @@
     "storage",
     "activeTab"
   ],
+  "host_permissions": [
+    "https://api.github.com/*"
+  ],
   "background": {
     "scripts": [
       "themes.js",

@@ -11,6 +11,7 @@
   --bg-0: #1f1e1d; --bg: #262624; --bg-2: #2f2e2c; --bg-3: #3a3936; --border: #4a4844;
   --text: #f0eee6; --muted: #b8b5aa; --link: #8cb4e6; --accent: #3f74d9; --on-accent: #fff;
   --info: #5b9bf0; --warn: #e0a73e; --crit: #e8756c;
+  --card-accent: var(--info);
   --sched-pred: var(--info); --sched-cvic: var(--accent);
   --hour-w: 110px; --lane-h: 76px; --grid-label-w: 48px;
   --radius: 12px; --radius-sm: 6px;
@@ -203,12 +204,12 @@ html:not([data-bu-off]) .zasadky-crit { border-left-color: var(--crit) !importan
 html:not([data-bu-off]) .polozky-obal,
 html:not([data-bu-off]) .polozky-obal.bu-card {
   background: var(--bg-2) !important; border: 1px solid var(--border) !important;
-  border-left: 4px solid var(--info) !important; border-radius: var(--radius) !important;
+  border-left: 4px solid var(--card-accent) !important; border-radius: var(--radius) !important;
   box-shadow: var(--shadow-1); border-collapse: separate !important;
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 html:not([data-bu-off]) .polozky-obal:hover,
-html:not([data-bu-off]) .polozky-obal.bu-card:hover { box-shadow: var(--shadow-2); }
+html:not([data-bu-off]) .polozky-obal.bu-card:hover { box-shadow: var(--shadow-2); border-left-color: var(--card-accent) !important; }
 html:not([data-bu-off]) .polozky-obal td,
 html:not([data-bu-off]) .polozky-obal.bu-card td { background: transparent !important; border: 0 !important; }
 html:not([data-bu-off]) .zasadky-info:hover,

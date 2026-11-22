@@ -554,6 +554,7 @@
         '--border': p.border, '--text': p.text, '--muted': p.muted,
         '--link': p.link, '--accent': p.accent, '--on-accent': p.onAccent,
         '--info': p.info, '--warn': p.warn, '--crit': p.crit,
+        '--card-accent': bar.color || p.info,
         '--sched-pred': p.info, '--sched-cvic': p.accent,
         '--radius': r + 'px', '--radius-sm': Math.max(3, Math.round(r / 2)) + 'px',
         '--shadow-1': dark ? '0 1px 3px rgba(0,0,0,.30)' : '0 1px 3px rgba(0,0,0,.08)',
@@ -607,7 +608,7 @@
 
   function coreOf(n) {
     const o = {};
-    for (const k of ['theme', 'mode', 'pastel', 'parts', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
+    for (const k of ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
     return o;
   }
   function toSyncItems(n) {

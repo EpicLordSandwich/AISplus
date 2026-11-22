@@ -66,6 +66,22 @@ test('compute vráti parts len pre témy bez css (okrem nostalgia)', () => {
   assert.equal(typeof BU.compute({ theme: 'pastel', mode: 'dark' }).parts, 'object');
 });
 
+test('karty .polozky-obal.bu-card používajú farbu fakulty, nie --info', () => {
+  const base = readFileSync('base.css', 'utf8');
+  assert.match(base, /border-left: 4px solid var\(--card-accent\)/);
+  assert.match(base, /\.polozky-obal\.bu-card:hover \{ box-shadow: var\(--shadow-2\); border-left-color: var\(--card-accent\)/);
+  for (const [id, t] of Object.entries(BU.THEMES)) {
+    if (t.group !== 'stu') continue;
+    for (const mode of ['dark', 'light']) {
+      const v = BU.compute({ theme: id, mode }).vars;
+      assert.equal(v['--card-accent'], t.bar.color, id + ' ' + mode);
+      assert.notEqual(v['--card-accent'], v['--info'], id + ' ' + mode + ': nepatri sem --info');
+    }
+  }
+  const classic = BU.compute({ theme: 'classic', mode: 'light' }).vars;
+  assert.equal(classic['--card-accent'], classic['--info']);
+});
+
 test('compute odvodí --logo-filter z on-accent', () => {
   assert.equal(BU.compute({ theme: 'minimal', mode: 'dark' }).vars['--logo-filter'], 'none');
   assert.equal(BU.compute({ theme: 'minimal', mode: 'light' }).vars['--logo-filter'], 'invert(1) brightness(1.15)');
