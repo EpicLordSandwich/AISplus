@@ -91,6 +91,8 @@ input[type=range] { accent-color: var(--accent); width: 180px; }
 .parts-preview table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 .parts-preview th, .parts-preview td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; }
 .parts-preview .bu-pop { background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.kbrow { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.kbrecord { font-family: ui-monospace, Consolas, monospace; text-align: center; }
 .keys { border-collapse: collapse; font-size: 13px; }
 .keys th, .keys td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--border); font-weight: 400; }
 kbd { background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1px 6px; font: 12px/1.5 ui-monospace, Consolas, monospace; }

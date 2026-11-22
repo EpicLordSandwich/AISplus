@@ -189,6 +189,74 @@
   }
   if ($('resetParts')) $('resetParts').onclick = () => commit({ parts: Object.assign({}, BU.DEFAULTS.parts) }, $('resetParts'));
 
+  /* ================= vlastné skratky ================= */
+  const saveKeybinds = (list) => commit({ keybinds: list });
+  function actionSelect(active) {
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Akcia skratky');
+    const groups = new Map();
+    BU.ACTIONS.forEach((a) => { if (!groups.has(a.group)) groups.set(a.group, []); groups.get(a.group).push(a); });
+    const myLinks = S.links.map((l) => ({ id: 'goLink:' + l.id, name: 'Odkaz: ' + l.name, group: 'Moje odkazy' }));
+    myLinks.forEach((a) => { if (!groups.has(a.group)) groups.set(a.group, []); groups.get(a.group).push(a); });
+    for (const [name, items] of groups) {
+      const og = document.createElement('optgroup'); og.label = name;
+      for (const a of items) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.name; og.appendChild(o); }
+      sel.appendChild(og);
+    }
+    sel.value = active;
+    return sel;
+  }
+  function renderKeybinds() {
+    const box = $('keybinds');
+    if (!box) return;
+    box.innerHTML = '';
+    S.keybinds.forEach((kb, i) => {
+      const row = document.createElement('div'); row.className = 'kbrow';
+      const rec = document.createElement('button'); rec.type = 'button'; rec.className = 'kbrecord';
+      rec.textContent = kb.combo; rec.title = 'Zmeniť kombináciu'; rec.setAttribute('aria-label', 'Záznam skratky pre ' + kb.action);
+      const sel = actionSelect(kb.action);
+      sel.onchange = () => saveKeybinds(S.keybinds.map((x, k) => (k === i ? Object.assign({}, x, { action: sel.value }) : x)));
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = '✕'; del.title = 'Odstrániť skratku';
+      del.onclick = () => saveKeybinds(S.keybinds.filter((_, k) => k !== i));
+      rec.onclick = () => recordKeybind(kb.id, rec);
+      row.append(rec, sel, del);
+      box.appendChild(row);
+    });
+  }
+  function recordKeybind(id, btn) {
+    const status = $('keybindStatus');
+    btn.textContent = 'Stlač klávesy…';
+    btn.classList.add('on');
+    if (status) status.textContent = 'Záznam: stlač klávesy, Esc zruší, Backspace zmaže.';
+    const finish = (combo) => {
+      document.removeEventListener('keydown', onKey, true);
+      btn.classList.remove('on');
+      if (status) status.textContent = '';
+      if (combo === null) { renderKeybinds(); return; }
+      if (combo === '') { saveKeybinds(S.keybinds.filter((k) => k.id !== id)); return; }
+      if (BU.isReservedCombo(combo)) { toastMsg('Táto kombinácia je rezervovaná pre prehliadač.'); renderKeybinds(); return; }
+      const next = S.keybinds.map((k) => (k.id === id ? Object.assign({}, k, { combo }) : k));
+      const conflict = BU.findKeybindConflict(next);
+      if (conflict) { toastMsg('Kombinácia ' + conflict + ' už je použitá.'); renderKeybinds(); return; }
+      saveKeybinds(next);
+    };
+    const onKey = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Escape') { finish(null); return; }
+      if (e.code === 'Backspace') { finish(''); return; }
+      const combo = BU.comboFromEvent(e);
+      if (combo) finish(combo);
+    };
+    document.addEventListener('keydown', onKey, true);
+  }
+  if ($('addKeybind')) $('addKeybind').onclick = () => {
+    const used = new Set(S.keybinds.map((k) => k.combo));
+    const combo = ['Alt+Shift+G', 'Alt+Shift+H', 'Alt+Shift+J', 'Alt+Shift+K'].find((c) => !used.has(c));
+    if (!combo) { toastMsg('Žiadne voľné kombinácie.'); return; }
+    saveKeybinds(S.keybinds.concat([{ id: BU.uid(), combo, action: 'palette' }]));
+  };
+  if ($('resetKeybinds')) $('resetKeybinds').onclick = () => saveKeybinds(BU.DEFAULTS.keybinds.map((k) => Object.assign({}, k)));
+
   /* ================= render ================= */
   function render() {
     const out = BU.compute(S);
@@ -198,6 +266,7 @@
     document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.mode));
     renderStore(out.mode);
     renderParts();
+    renderKeybinds();
 
     const p = t[out.mode] || t[t.mode] || t.dark || t.light;
     $('accent').value = S.custom.accent || p.accent;

@@ -99,6 +99,66 @@
     menu: ['flat', 'soft', 'outline', 'solid', 'glass'],
   };
 
+  /* ================= vlastné klávesové skratky ================= */
+  const ACTIONS = [
+    { id: 'palette', name: 'Otvoriť/zavrieť paletu príkazov', group: 'Všeobecné' },
+    { id: 'toggleMode', name: 'Prepnúť tmavý/svetlý režim', group: 'Všeobecné' },
+    { id: 'openSettings', name: 'Otvoriť nastavenia', group: 'Všeobecné' },
+    { id: 'addPage', name: 'Pridať stránku do lišty', group: 'Všeobecné' },
+    { id: 'toggleHere', name: 'Vypnúť/zapnúť betterAIS na stránke', group: 'Všeobecné' },
+    { id: 'goMail', name: 'Otvoriť poštu', group: 'Navigácia' },
+    { id: 'goDocs', name: 'Otvoriť dokumentový server', group: 'Navigácia' },
+    { id: 'goSchedule', name: 'Otvoriť rozvrh', group: 'Navigácia' },
+    { id: 'reloadMail', name: 'Obnoviť náhľad pošty', group: 'Navigácia' },
+    { id: 'reloadSchedule', name: 'Obnoviť náhľad rozvrhu', group: 'Navigácia' },
+    { id: 'toggleMailCollapse', name: 'Zbaliť/rozbaliť poštu', group: 'Navigácia' },
+    { id: 'dump', name: 'Diagnostický výpis stránky', group: 'Vývojár' },
+    { id: 'pick', name: 'Vybrať prvok na stránke', group: 'Vývojár' },
+  ];
+  const ACTION_IDS = new Set(ACTIONS.map((a) => a.id));
+  const MOD_KEYS = ['Mod', 'Alt', 'Shift'];
+  const KEY_CODE = /^(Key[A-Z]|[A-Z]|Digit[0-9]|F([1-9]|1[0-2])|Numpad[A-Za-z0-9]+|Arrow(Up|Down|Left|Right)|Space|Enter|Escape|Backspace|Tab|Home|End|Page(Up|Down)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal)$/;
+  const canonKey = (k) => /^Key[A-Z]$/.test(k) ? k.slice(3) : k;
+  const RESERVED_COMBOS = new Set([
+    'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+Z', 'Mod+Y', 'Mod+S', 'Mod+P', 'Mod+F', 'Mod+T',
+    'Mod+W', 'Mod+N', 'Mod+R', 'Mod+L', 'Mod+Tab', 'Alt+F4', 'F5', 'F11', 'F12',
+  ]);
+  function parseCombo(combo) {
+    if (typeof combo !== 'string' || !combo) return null;
+    const tokens = combo.split('+');
+    if (tokens.length < 1 || tokens.length > 4) return null;
+    const mods = [], keys = [];
+    for (const token of tokens) {
+      if (MOD_KEYS.includes(token)) { if (mods.includes(token)) return null; mods.push(token); }
+      else if (KEY_CODE.test(token)) keys.push(canonKey(token));
+      else return null;
+    }
+    if (keys.length !== 1) return null;
+    if (!mods.length && !/^F([1-9]|1[0-2])$/.test(keys[0])) return null;
+    return { mods, key: keys[0] };
+  }
+  const isValidCombo = (combo) => !!parseCombo(combo);
+  const isReservedCombo = (combo) => RESERVED_COMBOS.has(combo);
+  function comboFromEvent(e) {
+    if (!e) return '';
+    const code = String(e.code || '');
+    if (!code || /^(Control|Shift|Alt|Meta)(Left|Right)$/.test(code)) return '';
+    const mods = [];
+    if (e.ctrlKey || e.metaKey) mods.push('Mod');
+    if (e.altKey) mods.push('Alt');
+    if (e.shiftKey) mods.push('Shift');
+    const combo = mods.concat(canonKey(code)).join('+');
+    return isValidCombo(combo) ? combo : '';
+  }
+  function findKeybindConflict(list) {
+    const seen = new Set();
+    for (const k of (Array.isArray(list) ? list : [])) {
+      if (seen.has(k.combo)) return k.combo;
+      seen.add(k.combo);
+    }
+    return null;
+  }
+
   const FONTS = [
     { label: 'Podľa témy', value: '' },
     { label: 'Systémové', value: 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "DejaVu Sans", sans-serif' },
@@ -122,6 +182,7 @@
     experimental: false, // experimental mode: fetch latest from GitHub; stable otherwise
     rename: { uisToAis: false }, // premenovanie UIS → AIS v texte stránok (predvolene vypnuté)
     parts: { top: 'classic', card: 'flat', btn: 'flat', field: 'box', table: 'plain', menu: 'flat' }, // vymeniteľné komponenty
+    keybinds: [{ id: 'kb-palette', combo: 'Mod+K', action: 'palette' }, { id: 'kb-mode', combo: 'Mod+Shift+M', action: 'toggleMode' }],
   };
 
   // Ikonky pre odkazy v lište (feather-štýl, viewBox 24)
@@ -362,6 +423,15 @@
       experimental: bool(s.experimental, DEFAULTS.experimental),
       rename: { uisToAis: bool(s.rename && s.rename.uisToAis, DEFAULTS.rename.uisToAis) },
       parts: Object.fromEntries(Object.entries(PART_VARIANTS).map(([slot, list]) => [slot, oneOf(s.parts && s.parts[slot], list, DEFAULTS.parts[slot])])),
+      keybinds: Array.isArray(s.keybinds)
+        ? s.keybinds.slice(0, 30).map((k) => ({
+            id: String(k && k.id || '').slice(0, 20) || uid(),
+            combo: String(k && k.combo || '').trim(),
+            action: String(k && k.action || ''),
+          })).filter((k) => isValidCombo(k.combo) && !isReservedCombo(k.combo)
+            && (ACTION_IDS.has(k.action) || (k.action.startsWith('goLink:') && links.some((l) => l.id === k.action.slice(7)))))
+          .filter((k, i, arr) => arr.findIndex((x) => x.combo === k.combo) === i)
+        : DEFAULTS.keybinds.map((k) => Object.assign({}, k)),
     };
   }
 
@@ -526,7 +596,7 @@
   function hasStorage() {
     return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.sync;
   }
-  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'parts', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
+  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
   const SYNC_CORE = 'bu:sync:core';
   const SYNC_SNIP = 'bu:sync:snip:';
   const SYNC_THEME = 'bu:sync:theme:';
@@ -637,8 +707,9 @@
   };
   g.log = log;
   g.BU = {
-    THEMES, LEGACY_THEMES, PART_VARIANTS, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
+    THEMES, LEGACY_THEMES, PART_VARIANTS, ACTIONS, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
     normalize, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
+    isValidCombo, isReservedCombo, comboFromEvent, findKeybindConflict,
     getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, store, features, sanitizeCss, copyText, toast,
   };
 })(self);

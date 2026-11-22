@@ -19,6 +19,7 @@
     <a href="#domov">Domovská stránka</a>
     <a href="#profil">Profil</a>
     <a href="#pristupnost">Prístupnosť</a>
+    <a href="#skratky">Skratky</a>
     <a href="#pokrocile">Pokročilé</a>
     <a href="#nebezpecna" class="danger">Nebezpečná zóna</a>
   </nav>
@@ -200,6 +201,19 @@
       </div>
     </section>
 
+    <section class="panel" id="skratky">
+      <div class="card">
+        <h2>Vlastné skratky</h2>
+        <p class="sub">Klikni na tlačidlo záznamu a stlač klávesy. Esc zruší záznam, Backspace skratku odstráni. Zmena sa uloží hneď.</p>
+        <div id="keybinds"></div>
+        <div class="field-row">
+          <button id="addKeybind" class="primary">+ Pridať skratku</button>
+          <button id="resetKeybinds" class="ghost">Obnoviť predvolené</button>
+        </div>
+        <p class="muted" id="keybindStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section class="panel" id="pokrocile">
       <div class="card">
         <h2>CSS snippety</h2>
@@ -245,17 +259,6 @@
         <p class="muted">Obsahuje verziu, prehliadač, jazyk a sanitizované nastavenia (bez profilovky a snippetov).</p>
       </div>
 
-      <div class="card">
-        <h2>Skratky</h2>
-        <p class="sub">Mapovanie skratiek sa dá zmeniť v <code>chrome://extensions/shortcuts</code>.</p>
-        <table class="keys">
-          <tbody>
-            <tr><th><kbd>Ctrl+K</kbd></th><td>Paleta príkazov</td></tr>
-            <tr><th><kbd>Ctrl+Shift+U</kbd></th><td>Diagnostika stránky (dump)</td></tr>
-            <tr><th><kbd>Ctrl+Shift+Y</kbd></th><td>Vybrať prvok na stránke</td></tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <section class="panel" id="nebezpecna">

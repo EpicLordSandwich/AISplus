@@ -720,38 +720,68 @@
     document.addEventListener('click', pick, true);
     document.addEventListener('keydown', esc, true);
   }
-  // príkazy z manifestu (premapovateľné v chrome://extensions/shortcuts) + Alt+Shift fallback
+  /* ================= akcie pre vlastné skratky ================= */
+  function runAction(action) {
+    if (action === 'palette') { palette(); return; }
+    if (action === 'toggleMode') {
+      if (BU.THEMES[S.theme] && BU.THEMES[S.theme].mode) return;
+      S = BU.normalize(Object.assign({}, S, { mode: BU.resolveMode(S.mode) === 'dark' ? 'light' : 'dark' }));
+      applyAll(); BU.save(S); return;
+    }
+    if (action === 'openSettings') {
+      try { chrome.runtime.sendMessage({ type: 'open-options' }, () => { if (chrome.runtime.lastError) chrome.runtime.openOptionsPage(); }); }
+      catch (e) { try { chrome.runtime.openOptionsPage(); } catch (e2) { swallow(e2); } }
+      return;
+    }
+    if (action === 'addPage') { addCurrentPage(); return; }
+    if (action === 'toggleHere') {
+      const p = pagePath();
+      const pages = S.disabledPages.includes(p) ? S.disabledPages.filter((x) => x !== p) : S.disabledPages.concat([p]);
+      S = BU.normalize(Object.assign({}, S, { disabledPages: pages }));
+      applyAll(); BU.save(S); return;
+    }
+    if (action === 'goMail' || action === 'goDocs') {
+      const preset = action === 'goMail' ? 'preset-posta' : 'preset-dok';
+      const p = BU.PRESETS.find((x) => x.id === preset);
+      if (p) navigateTo(p.url);
+      return;
+    }
+    if (action === 'goSchedule') { navigateTo(schedFullUrl()); return; }
+    if (action === 'reloadMail') { if (mailOn()) { mailPreview(); mailFetch(); } return; }
+    if (action === 'reloadSchedule') { if (schedOn()) { schedPreview(); schedFetch(); } return; }
+    if (action === 'toggleMailCollapse') {
+      mailCollapsed = !mailCollapsed;
+      try { chrome.storage.local.set({ 'bu:mail-collapsed': mailCollapsed }); } catch (e) { swallow(e); }
+      mailRender(); return;
+    }
+    if (action.startsWith('goLink:')) {
+      const l = (S.links || []).find((x) => x.id === action.slice(7));
+      if (l && sameOrigin(l.url)) navigateTo(l.url);
+      return;
+    }
+    if (action === 'dump') dump();
+    else if (action === 'pick') startPicker();
+  }
+  // príkazy z manifestu sú záloha; zdieľajú debounce s dispatcherom (Firefox dvojitý dump)
   chrome.runtime.onMessage.addListener((m, sender) => {
     if (!m || typeof m !== 'object' || sender.id !== chrome.runtime.id) return;
-    if (m.type === 'bu-cmd') {
-      if (!isTop) return;
-      if (m.name === 'pick') startPicker();
-      else if (m.name === 'toggle-mode') {
-        if (!cmdOnce()) return;
-        if (BU.THEMES[S.theme] && BU.THEMES[S.theme].mode) return;
-        const next = BU.resolveMode(S.mode) === 'dark' ? 'light' : 'dark';
-        S = BU.normalize(Object.assign({}, S, { mode: next }));
-        applyAll(); BU.save(S);
-      } else { if (!cmdOnce()) return; dump(); }
-    }
+    if (m.type !== 'bu-cmd' || !isTop || !cmdOnce()) return;
+    if (m.name === 'dump') dump();
+    else if (m.name === 'pick') startPicker();
+    else if (m.name === 'toggle-mode') runAction('toggleMode');
   });
+  // jeden capture handler nahrádza pôvodné Ctrl+K / Ctrl+Shift+U,Y,M a Alt+Shift+D,I
   document.addEventListener('keydown', (e) => {
-    if (!isTop || !e.altKey || !e.shiftKey) return;
-    if (e.code === 'KeyD') { e.preventDefault(); dump(); }
-    else if (e.code === 'KeyI') { e.preventDefault(); startPicker(); }
-  }, true);
-  // manuálna záloha skratiek (Chrome niekedy nepriradí default)
-  document.addEventListener('keydown', (e) => {
-    if (!isTop) return;
-    if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyU') { e.preventDefault(); dump(); }
-    else if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyY') { e.preventDefault(); startPicker(); }
-    else if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyM') {
-      e.preventDefault();
-      if (BU.THEMES[S.theme] && BU.THEMES[S.theme].mode) return;
-      const next = BU.resolveMode(S.mode) === 'dark' ? 'light' : 'dark';
-      S = BU.normalize(Object.assign({}, S, { mode: next }));
-      applyAll(); BU.save(S);
-    }
+    if (!isTop || e.repeat || e.isComposing) return;
+    const el = e.target;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    const combo = BU.comboFromEvent(e);
+    if (!combo) return;
+    const kb = (S.keybinds || []).find((k) => k.combo === combo);
+    if (!kb) return;
+    e.preventDefault();
+    if (!cmdOnce()) return;
+    runAction(kb.action);
   }, true);
 
   /* ================= 9) Príkazová paleta (Ctrl+K) ================= */
@@ -861,14 +891,6 @@
     render();
     input.focus();
   }
-  document.addEventListener('keydown', (e) => {
-    if (!isTop || !(e.ctrlKey || e.metaKey) || e.altKey || e.code !== 'KeyK') return;
-    const t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-    e.preventDefault();
-    palette();
-  }, true);
-
   /* ================= 10) Staršie heuristiky (hlavička, boxy, logo) ================= */
   const parsePx = (v) => parseFloat(v) || 0;
   const hasBorder = (cs) => parsePx(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && cs.borderTopStyle !== 'hidden';

@@ -7,6 +7,7 @@ const css = readFileSync('options.css', 'utf8');
 const js = readFileSync('options.js', 'utf8');
 const popup = readFileSync('popup.html', 'utf8');
 const base = readFileSync('base.css', 'utf8');
+const content = readFileSync('content.js', 'utf8');
 
 test('options.css má @charset na prvom riadku', () => {
   assert.equal(css.split('\n')[0], '@charset "UTF-8";');
@@ -34,7 +35,17 @@ test('všetky ovládacie prvky používajú v JS existujúce ID', () => {
     'todoPreview', 'links', 'addLink', 'nick', 'pic', 'avUrl', 'avUpload', 'avOrig',
     'colorblindSel', 'snippets', 'addSnippet', 'experimentalOn', 'exportCfg', 'importCfg',
     'importTheme', 'copyDiag', 'reset', 'toast',
+    'partTop', 'partCard', 'partBtn', 'partField', 'partTable', 'partMenu', 'resetParts',
+    'keybinds', 'addKeybind', 'resetKeybinds', 'keybindStatus',
   ]) assert.ok(html.includes('id="' + id + '"'), 'chýba ID ' + id);
+});
+
+test('dispatcher skratiek je jediný a používa spoločný debounce', () => {
+  assert.match(content, /function runAction\(action\)/);
+  assert.match(content, /BU\.comboFromEvent\(e\)/);
+  assert.match(content, /e\.repeat \|\| e\.isComposing/);
+  assert.equal((content.match(/document\.addEventListener\('keydown', \(e\) => \{/g) || []).length, 1, 'jeden dispatcher');
+  assert.ok(!/e\.code === 'KeyU'/.test(content), 'starý ručný handler chýba');
 });
 
 test('šablóna používa triedy z CSS a responzívnu mriežku tém', () => {
