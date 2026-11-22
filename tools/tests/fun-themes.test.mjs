@@ -56,7 +56,7 @@ test('palety štýlových tém sú platné', () => {
   }
 });
 
-const DUAL = ['lisa', 'nostalgia'];
+const DUAL = ['nostalgia'];
 
 test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   for (const id of ids) {
@@ -83,14 +83,14 @@ test('liquidglass má zálohy pre @supports a prefers-reduced-transparency', () 
   assert.match(css, /@media \(prefers-reduced-transparency: reduce\)/);
 });
 
-test('lisa: dither bez skutočnej šedej a titulok s pásikmi', () => {
-  const css = BU.THEMES.lisa.css;
-  assert.match(css, /conic-gradient/);
-  assert.match(css, /repeating-linear-gradient\(0deg, var\(--lf\) 0 1px, var\(--lb\) 1px 3px\)/);
-  assert.ok(!/#(?!000000|ffffff)[0-9a-f]{6}\b/i.test(css), 'lisa smie používať len čiernu a bielu');
+test('lisa a aero už nie sú v katalógu, staré id sa migrujú', () => {
+  assert.equal(BU.THEMES.lisa, undefined);
+  assert.equal(BU.THEMES.aero, undefined);
+  assert.equal(BU.normalize({ theme: 'lisa' }).theme, 'classic');
+  assert.equal(BU.normalize({ theme: 'aero' }).theme, 'frutiger');
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'lisa', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'aero', 'xmb']) {
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'ps2', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'next', 'frutiger', 'xmb']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');
@@ -117,6 +117,37 @@ test('Nostalgia má injektovaný pôvodný header a nie je kill-switch', () => {
   assert.ok(!/offNow\(\).*S\.theme === 'nostalgia'/.test(content), 'Nostalgia nesmie byť v offNow');
   assert.ok(!/data-bu-off.*nostalgia|nostalgia.*data-bu-off/.test(content.slice(0, 3000)), 'Nostalgia nesmie nastavovať buOff');
   assert.ok(!BU.THEMES.nostalgia.css, 'Nostalgia nesmie mať vlastnú CSS vrstvu');
+});
+
+test('frutiger: pozadie je pevná vrstva bez backdrop-filter a bez background-attachment', () => {
+  const css = BU.THEMES.frutiger.css;
+  assert.equal(BU.THEMES.frutiger.mode, 'light');
+  assert.match(css, /html\[data-bu-theme="frutiger"\]\[data-bu-mode\]:not\(\[data-bu-off\]\)::before \{ content: ""; position: fixed/);
+  assert.ok(!/backdrop-filter|background-attachment/.test(css), 'drahé vlastnosti');
+});
+
+test('frutiger: tmavý text na modrom gradiente spĺňa 4,5:1', () => {
+  // Text leží na gradiente #7fd0ff → #2b97e6; #0e6bb8 je len rám (--fa-deep), nie plocha pod textom.
+  for (const bg of ['#7fd0ff', '#2b97e6']) {
+    assert.ok(BU.contrastRatio('#05233d', bg) >= 4.5, bg + ': ' + BU.contrastRatio('#05233d', bg));
+  }
+  assert.ok(BU.contrastRatio('#05233d', '#0e6bb8') >= 2.8);
+  const css = BU.THEMES.frutiger.css;
+  assert.ok(!/img\.bu-logo-ais \{ filter: invert/.test(css), 'logo zostáva čierne');
+  assert.match(css, /#bu-ctl \.bu-btn svg \{ stroke: #05233d/);
+});
+
+test('ťažké témy používajú jednu pevnú vrstvu bez background-attachment', () => {
+  for (const id of ['ps2', 'xmb', 'liquidglass']) {
+    const css = BU.THEMES[id].css;
+    assert.ok(!/background-attachment/.test(css), id + ': background-attachment');
+    assert.match(css, /::before \{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none/);
+  }
+  const glass = BU.THEMES.liquidglass.css;
+  assert.ok(!/saturate\(/.test(glass), 'liquidglass: saturate');
+  assert.ok(!/fieldset/.test(glass), 'liquidglass: fieldset v skle');
+  const blurry = topRules(glass).filter(([, body]) => /backdrop-filter:\s*blur/.test(body) || /-webkit-backdrop-filter:\s*blur/.test(body));
+  assert.equal(blurry.length, 2, 'blur len na #header a oknách');
 });
 
 test('pravidlá štýlových tém rešpektujú kill-switch', () => {

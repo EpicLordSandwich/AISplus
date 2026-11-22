@@ -179,36 +179,6 @@ html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]), html[d
 & ::selection { background: #00aaaa; color: #000000; }
 `;
 
-  /* ================= Lisa (1-bitový dither) ================= */
-  // Žiadna skutočná šedá: len čierna/biela a vzory. Text vždy leží na čistej plnej ploche (nikdy na dithere).
-  const lisa = `
-html[data-bu-theme="lisa"][data-bu-mode="light"] { --lf:#000000; --lb:#ffffff; --l-icon:grayscale(1) contrast(100); }
-html[data-bu-theme="lisa"][data-bu-mode="dark"] { --lf:#ffffff; --lb:#000000; --l-icon:grayscale(1) contrast(100) invert(1); }
-& { background-color: var(--lb) !important; background-image: conic-gradient(var(--lf) 25%, var(--lb) 0 50%, var(--lf) 0 75%, var(--lb) 0) !important; background-size: 2px 2px !important; background-attachment: scroll !important; }
-& body { background: var(--lb) !important; margin: 10px !important; min-height: calc(100vh - 20px); box-sizing: border-box; border: 2px solid var(--lf); box-shadow: 2px 2px 0 var(--lf); -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
-& *, & *::before, & *::after { transition: none !important; }
-& #header, & .sd-header { background: var(--lb) !important; border-bottom: 2px solid var(--lf) !important; box-shadow: none !important; }
-& ${HDR_TXT} { color: var(--lf) !important; }
-& nav[aria-label="breadcrumb"] { background: var(--lb) !important; border-top: 0 !important; border-bottom: 1px solid var(--lf) !important; }
-& li.bu-links a.bu-link { border-radius: 0 !important; border: 1px solid var(--lf) !important; background: var(--lb) !important; }
-& li.bu-links a.bu-link:hover { background: var(--lf) !important; color: var(--lb) !important; }
-& :is(${CARDS}), & fieldset { background: var(--lb) !important; border: 2px solid var(--lf) !important; border-radius: 0 !important; box-shadow: 2px 2px 0 var(--lf) !important; transform: none !important; }
-& :is(${HEADS}) { background: repeating-linear-gradient(0deg, var(--lf) 0 1px, var(--lb) 1px 3px) !important; border-bottom: 2px solid var(--lf) !important; justify-content: center; }
-& :is(${HEADS}) > :is(a, span, b, strong, div) { background: var(--lb) !important; color: var(--lf) !important; padding: 0 8px !important; }
-& :is(th, thead td):not(.bu-keep) { background: var(--lb) !important; border: 1px solid var(--lf) !important; border-bottom: 2px solid var(--lf) !important; font-weight: 700; }
-& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: var(--lf) !important; color: var(--lb) !important; }
-& tr:hover > :is(td, th) :is(a, span, b, i, font), & #bu-mail .bu-mail-list li:hover :is(a, span, b, strong, div) { color: var(--lb) !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--lb) !important; color: var(--lf) !important; border: 2px solid var(--lf) !important; border-radius: 8px !important; box-shadow: none !important; transform: none !important; }
-& :is(${BTNS}):is(:hover, :active, :focus-visible), & #bu-ctl .bu-btn:is(:hover, :active) { background: var(--lf) !important; color: var(--lb) !important; }
-& #bu-ctl .bu-btn svg { stroke: var(--lf); }
-& #bu-ctl .bu-btn:is(:hover, :active) svg { stroke: var(--lb) !important; }
-& input[type="submit"] { box-shadow: 0 0 0 2px var(--lb), 0 0 0 4px var(--lf) !important; margin: 4px; }
-& :is(${FIELDS}) { background: var(--lb) !important; color: var(--lf) !important; border: 2px solid var(--lf) !important; border-radius: 0 !important; box-shadow: none !important; }
-& :is(${POPS}) { background: var(--lb) !important; border: 2px solid var(--lf) !important; border-radius: 0 !important; box-shadow: 2px 2px 0 var(--lf) !important; }
-& :is(img.bu-icon, .sd-box img, #header img, img.bu-avatar, .bu-card img) { filter: var(--l-icon) !important; image-rendering: pixelated; border-radius: 0 !important; }
-& ::selection { background: var(--lf); color: var(--lb); }
-`;
-
   /* ================= Ubuntu (Yaru) ================= */
   const ubuntu = `
 html[data-bu-theme="ubuntu"][data-bu-mode="light"] { --u-b1:#f6f5f4; --u-b2:#e6e4e1; --u-bd:#cdc7c2; }
@@ -234,9 +204,12 @@ html[data-bu-theme="ubuntu"][data-bu-mode="dark"] { --u-b1:#3f3a42; --u-b2:#4a44
   const ps2 = `
 html[data-bu-theme="ps2"][data-bu-mode="dark"] { --p-bg: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(60,120,255,.30) 0, transparent 70%), radial-gradient(ellipse 100% 90% at 50% 40%, #0a1a6b 0%, #061046 55%, #02051a 100%); --p-card: rgba(0,0,0,.58); --p-pop: rgba(2,6,32,.95); --p-line: #5ab4ff; --p-glow: 0 0 16px rgba(60,140,255,.30), 0 6px 22px rgba(0,0,10,.55); --p-field: rgba(0,0,0,.45); --p-head: linear-gradient(180deg, rgba(90,180,255,.30), rgba(90,180,255,.04)); --p-btn: linear-gradient(180deg, rgba(90,180,255,.38), rgba(20,60,160,.38)); --p-tower: rgba(120,190,255,.20); }
 html[data-bu-theme="ps2"][data-bu-mode="light"] { --p-bg: radial-gradient(ellipse 90% 70% at 50% 25%, #ffffff 0%, #dcebfb 60%, #bcd6f3 100%); --p-card: rgba(255,255,255,.78); --p-pop: rgba(255,255,255,.97); --p-line: #7aa8e0; --p-glow: 0 0 12px rgba(70,130,220,.20), 0 4px 16px rgba(30,60,120,.18); --p-field: #ffffff; --p-head: linear-gradient(180deg, rgba(60,140,230,.22), rgba(60,140,230,.04)); --p-btn: linear-gradient(180deg, #ffffff, #cfe2f8); --p-tower: rgba(40,100,200,.10); }
-& { background: var(--p-bg) !important; background-attachment: fixed !important; }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  linear-gradient(0deg, var(--p-tower), transparent) 6% 100% / 2.6vw 62% no-repeat,
+  linear-gradient(0deg, var(--p-tower), transparent) 18% 100% / 3vw 85% no-repeat,
+  linear-gradient(0deg, var(--p-tower), transparent) 86% 100% / 3.4vw 72% no-repeat,
+  var(--p-bg) !important; }
 & body { background: transparent !important; }
-& body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 44vh; pointer-events: none; z-index: -1; background: linear-gradient(0deg, var(--p-tower), transparent) 5% 100% / 2.4vw 55% no-repeat, linear-gradient(0deg, var(--p-tower), transparent) 9% 100% / 1.8vw 85% no-repeat, linear-gradient(0deg, var(--p-tower), transparent) 14% 100% / 2.2vw 40% no-repeat, linear-gradient(0deg, var(--p-tower), transparent) 82% 100% / 2.2vw 70% no-repeat, linear-gradient(0deg, var(--p-tower), transparent) 88% 100% / 1.6vw 100% no-repeat, linear-gradient(0deg, var(--p-tower), transparent) 94% 100% / 2.4vw 50% no-repeat; }
 & #header, & .sd-header { background: var(--p-card) !important; border-bottom: 1px solid var(--p-line) !important; box-shadow: 0 0 14px rgba(60,140,255,.25) !important; }
 & nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; border-bottom: 1px solid var(--p-line) !important; }
 & :is(${CARDS}), & fieldset { background: var(--p-card) !important; border: 1px solid var(--p-line) !important; border-radius: 10px !important; box-shadow: var(--p-glow) !important; }
@@ -275,21 +248,22 @@ html[data-bu-theme="macosx"][data-bu-mode="dark"] { --m-stripe: repeating-linear
 
   /* ================= Liquid Glass (2025) ================= */
   // Rozmazanie len na kartách, hlavičke a vyskakovacích paneloch (nie na každom prvku). Záloha: nepriesvitné karty.
-  const GLASS = '.bu-card, #bu-mail, #bu-schedule, #bu-todo, fieldset';
+  const GLASS = '.bu-card, #bu-mail, #bu-schedule, #bu-todo';
   const liquidglass = `
-html[data-bu-theme="liquidglass"][data-bu-mode="light"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #ffb8d9 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #9ad0ff 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #b9f0d6 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #d6c2ff 0, transparent 60%), linear-gradient(180deg, #eef2fb, #e4eaf7); --g-card: rgba(255,255,255,.40); --g-pop: rgba(255,255,255,.72); --g-solid: #ffffff; --g-bdr: rgba(255,255,255,.55); --g-btn: rgba(255,255,255,.50); --g-field: rgba(255,255,255,.60); --g-hi: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12); --g-sh: 0 8px 32px rgba(40,60,140,.16); }
-html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #4a1f7a 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #0e4a8a 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #0b5b57 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #6a1f5a 0, transparent 60%), linear-gradient(180deg, #0d1024, #080a18); --g-card: rgba(32,36,76,.46); --g-pop: rgba(24,28,64,.78); --g-solid: #1a1d3a; --g-bdr: rgba(255,255,255,.18); --g-btn: rgba(255,255,255,.12); --g-field: rgba(0,0,0,.30); --g-hi: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.05); --g-sh: 0 8px 32px rgba(0,0,0,.40); }
-& body { background-image: var(--g-bg) !important; background-attachment: scroll !important; }
-& #header, & .sd-header { background: var(--g-card) !important; backdrop-filter: blur(12px) saturate(130%); -webkit-backdrop-filter: blur(12px) saturate(130%); border-bottom: 1px solid var(--g-bdr) !important; box-shadow: var(--g-hi) !important; }
+html[data-bu-theme="liquidglass"][data-bu-mode="light"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #ffb8d9 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #9ad0ff 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #b9f0d6 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #d6c2ff 0, transparent 60%), linear-gradient(180deg, #eef2fb, #e4eaf7); --g-card: linear-gradient(160deg, rgba(255,255,255,.84) 0, rgba(255,255,255,.72) 100%); --g-pop: rgba(255,255,255,.72); --g-solid: #ffffff; --g-bdr: rgba(255,255,255,.55); --g-btn: rgba(255,255,255,.50); --g-field: rgba(255,255,255,.60); --g-hi: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12); --g-sh: 0 8px 32px rgba(40,60,140,.16); }
+html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient(60% 50% at 15% 10%, #4a1f7a 0, transparent 60%), radial-gradient(55% 50% at 85% 15%, #0e4a8a 0, transparent 60%), radial-gradient(60% 55% at 70% 92%, #0b5b57 0, transparent 60%), radial-gradient(50% 50% at 8% 85%, #6a1f5a 0, transparent 60%), linear-gradient(180deg, #0d1024, #080a18); --g-card: linear-gradient(160deg, rgba(32,36,76,.86) 0, rgba(32,36,76,.74) 100%); --g-pop: rgba(24,28,64,.78); --g-solid: #1a1d3a; --g-bdr: rgba(255,255,255,.18); --g-btn: rgba(255,255,255,.12); --g-field: rgba(0,0,0,.30); --g-hi: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.05); --g-sh: 0 8px 32px rgba(0,0,0,.40); }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--g-bg) !important; }
+& body { background: transparent !important; }
+& #header, & .sd-header { background: color-mix(in srgb, var(--bg-0) 82%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--g-bdr) !important; box-shadow: var(--g-hi) !important; }
 & nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; border-bottom: 1px solid var(--g-bdr) !important; }
-& :is(${GLASS}) { background: var(--g-card) !important; backdrop-filter: blur(12px) saturate(130%); -webkit-backdrop-filter: blur(12px) saturate(130%); border: 1px solid var(--g-bdr) !important; border-radius: 24px !important; box-shadow: var(--g-hi), var(--g-sh) !important; }
+& :is(${GLASS}) { background: var(--g-card) !important; border: 1px solid var(--g-bdr) !important; border-radius: 24px !important; box-shadow: var(--g-hi), var(--g-sh) !important; }
 & :is(${HEADS}) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-bottom: 1px solid var(--g-bdr) !important; }
 & :is(th, thead td):not(.bu-keep) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-color: var(--g-bdr) !important; }
 & :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--g-btn) !important; border: 1px solid var(--g-bdr) !important; border-radius: 999px !important; padding-left: 16px; padding-right: 16px; box-shadow: var(--g-hi), 0 2px 8px rgba(0,0,0,.12) !important; }
 & #bu-ctl .bu-btn { padding-left: 0; padding-right: 0; }
 & input[type="submit"] { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
 & :is(${FIELDS}) { background: var(--g-field) !important; border: 1px solid var(--g-bdr) !important; border-radius: 14px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.10) !important; }
-& :is(${POPS}) { background: var(--g-solid) !important; border: 1px solid var(--g-bdr) !important; border-radius: 22px !important; box-shadow: var(--g-hi), 0 16px 48px rgba(0,0,0,.28) !important; }
+& :is(${POPS}) { background: var(--g-pop) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--g-bdr) !important; border-radius: 22px !important; box-shadow: var(--g-hi), 0 16px 48px rgba(0,0,0,.28) !important; }
 & img.bu-avatar { box-shadow: 0 0 0 2px var(--g-bdr), 0 4px 14px rgba(0,0,0,.25) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 & :is(${GLASS}), & #header, & .sd-header { background: var(--g-solid) !important; }
@@ -369,52 +343,77 @@ html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4
 & ::selection { background: #ffcb00; color: #000000; }
 `;
 
-  /* ================= NeXT (grafit) ================= */
+  /* ================= NeXTSTEP (svetlosivé okná, čierne titulky) ================= */
   const next = `
+html[data-bu-theme="next"][data-bu-mode="light"] { --n-up: inset 1px 1px 0 #ffffff, inset 2px 2px 0 #f0f0f0, inset -1px -1px 0 #000000, inset -2px -2px 0 #555555; --n-dn: inset 1px 1px 0 #000000, inset 2px 2px 0 #555555, inset -1px -1px 0 #ffffff, inset -2px -2px 0 #f0f0f0; }
 html[data-bu-theme="next"][data-bu-mode="dark"] { --n-up: inset 1px 1px 0 #8a8a8a, inset 2px 2px 0 #5a5a5a, inset -1px -1px 0 #000000, inset -2px -2px 0 #1a1a1a; --n-dn: inset 1px 1px 0 #000000, inset 2px 2px 0 #1a1a1a, inset -1px -1px 0 #8a8a8a; }
-& #header, & .sd-header { border-bottom: 1px solid #000000 !important; box-shadow: inset 0 -1px 0 #5a5a5a !important; }
+& #header, & .sd-header { border-bottom: 1px solid #000000 !important; box-shadow: inset 0 -1px 0 #555555 !important; }
 & :is(${CARDS}), & fieldset { border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up), 3px 3px 0 #000000 !important; transform: none !important; }
-& :is(${HEADS}) { background: #000000 !important; border-bottom: 1px solid #5a5a5a !important; font-weight: 700; }
-& :is(${HEADS}) :is(a, span, b, strong, div) { color: #e6e6e6 !important; }
-& :is(th, thead td):not(.bu-keep) { background-color: #4a4a4a !important; border: 1px solid #000000 !important; box-shadow: var(--n-up) !important; }
-& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #cfcfcf !important; color: #000000 !important; }
+& :is(${HEADS}) { background: #000000 !important; border-bottom: 1px solid #555555 !important; font-weight: 700; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; }
+& :is(th, thead td):not(.bu-keep) { background-color: var(--bg-3) !important; border: 1px solid #000000 !important; box-shadow: var(--n-up) !important; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #ffffff !important; color: #000000 !important; }
 & tr:hover > :is(td, th) :is(a, span, b, font), & #bu-mail .bu-mail-list li:hover :is(a, span, b, strong, div) { color: #000000 !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: #4a4a4a !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up) !important; transform: none !important; }
-& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: #5c5c5c !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--bg-3) !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up) !important; transform: none !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--bg-2) !important; }
 & :is(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: var(--n-dn) !important; }
-& :is(${FIELDS}) { background-color: #1f1f1f !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-dn) !important; }
+& :is(${FIELDS}) { background-color: var(--bg-2) !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-dn) !important; }
 & :is(${POPS}) { border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: var(--n-up), 4px 4px 0 #000000 !important; }
 & a:not(.bu-keep) { text-decoration: underline !important; }
 & img.bu-avatar { border-radius: 0 !important; border: 1px solid #000000 !important; filter: grayscale(1); }
 & li.bu-links a.bu-link, & #bu-mail .bu-mail-badge { border-radius: 0 !important; }
-& ::selection { background: #dcdcdc; color: #000000; }
+& ::selection { background: var(--bg-3); color: #000000; }
 `;
 
-  /* ================= Aero (sklenená modrá) ================= */
-  const aero = `
-html[data-bu-theme="aero"][data-bu-mode="light"] { --a-glass: linear-gradient(180deg, rgba(255,255,255,.80) 0, rgba(255,255,255,.25) 49%, rgba(255,255,255,0) 50%), linear-gradient(180deg, #bcd9f5, #7fb0e3); --a-btn: linear-gradient(180deg, #f2f2f2 0, #ebebeb 49%, #dddddd 50%, #cfcfcf 100%); --a-btn-h: linear-gradient(180deg, #eaf6fd 0, #d9f0fc 49%, #bee6fd 50%, #a7d9f5 100%); --a-btn-a: linear-gradient(180deg, #c4e5f6 0, #b5ddf2 49%, #98d1ef 50%, #68b3db 100%); }
-& #header, & .sd-header { background-image: var(--a-glass) !important; border-bottom: 1px solid #5b7fa8 !important; box-shadow: inset 0 -1px 0 rgba(255,255,255,.6), 0 2px 8px rgba(0,0,0,.25) !important; }
-& ${HDR_TXT} { color: #101010 !important; text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff; }
-& nav[aria-label="breadcrumb"] { background-image: linear-gradient(180deg, #ffffff, #eaf1fa) !important; border-top: 0 !important; border-bottom: 1px solid #b9cbe2 !important; }
-& :is(${CARDS}), & fieldset { border: 1px solid rgba(0,0,0,.45) !important; border-radius: 7px 7px 3px 3px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 3px 12px rgba(0,0,0,.28) !important; }
-& :is(${HEADS}) { background-image: var(--a-glass) !important; border-bottom: 1px solid #5b7fa8 !important; }
-& :is(${HEADS}) :is(a, span, b, strong, div) { color: #101010 !important; text-shadow: 0 0 8px #ffffff, 0 0 2px #ffffff; }
-& :is(${HEADS})::after { content: ""; margin-left: auto; flex: 0 0 34px; width: 34px; height: 16px; border: 1px solid #5a1a0f; border-top: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #e8a79a 0, #c8452f 49%, #b02a14 50%, #d4553c 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-& :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, #ffffff, #e9eff7) !important; border: 1px solid #d5dfe5 !important; }
-& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: #e5f3fb !important; }
-& :is(${BTNS}), & #bu-ctl .bu-btn { background-image: var(--a-btn) !important; border: 1px solid #707070 !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75) !important; }
-& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-image: var(--a-btn-h) !important; border-color: #3c7fb1 !important; }
-& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { background-image: var(--a-btn-a) !important; border-color: #2c628b !important; }
-& input[type="submit"] { border-color: #3c7fb1 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), inset 0 0 3px 1px #7bc8f0 !important; }
-& :is(${FIELDS}) { border: 1px solid #abadb3 !important; border-radius: 2px !important; box-shadow: inset 0 1px 1px rgba(0,0,0,.12) !important; }
-& :is(${POPS}) { border: 1px solid #5b7fa8 !important; border-radius: 6px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 6px 18px rgba(0,0,0,.35) !important; }
-& img.bu-avatar { border: 2px solid #ffffff !important; box-shadow: 0 0 0 1px #5b7fa8, 0 2px 6px rgba(0,0,0,.3) !important; }
-& ::selection { background: #3399ff; color: #ffffff; }
+  /* ================= Frutiger Aero (nebo, bubliny, lesklé sklo) ================= */
+  const frutiger = `
+html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.35) 49%, rgba(255,255,255,0) 50%, rgba(255,255,255,.16) 100%); --fa-aqua: linear-gradient(180deg, #7fd0ff 0, #2b97e6 100%); --fa-green: linear-gradient(180deg, #e6ffcb 0, #a6ec62 49%, #5fc522 50%, #93e350 100%); --fa-btn: linear-gradient(180deg, #ffffff 0, #ecf8ff 49%, #cde9fb 50%, #e6f5ff 100%); --fa-btn-h: linear-gradient(180deg, #ffffff 0, #dbf4ff 49%, #a8dcfa 50%, #c8edff 100%); --fa-ring: #5fa6d8; --fa-deep: #0e6bb8; }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(circle 9px at 9.6% 20.5%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 100%),
+  radial-gradient(circle 64px at 12% 24%, rgba(255,255,255,0) 0, rgba(255,255,255,.10) 56%, rgba(255,255,255,.70) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(circle 6px at 71.5% 37%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 100%),
+  radial-gradient(circle 44px at 73% 40%, rgba(255,255,255,0) 0, rgba(255,255,255,.10) 56%, rgba(255,255,255,.70) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(circle 5px at 40.5% 62.5%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 100%),
+  radial-gradient(circle 30px at 41.5% 64.5%, rgba(255,255,255,0) 0, rgba(255,255,255,.10) 56%, rgba(255,255,255,.70) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(circle 90px at 91% 62%, rgba(255,255,255,0) 0, rgba(255,255,255,.08) 56%, rgba(255,255,255,.55) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(circle 24px at 28% 52%, rgba(255,255,255,0) 0, rgba(255,255,255,.10) 56%, rgba(255,255,255,.65) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(circle 14px at 58% 18%, rgba(255,255,255,0) 0, rgba(255,255,255,.10) 56%, rgba(255,255,255,.65) 64%, rgba(255,255,255,0) 66%),
+  radial-gradient(ellipse 70% 30% at 12% 112%, #8be047 0, #55b81f 58%, rgba(85,184,31,0) 59%),
+  radial-gradient(ellipse 80% 24% at 78% 116%, #a7ee5f 0, #62c726 60%, rgba(98,199,38,0) 61%),
+  radial-gradient(circle 440px at 90% 4%, rgba(255,255,236,.96) 0, rgba(255,246,190,.55) 24%, rgba(255,246,190,0) 70%),
+  radial-gradient(ellipse 360px 80px at 24% 13%, rgba(255,255,255,.92) 0, rgba(255,255,255,0) 72%),
+  radial-gradient(ellipse 300px 64px at 58% 22%, rgba(255,255,255,.80) 0, rgba(255,255,255,0) 72%),
+  radial-gradient(ellipse 420px 90px at 84% 31%, rgba(255,255,255,.70) 0, rgba(255,255,255,0) 72%),
+  linear-gradient(180deg, #2f9de8 0, #6fc3f4 30%, #b6e6fb 60%, #e8f8ff 82%, #d4f0c2 100%); }
+& body { background: transparent !important; }
+& #header, & .sd-header { background-image: var(--fa-gloss), var(--fa-aqua) !important; border-bottom: 1px solid var(--fa-deep) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 3px 12px rgba(10,90,170,.40) !important; }
+& ${HDR_TXT} { color: #05233d !important; text-shadow: 0 0 6px rgba(255,255,255,.9); }
+& nav[aria-label="breadcrumb"] { background-image: linear-gradient(180deg, rgba(255,255,255,.94), rgba(222,243,255,.88)) !important; border-top: 0 !important; border-bottom: 1px solid rgba(95,166,216,.65) !important; }
+& .mainpage { background-color: rgba(255,255,255,.90) !important; border-radius: 14px; box-shadow: 0 0 0 1px rgba(95,166,216,.55), 0 10px 28px rgba(15,95,170,.25), inset 0 1px 0 #ffffff; }
+& :is(${CARDS}), & fieldset { background-color: rgba(255,255,255,.94) !important; background-image: linear-gradient(180deg, #ffffff 0, #ecf8ff 100%) !important; border: 1px solid #ffffff !important; border-radius: 14px !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 8px 20px rgba(20,100,170,.28), inset 0 1px 0 #ffffff !important; }
+& :is(${HEADS}) { background-image: var(--fa-gloss), var(--fa-aqua) !important; border-bottom: 1px solid var(--fa-deep) !important; border-radius: 13px 13px 0 0 !important; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #05233d !important; text-shadow: 0 0 6px rgba(255,255,255,.9); }
+& :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, #ffffff 0, #daf0fc 100%) !important; border: 1px solid #b3d7ee !important; text-shadow: 0 1px 0 #ffffff; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: #e0f4ff !important; }
+& :is(${BTNS}) { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; border-radius: 999px !important; box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(20,100,170,.32) !important; text-shadow: 0 1px 0 #ffffff; }
+& :is(${BTNS}):hover { background-image: var(--fa-btn-h) !important; border-color: #2f86c8 !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 4px rgba(10,80,150,.35) !important; }
+& input[type="submit"] { background-image: var(--fa-green) !important; border-color: #3f9a17 !important; color: #10330a !important; }
+& #bu-ctl .bu-btn { background-image: radial-gradient(circle at 35% 22%, #ffffff 0, rgba(255,255,255,0) 40%), var(--fa-aqua) !important; border: 1px solid var(--fa-deep) !important; border-radius: 50% !important; box-shadow: inset 0 -3px 5px rgba(0,60,130,.35), 0 2px 5px rgba(10,80,150,.4) !important; }
+& #bu-ctl .bu-btn svg { stroke: #05233d !important; }
+& :is(${FIELDS}) { background-image: linear-gradient(180deg, #eaf7ff 0, #ffffff 45%) !important; border: 1px solid #8fbfe0 !important; border-radius: 8px !important; box-shadow: inset 0 2px 3px rgba(20,100,170,.18) !important; }
+& :is(${FIELDS}):focus { border-color: #2f86c8 !important; box-shadow: inset 0 2px 3px rgba(20,100,170,.18), 0 0 0 3px rgba(80,180,255,.42) !important; }
+& :is(${POPS}) { background-image: linear-gradient(180deg, #ffffff 0, #eaf7ff 100%) !important; border: 1px solid #ffffff !important; border-radius: 12px !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 10px 26px rgba(10,80,150,.38) !important; }
+& img.bu-avatar { border: 3px solid #ffffff !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 3px 8px rgba(0,60,120,.45) !important; }
+& li.bu-links a.bu-link { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; border-radius: 999px !important; }
+& #bu-mail .bu-mail-badge { background-image: var(--fa-green) !important; border: 1px solid #3f9a17 !important; color: #10330a !important; border-radius: 999px !important; }
+& :is(h1, h2, h3, #titulek h1) { text-shadow: 0 1px 0 #ffffff, 0 0 10px rgba(255,255,255,.9); }
+& ::selection { background: #7fd0ff; color: #05233d; }
 `;
 
   /* ================= XMB (fialová vlna) ================= */
   const xmb = `
-& { background-image: radial-gradient(ellipse 120% 40% at 20% 108%, transparent 0 58%, rgba(170,150,255,.30) 59%, rgba(170,150,255,0) 62%), radial-gradient(ellipse 110% 45% at 78% 112%, transparent 0 58%, rgba(120,170,255,.26) 59%, rgba(120,170,255,0) 63%), radial-gradient(ellipse 140% 50% at 50% 120%, rgba(120,70,220,.45) 0 55%, transparent 56%), radial-gradient(ellipse 90% 40% at 85% 0%, rgba(90,140,255,.25), transparent 70%), linear-gradient(180deg, #0a0a2e 0%, #2a1163 58%, #47208a 100%) !important; background-attachment: fixed !important; }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(ellipse 120% 40% at 20% 108%, transparent 0 58%, rgba(170,150,255,.30) 59%, rgba(170,150,255,0) 62%), radial-gradient(ellipse 110% 45% at 78% 112%, transparent 0 58%, rgba(120,170,255,.26) 59%, rgba(120,170,255,0) 63%), radial-gradient(ellipse 140% 50% at 50% 120%, rgba(120,70,220,.45) 0 55%, transparent 56%), radial-gradient(ellipse 90% 40% at 85% 0%, rgba(90,140,255,.25), transparent 70%), linear-gradient(180deg, #0a0a2e 0%, #2a1163 58%, #47208a 100%) !important; }
 & body { background: transparent !important; }
 & #header, & .sd-header { background: linear-gradient(180deg, rgba(10,6,40,.88), rgba(25,12,70,.72)) !important; border-bottom: 1px solid rgba(190,170,255,.35) !important; box-shadow: none !important; }
 & nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; border-bottom: 1px solid rgba(190,170,255,.25) !important; }
@@ -489,12 +488,6 @@ html[data-bu-theme="aero"][data-bu-mode="light"] { --a-glass: linear-gradient(18
       mode: 'dark',
       css: build('dos', dos),
     },
-    lisa: {
-      name: 'Lisa', tagline: 'Jednobitový dither a srafované titulky (Lisa, 1983)', radius: 0, font: 'Chicago, ChicagoFLF, Geneva, ui-monospace, "Cascadia Mono", Consolas, monospace', group: 'fun',
-      dark:  P('#000000', '#000000', '#000000', '#000000', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'),
-      light: P('#ffffff', '#ffffff', '#ffffff', '#ffffff', '#000000', '#000000', '#000000', '#000000', '#000000', '#000000', '#000000', '#000000'),
-      css: build('lisa', lisa),
-    },
     ubuntu: {
       name: 'Ubuntu (Yaru)', tagline: 'Oranžový akcent, baklažánová hlavička (Ubuntu)', radius: 6, font: 'Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif', group: 'fun',
       mode: 'dark',
@@ -543,16 +536,16 @@ html[data-bu-theme="aero"][data-bu-mode="light"] { --a-glass: linear-gradient(18
       css: build('beos', beos),
     },
     next: {
-      name: 'NeXTSTEP', tagline: 'Tmavosivé skosené okná, minimum farieb (NeXT)', radius: 0, font: 'Helvetica, Arial, "Liberation Sans", sans-serif', group: 'fun',
-      mode: 'dark',
-      dark:  P('#1a1a1a', '#2b2b2b', '#3a3a3a', '#333333', '#000000', '#f0f0f0', '#c8c8c8', '#ffffff', '#e0e0e0', '#cfcfcf', '#e6c878', '#f0968a'),
+      name: 'NeXTSTEP', tagline: 'Svetlosivé okná, čierne titulky, biele skosenie (NeXT)', radius: 0, font: 'Helvetica, Arial, "Liberation Sans", sans-serif', group: 'fun',
+      mode: 'light',
+      light: P('#9a9a9a', '#aaaaaa', '#c4c4c4', '#9a9a9a', '#555555', '#000000', '#2b2b2b', '#00007a', '#2b2b2b', '#00007a', '#4a2e00', '#7a0000'),
       css: build('next', next),
     },
-    aero: {
-      name: 'Windows Aero', tagline: 'Lesklá modrá hlavička a tlačidlá (Vista / Windows 7)', radius: 6, font: '"Segoe UI", system-ui, Arial, sans-serif', group: 'fun',
+    frutiger: {
+      name: 'Frutiger Aero', tagline: 'Slnečné nebo, bubliny, lesklé sklo a tráva (2004-2013)', radius: 14, font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif', group: 'fun',
       mode: 'light',
-      light: P('#a9cbee', '#f0f4f9', '#ffffff', '#e4edf8', '#8ea8c8', '#1a1a1a', '#47586d', '#0a50b0', '#2a73c8', '#0a5aa0', '#7a5200', '#b3261e'),
-      css: build('aero', aero),
+      light: P('#bfe6fb', '#e8f6ff', '#ffffff', '#d6edfb', '#7fb6dc', '#0b2b44', '#3d5f7a', '#0a56b0', '#1a78c8', '#0a62a8', '#7a5000', '#b3261e'),
+      css: build('frutiger', frutiger),
     },
     xmb: {
       name: 'XMB', tagline: 'Fialovo-modrý podklad s vlnami (XrossMediaBar)', radius: 14, font: '', group: 'fun',

@@ -87,7 +87,10 @@
       light: P('#f5f0ff', '#f8f5ff', '#ffffff', '#e8e0ff', '#c4b0f0', '#1a103a', '#40306b', '#7050b0', '#8464c9', '#1d6fd0', '#8a5a00', '#b3261e'),
     },
   };
-const FONTS = [
+  // Staré id tém, ktoré sa v konfigurácii už nevyskytujú – migrujú sa pri normalize().
+  const LEGACY_THEMES = { aero: 'frutiger', lisa: 'classic' };
+
+  const FONTS = [
     { label: 'Podľa témy', value: '' },
     { label: 'Systémové', value: 'system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "DejaVu Sans", sans-serif' },
     { label: 'Serif', value: 'Georgia, "Times New Roman", serif' },
@@ -335,7 +338,7 @@ const FONTS = [
       crop: mode === 'custom' ? crop : null,
     };
     return {
-      theme: s.theme && s.theme.startsWith('c-') ? s.theme : (THEMES[s.theme] ? s.theme : DEFAULTS.theme),
+      theme: s.theme && s.theme.startsWith('c-') ? s.theme : (THEMES[LEGACY_THEMES[s.theme] || s.theme] ? (LEGACY_THEMES[s.theme] || s.theme) : DEFAULTS.theme),
       mode: ['dark', 'light', 'auto'].includes(s.mode) ? s.mode : DEFAULTS.mode,
       pastel: HEX.test(s.pastel) ? String(s.pastel).toLowerCase() : DEFAULTS.pastel,
       custom: Object.assign({}, DEFAULTS.custom, s.custom && typeof s.custom === 'object' ? s.custom : {}),
@@ -615,7 +618,7 @@ const FONTS = [
   };
   g.log = log;
   g.BU = {
-    THEMES, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
+    THEMES, LEGACY_THEMES, FONTS, DEFAULTS, KEY, SYNC_KEYS, ICONS, ICON_LABELS, PRESETS,
     normalize, cleanLink, cleanUrl, uid, compute, applyVars, resolveMode, load, save, contrast, contrastRatio,
     getTheme, validateTheme, varKeys, I18N, t, langOf, uiLang, store, features, sanitizeCss, copyText, toast,
   };
