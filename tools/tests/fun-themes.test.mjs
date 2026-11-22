@@ -107,15 +107,14 @@ for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave
   });
 }
 
-test('Nostalgia má injektovaný pôvodný header a nie je kill-switch', () => {
+test('Nostalgia je kill-switch: iba pôvodný header je viditeľný', () => {
   const content = readFileSync('content.js', 'utf8');
   const css = readFileSync('base.css', 'utf8');
-  assert.match(content, /function nostalgiaHeader\(\)/);
-  assert.match(content, /nostalgiaHeader\(\);/);
+  assert.match(content, /offNow\(\).*S\.theme === 'nostalgia'/);
+  assert.match(content, /dataset\.buOff = '1'/);
+  assert.match(content, /if \(S\.theme === 'nostalgia'\) nostalgiaHeader\(\)/);
   assert.match(css, /html\[data-bu-theme="nostalgia"\] #bu-nostalgia-header/);
-  assert.match(css, /html\[data-bu-theme="nostalgia"\] #header,\s*\n?html\[data-bu-theme="nostalgia"\] \.sd-header/);
-  assert.ok(!/offNow\(\).*S\.theme === 'nostalgia'/.test(content), 'Nostalgia nesmie byť v offNow');
-  assert.ok(!/data-bu-off.*nostalgia|nostalgia.*data-bu-off/.test(content.slice(0, 3000)), 'Nostalgia nesmie nastavovať buOff');
+  assert.match(css, /html\[data-bu-theme="nostalgia"\] #header,/, 'moderný header skrytý');
   assert.ok(!BU.THEMES.nostalgia.css, 'Nostalgia nesmie mať vlastnú CSS vrstvu');
 });
 

@@ -16,10 +16,10 @@
     + '</svg>';
 
   const profile = {
-    name: 'Eva Vzorová',
+    name: 'Jakub Bystrý',
     id: '999001',
-    email: 'eva.vzorova@example.edu',
-    avatar: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSvg),
+    email: 'jakub.bystry@example.edu',
+    avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT08R7oktEN-vYrKEkJp2ZuFjIfylu68nJjWrtdu5PwA&s=10',
   };
 
   function mails(now) {

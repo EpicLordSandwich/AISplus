@@ -34,7 +34,7 @@
     return location.pathname;
   }
   function isLoginPage() { return /^\/system\/login\.pl$/i.test(location.pathname); }
-  function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()); }
+  function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()) || S.theme === 'nostalgia'; }
   function setOff(off) {
     const root = document.documentElement;
     if (off) {
@@ -64,7 +64,8 @@
     if (offEarly) setOff(true);
     else if (c) {
       BU.applyVars(c);
-      applyThemeCss(c.theme);
+      if (c.theme === 'nostalgia') document.documentElement.dataset.buOff = '1';
+      else applyThemeCss(c.theme);
     }
   } catch (e) { swallow(e); }
 
@@ -98,7 +99,8 @@
     else delete document.documentElement.dataset.buDemo;
     if (off) {
       setOff(true);
-      mailPreview(); schedPreview(); todoPreview(); return;
+      if (S.theme === 'nostalgia') nostalgiaHeader();
+      return;
     }
     setOff(false);
     const mode = BU.compute(S).mode;
@@ -562,6 +564,7 @@
     const demo = !!(S.dev && S.dev.demo);
     const mode = demo ? 'custom' : S.avatar.mode;
     const src = demo ? BU.demo.profile.avatar : (mode === 'custom' ? S.avatar.dataUrl : (mode === 'url' ? S.avatar.url : ''));
+    document.documentElement.dataset.buAvatar = (demo ? 'custom' : mode);
     const key = mode + ':' + (src ? src.length + ':' + src.slice(-24) : '0');
     const imgs = avatarCandidates();
     if (!demo) rememberIsicPhoto(imgs);

@@ -10,12 +10,11 @@ await import('../../demo.js');
 const BU = globalThis.BU;
 const D = BU.demo;
 
-test('demo profil používa fiktívne údaje a SVG avatar', () => {
-  assert.equal(D.profile.name, 'Eva Vzorová');
+test('demo profil používa fiktívne údaje a obrázkový avatar', () => {
+  assert.equal(D.profile.name, 'Jakub Bystrý');
   assert.equal(D.profile.id, '999001');
-  assert.equal(D.profile.email, 'eva.vzorova@example.edu');
-  assert.match(D.profile.avatar, /^data:image\/svg\+xml/);
-  assert.match(decodeURIComponent(D.profile.avatar), /<linearGradient/);
+  assert.equal(D.profile.email, 'jakub.bystry@example.edu');
+  assert.match(D.profile.avatar, /^https:\/\/encrypted-tbn0\.gstatic\.com\//);
 });
 
 test('demo pošta má 6–8 správ s bezpečnými odkazmi a relatívnymi dátumami', () => {

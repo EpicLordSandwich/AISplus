@@ -27,7 +27,7 @@
       light: P('#dbe4fb', '#f2f5fd', '#ffffff', '#e3e9fb', '#c6d0f1', '#0f1a42', '#4d5a89', '#1c4ac4', '#2f5fe0', '#2759df', '#98641a', '#c93a3a'),
     },
     nostalgia: {
-      name: 'Nostalgia', tagline: 'Bordová hlavička, klasický vzhľad', radius: 0, font: 'Tahoma, Verdana, Arial, sans-serif', bar: { color: '#831135', text: '#ffffff' }, group: 'fun',
+      name: 'Nostalgia', tagline: 'Pôvodný AIS: vypnutý plugin, len bordová hlavička', radius: 0, font: 'Tahoma, Verdana, Arial, sans-serif', bar: { color: '#831135', text: '#ffffff' }, group: 'fun',
       dark:  P('#2a0e18', '#160f12', '#1f1619', '#2a1f23', '#3d2c31', '#ffffff', '#cfc6c8', '#8ec5ff', '#b8405e', '#7fb8ff', '#e8b45a', '#ff8a7a'),
       light: P('#f3e6ea', '#ffffff', '#fffdfa', '#f2f2f2', '#d9d9d9', '#333333', '#666666', '#831135', '#831135', '#1565c0', '#8a5a00', '#b3261e'),
     },
