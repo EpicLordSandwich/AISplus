@@ -425,6 +425,13 @@
       render(); toastMsg('Nastavenia importované');
     } catch (err) { toastMsg('Neplatný súbor s nastaveniami'); }
   };
+  if ($('copyAiPrompt')) $('copyAiPrompt').onclick = async () => {
+    try {
+      const r = await fetch(chrome.runtime.getURL('PROMPT-vlastna-tema-pre-pouzivatela.md'));
+      const ok = await BU.copyText(await r.text());
+      toastMsg(ok ? 'AI prompt skopírovaný.' : 'Kopírovanie zlyhalo.');
+    } catch (e) { toastMsg('AI prompt sa nepodarilo načítať.'); }
+  };
   $('importTheme').onclick = () => $('themeFile').click();
   $('themeFile').onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = '';

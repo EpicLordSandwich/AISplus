@@ -53,6 +53,19 @@ test('demo režim je v hraničnom režime gated a je len lokálny', () => {
   assert.ok(!/Diagnostika: Ctrl\+Shift\+U|Diagnostics: Ctrl\+Shift\+U/.test(i18n));
 });
 
+test('AI prompt je opravený a dostupný z nastavení', () => {
+  const prompt = readFileSync('PROMPT-vlastna-tema-pre-pouzivatela.md', 'utf8');
+  assert.match(html, /id="copyAiPrompt"/);
+  assert.match(js, /copyAiPrompt.*getURL|getURL\('PROMPT-vlastna-tema-pre-pouzivatela\.md'\)/);
+  assert.match(prompt, /Nastavenia → Pokročilé → Zálohovanie a zdieľanie → Importovať tému…/);
+  assert.ok(!/Nastavenia → Vzhľad → Témy → Importovať tému/.test(prompt));
+  assert.match(prompt, /data-bu-top\|card\|btn\|field\|table\|menu/);
+  assert.match(prompt, /--logo-filter/);
+  assert.match(prompt, /60 000 znakov/);
+  assert.match(prompt, /7 KB/);
+  assert.match(prompt, /[Ii]mportované témy \(`c-…`\) nemajú vlastnú CSS vrstvu/);
+});
+
 test('Pomocník má všetky sekcie a odkazuje na existujúce panely', () => {
   const help = html.slice(html.indexOf('id="pomocnik"'), html.indexOf('id="nebezpecna"'));
   const topics = [...help.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);

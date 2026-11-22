@@ -49,4 +49,5 @@ test('package.mjs zahŕňa všetky súbory z manifestov a žiadne zmazané', () 
   ]);
   for (const f of required) assert.ok(files.includes(f), `package.mjs chýba: ${f}`);
   for (const f of files) assert.ok(!f.startsWith('grades'), `package.mjs obsahuje zmazaný súbor: ${f}`);
+  assert.ok(files.includes('PROMPT-vlastna-tema-pre-pouzivatela.md'), 'package.mjs chýba AI prompt');
 });
