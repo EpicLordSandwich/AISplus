@@ -22,7 +22,8 @@ test('HTML nemá inline štýly ani chýbajúcu ikonu', () => {
 });
 
 test('navigácia zodpovedá panelom', () => {
-  const links = [...html.matchAll(/<a href="#([\w-]+)"/g)].map((m) => m[1]);
+  const nav = html.slice(html.indexOf('<nav class="nav"'), html.indexOf('</nav>'));
+  const links = [...nav.matchAll(/<a href="#([\w-]+)"/g)].map((m) => m[1]);
   const panels = [...html.matchAll(/<section class="panel" id="([\w-]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 5);
   assert.deepEqual([...links].sort(), [...panels].sort());
@@ -50,6 +51,16 @@ test('demo režim je v hraničnom režime gated a je len lokálny', () => {
   assert.ok(!/notifcore\.js/.test(content), 'chybová správa už odkazuje na text-utils.js');
   const i18n = readFileSync('themes.js', 'utf8');
   assert.ok(!/Diagnostika: Ctrl\+Shift\+U|Diagnostics: Ctrl\+Shift\+U/.test(i18n));
+});
+
+test('Pomocník má všetky sekcie a odkazuje na existujúce panely', () => {
+  const help = html.slice(html.indexOf('id="pomocnik"'), html.indexOf('id="nebezpecna"'));
+  const topics = [...help.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
+  assert.equal(topics.length, 17, topics.join(', '));
+  assert.ok(topics.includes('Vlastná téma cez AI'));
+  assert.ok(topics.includes('Riešenie problémov'));
+  const panels = [...html.matchAll(/<section class="panel" id="([\w-]+)"/g)].map((m) => m[1]);
+  for (const m of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(panels.includes(m[1]), 'neznámy panel ' + m[1]);
 });
 
 test('dispatcher skratiek je jediný a používa spoločný debounce', () => {

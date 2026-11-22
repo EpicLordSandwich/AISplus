@@ -23,6 +23,7 @@
     <a href="#skratky">Skratky</a>
     <a href="#pokrocile">Pokročilé</a>
     <a href="#vyvojar">Vývojár</a>
+    <a href="#pomocnik">Pomocník</a>
     <a href="#nebezpecna" class="danger">Nebezpečná zóna</a>
   </nav>
 
@@ -289,6 +290,98 @@
           <span class="muted" id="diagStatus"></span>
         </div>
         <p class="muted">Obsahuje verziu, prehliadač, jazyk a sanitizované nastavenia (bez profilovky a snippetov).</p>
+      </div>
+    </section>
+
+    <section class="panel" id="pomocnik">
+      <div class="card">
+        <h2>Pomocník</h2>
+        <p class="sub">Stručný prehľad toho, čo rozšírenie na stránke AIS naozaj robí.</p>
+
+        <details>
+          <summary>Čo betterAIS robí</summary>
+          <p>Mení vzhľad stránok <code>is.stuba.sk</code>: farby, písma, zaoblenie a náhľady na domovskej stránke. Pridáva tlačidlá v hlavičke, vlastné odkazy, paletu príkazov a triedenie tabuliek. Obsah AIS nemení – upravuje len prezentáciu a pridáva vlastné panely.</p>
+        </details>
+
+        <details>
+          <summary>Témy a režimy</summary>
+          <p>Vyberáš z tém Všeobecné, STU, Pastelové a Špeciálne. Každá paleta má 12 farieb a výpočet kontrastu; pastelovú si vytvoríš z jednej farby. Režim môže byť tmavý, svetlý alebo auto podľa systému. Špeciálne témy majú vlastnú CSS vrstvu a pevný režim – prepínač režimu sa pri nich skryje a skratka na prepnutie nefunguje.</p>
+        </details>
+
+        <details>
+          <summary>Komponenty</summary>
+          <p>Pre témy bez vlastnej CSS vrstvy nastavíš tvar šiestich častí: horný panel, karty, tlačidlá, polia, tabuľky a okná. Každá má päť variantov. Zmena sa uloží hneď a náhľad v tejto karte sa prekreslí aj na ovládacích prvkoch nastavení. Pri špeciálnych témach je výber zablokovaný, pretože ich štýl je pevný.</p>
+        </details>
+
+        <details>
+          <summary>Vlastná téma cez AI</summary>
+          <p>Prompt pre AI nájdeš v časti <a href="#pokrocile">Pokročilé → Zálohovanie a zdieľanie</a>, tlačidlom „Skopírovať AI prompt pre vlastnú tému“. AI vráti <code>theme.json</code> a prípadne <code>snippet.css</code>. Import témy ide cez Pokročilé → Zálohovanie a zdieľanie → Importovať tému…; CSS snippet pridáš v Pokročilé → CSS snippety.</p>
+        </details>
+
+        <details>
+          <summary>CSS snippety</summary>
+          <p>Vlastné CSS sa vloží len pre <code>is.stuba.sk</code>, keď je snippet zapnutý. Prebehne sanitizáciou: odstráni vzdialené <code>url()</code>, <code>@import</code> a skripty. Maximálna dĺžka je 60 000 znakov. Snippet platí pre každú tému a prebíja varianty komponentov. Položky nad približne 7 KB sa medzi zariadeniami nesynchronizujú.</p>
+        </details>
+
+        <details>
+          <summary>Domovská stránka (pošta, rozvrh, To-Do)</summary>
+          <p>Pošta číta zoznam správ z rovnakej domény s tvojím prihlásením, zobrazí počet neprečítaných a obnovuje sa každé tri minúty. Rozvrh číta aktuálny týždeň a ukladá surové HTML lokálne na 30 minút. Zobrazí Dnes, Zajtra alebo celý týždeň; paralelné varianty sa zbalia a vlastné skupiny môžu vybrané hodiny skryť. To-Do je lokálny zoznam úloh, zápočtov a skúšok s termínmi. Všetky tri panely sú voliteľné.</p>
+        </details>
+
+        <details>
+          <summary>Odkazy v lište</summary>
+          <p>Vlastné odkazy sa zobrazia v hlavičke vedľa „Osobná administratíva“. Adresa môže byť relatívna cesta v AIS alebo celá http(s) adresa. „Skryť pôvodný“ skryje rovnaký odkaz v kartách na domovskej stránke. Odkazy sa pridávajú aj tlačidlom <b>+</b> v hlavičke a na prihlasovacej stránke sa lišta nezobrazuje.</p>
+        </details>
+
+        <details>
+          <summary>Paleta príkazov Ctrl+K</summary>
+          <p>Vyhľadáva v nadpisoch kariet, odkazoch a vlastných odkazoch bez diakritiky, takže „skusky“ nájde „Skúšky“. Šípky vyberú položku, Enter otvorí odkaz, Escape paletu zavrie. Nedávno použité odkazy sú zvýhodnené. Odkazy v rámci AIS sa otvoria v aktuálnej karte, ostatné v novej.</p>
+        </details>
+
+        <details>
+          <summary>Table-tools</summary>
+          <p>Dátové tabuľky dostanú filtračné pole a triedenie kliknutím na záhlavie: pôvodné poradie, vzostupne, zostupne. Tlačidlo skopíruje tabuľku ako CSV. Rozvrh, tabuľky s formulármi a bunky s triedou <code>bu-keep</code> sa ignorujú.</p>
+        </details>
+
+        <details>
+          <summary>Profil (prezývka a fotka)</summary>
+          <p>Prezývka sa zobrazuje v hlavičke a v menu pri mene, nadpisy stránok AIS zostávajú pôvodné. Nikam sa nesynchronizuje. Profilovku môžeš nechať pôvodnú z ISIC, zadať URL alebo nahrať vlastný obrázok; nahraný obrázok sa uloží len v prehliadači. Náhľad pôvodnej fotky je snímka z poslednej návštevy AIS.</p>
+        </details>
+
+        <details>
+          <summary>Prístupnosť</summary>
+          <p>Všetky vstavané palety spĺňajú kontrast 4,5:1. Režimy pre farboslepých nahrádzajú konfliktné červenozelené farby modrou a oranžovou. Rozšírenie používa viditeľné stavy fokusu a rešpektuje <code>prefers-reduced-motion</code>. Ak niečo zostáva nečitateľné, skús inú tému alebo vlastný CSS snippet.</p>
+        </details>
+
+        <details>
+          <summary>Skratky</summary>
+          <p>Vlastné kombinácie vytvoríš v záložke Skratky. Klikni na tlačidlo záznamu, stlač klávesy; Esc zruší, Backspace odstráni. Predvolené sú Ctrl+K pre paletu a Ctrl+Shift+M pre režim. Kombinácie rezervované pre prehliadač (napríklad Ctrl+C alebo F5) a duplicity sa odmietnu. Skratky z manifestu zostávajú ako záloha.</p>
+        </details>
+
+        <details>
+          <summary>Vypnutie na stránke</summary>
+          <p>Hlavný vypínač je v záložke Vzhľad. Konkrétnu stránku vypneš v popupe rozšírenia alebo tlačidlom v hlavičke AIS. Zmena vypnutia spôsobí obnovenie stránky, aby sa odstránili všetky štýly a panely.</p>
+        </details>
+
+        <details>
+          <summary>Záloha a synchronizácia</summary>
+          <p>Export nastavení uloží JSON so všetkými voľbami okrem vývojárskeho Demo režimu; import nahradí aktuálne nastavenia. Medzi zariadeniami sa cez <code>chrome.storage.sync</code> prenášajú témy, odkazy, snippety a ďalšie nastavenia; prezývka, fotka a Demo režim ostávajú lokálne. Položky nad približne 7 KB sa do synchronizácie nedajú a ostanú len v danom zariadení. Ak sa sync nepodarí, nastavenia zobrazia upozornenie.</p>
+        </details>
+
+        <details>
+          <summary>Demo a vývojárske nástroje</summary>
+          <p>Demo profil nahrádza len meno, fotku, poštu, rozvrh a To-Do na domovskej stránke. Ostatný obsah AIS zostáva skutočný, pred zdieľaním ho skontroluj. Počas Demo režimu rozšírenie nefetchuje tieto panely z AIS a nepíše do ich skutočných cache kľúčov. Vývojárske skratky Ctrl+Shift+U (výpis štruktúry) a Ctrl+Shift+Y (výber prvku) fungujú len pri zapnutom Demo režime; výpis odstraňuje osobné údaje.</p>
+        </details>
+
+        <details>
+          <summary>Súkromie</summary>
+          <p>Všetko beží lokálne v prehliadači. Nastavenia sú v <code>chrome.storage</code> (local + sync pre synchronizáciu). Rozšírenie neposiela údaje o prehliadaní na server. Voliteľná kontrola aktualizácií kontaktuje GitHub iba pri ručnom spustení v nastaveniach. Náhľad pošty a rozvrhu číta rovnakú doménu s tvojím prihlásením, nič neodosiela a nič nenahráva.</p>
+        </details>
+
+        <details>
+          <summary>Riešenie problémov</summary>
+          <p>Ak sa zmena neprejaví, obnov stránku AIS – niektoré zmeny (vypnutie, prechod do Demo režimu) si vyžadujú čistý štart. Ak nefunguje pošta alebo rozvrh, skontroluj prihlásenie do AIS a vypnutie na stránke. Ak problém pretrvá, zapni Demo režim a použij vývojárske skratky na skopírovanie sanitizovaného výpisu spolu s diagnostikou z nastavení.</p>
+        </details>
       </div>
     </section>
 

@@ -87,6 +87,10 @@ input[type=range] { accent-color: var(--accent); width: 180px; }
 .snip.on { opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .snip input[type=checkbox] { margin-top: 9px; }
 .snip textarea { width: 100%; min-width: 0; resize: vertical; font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
+details { border-top: 1px solid var(--border); padding: 10px 0; }
+details:first-of-type { border-top: 0; }
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 0; color: var(--muted); }
 .parts-actions { margin-top: 12px; }
 .parts-preview { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px; margin-top: 14px; align-items: start; }
 .parts-preview .bu-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
