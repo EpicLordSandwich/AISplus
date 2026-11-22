@@ -9,6 +9,20 @@ test('manifesty sa líšia len v povolených kľúčoch', () => {
   assert.deepEqual(chrome, firefox);
 });
 
+test('ikony lišty sú štvorcové PNG a AIS logo ostáva web accessible', () => {
+  const man = JSON.parse(readFileSync('manifest.json', 'utf8'));
+  assert.deepEqual(Object.keys(man.icons), ['16', '32', '48', '128']);
+  assert.deepEqual(man.action.default_icon, man.icons);
+  for (const [size, file] of Object.entries(man.icons)) {
+    const b = readFileSync(file);
+    assert.equal(b.subarray(1, 4).toString(), 'PNG', file);
+    assert.equal(b.readUInt32BE(16), Number(size), file + ' šírka');
+    assert.equal(b.readUInt32BE(20), Number(size), file + ' výška');
+  }
+  assert.ok(man.web_accessible_resources.some((r) => r.resources.includes('ais-logo.png')));
+  assert.ok(!/icon128\.png/.test(readFileSync('options.html', 'utf8')), 'nastavenia už používajú AIS logo');
+});
+
 test('verzia v package.json sa zhoduje s manifestom', () => {
   const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
   assert.equal(read('package.json').version, read('manifest.json').version);

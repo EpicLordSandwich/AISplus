@@ -59,6 +59,22 @@
   }
   const setCustom = (k, v, el) => commit({ custom: Object.assign({}, S.custom, { [k]: v }) }, el);
 
+  function placeholderAvatarUrl() {
+    const ch = (((S.nick || 'A').match(/[\p{L}\p{N}]/u) || ['A'])[0]).toUpperCase();
+    let bg = '#831135', fg = '#ffffff';
+    try {
+      const cs = getComputedStyle(document.documentElement);
+      bg = cs.getPropertyValue('--accent').trim() || bg;
+      fg = cs.getPropertyValue('--on-accent').trim() || fg;
+    } catch (e) { swallow(e); }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">'
+      + '<circle cx="40" cy="40" r="40" fill="' + bg + '"/>'
+      + '<text x="40" y="41" text-anchor="middle" dominant-baseline="central" '
+      + 'font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="40" font-weight="600" fill="' + fg + '">'
+      + ch + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   /* ================= témy (obchod) ================= */
   function renderStore(mode) {
     const store = $('store');
@@ -183,10 +199,10 @@
     else if (S.avatar.mode === 'url') statusText = 'Obrázok z URL' + (S.avatar.url ? '' : ' (nezadaná)');
     else statusText = avatarShot ? 'Pôvodná fotka z ISIC (snímka z poslednej návštevy AIS).' : 'Pôvodná fotka z ISIC, navštív AIS, aby sa uložila snímka do náhľadu.';
     pic.referrerPolicy = 'no-referrer';
-    pic.onerror = () => { pic.onerror = null; pic.src = 'icon128.png'; if (avStatus) avStatus.textContent = 'Obrázok sa nepodarilo načítať.'; };
+    pic.onerror = () => { pic.onerror = null; pic.src = placeholderAvatarUrl(); if (avStatus) avStatus.textContent = 'Obrázok sa nepodarilo načítať.'; };
     pic.src = S.avatar.mode === 'custom' && S.avatar.dataUrl ? S.avatar.dataUrl
       : S.avatar.mode === 'url' && S.avatar.url ? S.avatar.url
-        : avatarShot || 'icon128.png';
+        : avatarShot || placeholderAvatarUrl();
     if (urlInput) { urlInput.hidden = S.avatar.mode !== 'url'; urlInput.value = S.avatar.url || ''; }
     if (avStatus) avStatus.textContent = statusText;
     // zvýrazni aktívny mód
