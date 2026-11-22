@@ -90,7 +90,7 @@ test('lisa a aero už nie sú v katalógu, staré id sa migrujú', () => {
   assert.equal(BU.normalize({ theme: 'aero' }).theme, 'frutiger');
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'frutiger', 'xmb']) {
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'frutiger', 'xmb', 'bios', 'eink', 'comic']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');
@@ -168,11 +168,59 @@ test('témy sú bez značkových názvov, ps2 a next sú odstránené', () => {
   }
 });
 
+test('BIOS: tmavá lesklá paleta s červeným akcentom', () => {
+  const t = BU.THEMES.bios;
+  assert.equal(t.mode, 'dark');
+  assert.equal(t.name, 'BIOS');
+  for (const pair of [['text', 'bg'], ['text', 'bg2'], ['muted', 'bg'], ['muted', 'bg2'], ['link', 'bg'], ['link', 'bg2']]) {
+    assert.ok(BU.contrastRatio(t.dark[pair[0]], t.dark[pair[1]]) >= 4.5, pair.join('/'));
+  }
+  assert.match(t.css, /html\[data-bu-theme="bios"\]\[data-bu-mode\]:not\(\[data-bu-off\]\)::before \{ content: ""; position: fixed/);
+  assert.match(t.css, /linear-gradient\(180deg, #0c0c0f/);
+  assert.ok(!/backdrop-filter|background-attachment/.test(t.css));
+});
+
 test('frutiger: pozadie je pevná vrstva bez backdrop-filter a bez background-attachment', () => {
   const css = BU.THEMES.frutiger.css;
   assert.equal(BU.THEMES.frutiger.mode, 'light');
   assert.match(css, /html\[data-bu-theme="frutiger"\]\[data-bu-mode\]:not\(\[data-bu-off\]\)::before \{ content: ""; position: fixed/);
   assert.ok(!/backdrop-filter|background-attachment/.test(css), 'drahé vlastnosti');
+});
+
+test('E-Ink: matný papier bez tieňov a gradientov', () => {
+  const t = BU.THEMES.eink;
+  assert.equal(t.mode, 'light');
+  assert.equal(t.name, 'E-Ink');
+  assert.ok(!/box-shadow: (?!none)/.test(t.css), 'E-Ink nesmie mať tiene');
+  assert.ok(!/linear-gradient|radial-gradient/.test(t.css), 'E-Ink nesmie mať gradienty');
+  assert.match(t.css, /background-color: #f4f4f0 !important/);
+  assert.match(t.css, /font-family: Georgia, "Times New Roman", serif !important/);
+  for (const pair of [['text', 'bg'], ['muted', 'bg'], ['link', 'bg2']]) {
+    assert.ok(BU.contrastRatio(t.light[pair[0]], t.light[pair[1]]) >= 4.5, pair.join('/'));
+  }
+});
+
+test('Comic Pop: halftone a tri farby s čiernym inkoustom', () => {
+  const t = BU.THEMES.comic;
+  assert.equal(t.mode, 'light');
+  assert.equal(t.name, 'Comic Pop');
+  assert.equal(t.light.bg0, '#ffd23f');
+  assert.equal(t.light.link, '#0b5fd6');
+  assert.equal(t.light.accent, '#d11a26');
+  assert.match(t.css, /radial-gradient\(circle at 1px 1px, rgba\(20,20,20,\.12\) 1px, transparent 1\.6px\)/);
+  assert.match(t.css, /background-size: 8px 8px, auto, auto, auto !important/);
+  assert.match(t.css, /border: 3px solid var\(--co-ink\) !important/);
+  assert.ok(BU.contrastRatio(t.light.link, t.light.bg) >= 4.5);
+  assert.ok(BU.contrastRatio('#ffffff', t.light.accent) >= 4.5);
+});
+
+test('frutiger: karty a mainpage sú priesvitné, nie biela platňa', () => {
+  const css = BU.THEMES.frutiger.css;
+  assert.doesNotMatch(css, /\.mainpage \{ background-color: rgba\(255,255,255,\.9/);
+  assert.match(css, /\.mainpage \{ background-color: rgba\(255,255,255,\.18\)/);
+  assert.match(css, /background-color: rgba\(255,255,255,\.76\)/);
+  assert.match(css, /repeating-linear-gradient\(135deg/);
+  assert.ok(!/backdrop-filter|background-attachment/.test(css));
 });
 
 test('frutiger: tmavý text na modrom gradiente spĺňa 4,5:1', () => {

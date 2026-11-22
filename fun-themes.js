@@ -344,8 +344,8 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & #header, & .sd-header { background-image: var(--fa-gloss), var(--fa-aqua) !important; border-bottom: 1px solid var(--fa-deep) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 3px 12px rgba(10,90,170,.40) !important; }
 & ${HDR_TXT} { color: #05233d !important; text-shadow: 0 0 6px rgba(255,255,255,.9); }
 & nav[aria-label="breadcrumb"] { background-image: linear-gradient(180deg, rgba(255,255,255,.94), rgba(222,243,255,.88)) !important; border-top: 0 !important; border-bottom: 1px solid rgba(95,166,216,.65) !important; }
-& .mainpage { background-color: rgba(255,255,255,.90) !important; border-radius: 14px; box-shadow: 0 0 0 1px rgba(95,166,216,.55), 0 10px 28px rgba(15,95,170,.25), inset 0 1px 0 #ffffff; }
-& :is(${CARDS}), & fieldset { background-color: rgba(255,255,255,.94) !important; background-image: linear-gradient(180deg, #ffffff 0, #ecf8ff 100%) !important; border: 1px solid #ffffff !important; border-radius: 14px !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 8px 20px rgba(20,100,170,.28), inset 0 1px 0 #ffffff !important; }
+& .mainpage { background-color: rgba(255,255,255,.18) !important; border-radius: 14px; box-shadow: 0 0 0 1px rgba(95,166,216,.55), 0 10px 28px rgba(15,95,170,.25), inset 0 1px 0 rgba(255,255,255,.75); }
+& :is(${CARDS}), & fieldset { background-color: rgba(255,255,255,.76) !important; background-image: radial-gradient(circle 7px at 12% 10%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 100%), radial-gradient(circle 4px at 84% 22%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 100%), repeating-linear-gradient(135deg, rgba(255,255,255,.30) 0 36px, rgba(255,255,255,0) 36px 74px), linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(226,246,255,.65) 100%) !important; border: 1px solid rgba(255,255,255,.75) !important; border-radius: 14px !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 8px 20px rgba(20,100,170,.28), inset 0 1px 0 rgba(255,255,255,.9) !important; }
 & :is(${HEADS}) { background-image: var(--fa-gloss), var(--fa-aqua) !important; border-bottom: 1px solid var(--fa-deep) !important; border-radius: 13px 13px 0 0 !important; }
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #05233d !important; text-shadow: 0 0 6px rgba(255,255,255,.9); }
 & :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, #ffffff 0, #daf0fc 100%) !important; border: 1px solid #b3d7ee !important; text-shadow: 0 1px 0 #ffffff; }
@@ -383,6 +383,100 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${FIELDS}) { background: rgba(0,0,0,.35) !important; border: 1px solid rgba(190,170,255,.40) !important; border-radius: 8px !important; }
 & :is(${POPS}) { background: rgba(14,8,48,.96) !important; border: 1px solid rgba(190,170,255,.40) !important; border-radius: 14px !important; box-shadow: 0 12px 36px rgba(5,0,40,.65) !important; }
 & img.bu-avatar { border: 2px solid rgba(200,190,255,.7) !important; box-shadow: 0 0 14px rgba(170,150,255,.6) !important; }
+`;
+
+  /* ================= BIOS (lesklé čierne GUI s červeným podsvietením) ================= */
+  const bios = `
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(ellipse 120% 55% at 50% -12%, rgba(190,20,45,.42) 0, rgba(90,8,20,.16) 46%, rgba(0,0,0,0) 72%),
+  radial-gradient(ellipse 70% 40% at 88% 108%, rgba(150,10,35,.24), rgba(0,0,0,0) 70%),
+  repeating-linear-gradient(180deg, rgba(255,255,255,.018) 0 1px, rgba(0,0,0,0) 1px 3px),
+  linear-gradient(180deg, #0c0c0f 0, #08080a 55%, #050506 100%) !important; }
+& body { background: transparent !important; }
+& #header, & .sd-header { background-image: linear-gradient(180deg, #1c0c10 0, #0a0608 48%, #120609 52%, #080507 100%) !important; border-bottom: 1px solid #8f1024 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 3px 14px rgba(180,10,40,.24) !important; }
+& ${HDR_TXT} { color: #f2f2f4 !important; text-shadow: 0 1px 0 #000; }
+& ${HDR_TXT}:hover { color: #ff6b7a !important; text-shadow: 0 0 8px rgba(225,29,53,.75) !important; }
+& nav[aria-label="breadcrumb"] { background: linear-gradient(180deg, rgba(24,10,14,.94), rgba(10,6,8,.94)) !important; border-top: 0 !important; border-bottom: 1px solid #5d0d1c !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+& .mainpage { background: transparent !important; }
+& :is(${CARDS}), & fieldset { background-color: rgba(14,14,18,.94) !important; background-image: linear-gradient(180deg, rgba(255,255,255,.07) 0, rgba(255,255,255,0) 48%, rgba(0,0,0,.20) 50%, rgba(255,255,255,.02) 100%) !important; border: 1px solid #34343c !important; border-radius: 2px !important; box-shadow: 0 0 0 1px rgba(225,29,53,.18), 0 10px 26px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.10) !important; }
+& :is(${CARDS}):hover { border-color: #8f1024 !important; box-shadow: 0 0 0 1px rgba(225,29,53,.55), 0 0 20px rgba(200,15,45,.25), inset 0 1px 0 rgba(255,255,255,.14) !important; }
+& :is(${HEADS}) { background-image: linear-gradient(90deg, #8f1024 0, #4a0712 70%, rgba(74,7,18,0) 100%) !important; border-bottom: 1px solid #b3152d !important; border-radius: 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #fff5f6 !important; text-shadow: 0 1px 0 rgba(0,0,0,.7) !important; }
+& :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, rgba(60,10,20,.9), rgba(20,8,10,.9)) !important; border: 1px solid #3a2028 !important; color: #ff8a96 !important; text-transform: uppercase; letter-spacing: .06em; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: rgba(225,29,53,.12) !important; }
+& :is(${BTNS}) { background-image: linear-gradient(180deg, #3a1119 0, #1a080c 48%, #0c0507 52%, #260b12 100%) !important; border: 1px solid #7e1224 !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.6) !important; color: #f2f2f4 !important; text-shadow: 0 1px 0 #000 !important; }
+& :is(${BTNS}):hover { border-color: #e11d35 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 12px rgba(225,29,53,.45) !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 6px rgba(0,0,0,.8) !important; transform: translateY(1px); }
+& input[type="submit"] { background-image: linear-gradient(180deg, #a3122c 0, #5d0a19 100%) !important; color: #fff5f6 !important; border-color: #d21b36 !important; }
+& #bu-ctl .bu-btn { background-image: radial-gradient(circle at 38% 24%, rgba(255,255,255,.30), rgba(255,255,255,0) 45%), linear-gradient(180deg, #8f1024, #2a060d) !important; border: 1px solid #d21b36 !important; border-radius: 50% !important; box-shadow: inset 0 -3px 6px rgba(0,0,0,.55), 0 0 12px rgba(225,29,53,.45) !important; }
+& #bu-ctl .bu-btn svg { stroke: #fff0f2 !important; }
+& :is(${FIELDS}) { background-image: linear-gradient(180deg, #0a0a0d, #121216) !important; border: 1px solid #3a3a44 !important; border-radius: 2px !important; color: #f2f2f4 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,.7) !important; }
+& :is(${FIELDS}):focus { border-color: #e11d35 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,.7), 0 0 0 2px rgba(225,29,53,.35) !important; }
+& :is(${POPS}) { background-color: #0b0b0e !important; background-image: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,0)) !important; border: 1px solid #5d0d1c !important; border-radius: 2px !important; box-shadow: 0 18px 46px rgba(0,0,0,.8), 0 0 0 1px rgba(225,29,53,.25) !important; }
+& :is(h1, h2, h3, #titulek h1) { font-family: var(--font-mono); color: #ff6b7a !important; text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 0 10px rgba(225,29,53,.55); }
+& a, & a:visited { color: #ff6b7a; }
+& ::selection { background: #8f1024; color: #ffffff; }
+`;
+
+  /* ================= E-Ink (matný papier, bez lesku a tieňov) ================= */
+  const eink = `
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: #f4f4f0 !important; }
+& body { background: transparent !important; }
+& :is(.mainpage, .bu-card, .sd-box, .polozky-obal, #bu-mail, #bu-schedule, #bu-todo) { font-family: Georgia, "Times New Roman", serif !important; }
+& #header, & .sd-header { background: #e8e8e4 !important; border-bottom: 1px solid #bdbdb6 !important; box-shadow: none !important; }
+& ${HDR_TXT} { color: #1a1a18 !important; text-shadow: none !important; }
+& nav[aria-label="breadcrumb"] { background: #eeeee9 !important; border-top: 0 !important; border-bottom: 1px solid #bdbdb6 !important; box-shadow: none !important; }
+& .mainpage { background: transparent !important; }
+& :is(${CARDS}), & fieldset { background: #fbfbf8 !important; border: 1px solid #c8c8c2 !important; border-radius: 0 !important; box-shadow: none !important; }
+& :is(${CARDS}):hover { background: #e9e9e3 !important; border-color: #8a8a82 !important; box-shadow: none !important; }
+& :is(${HEADS}) { background: #e4e4de !important; border-bottom: 1px solid #bdbdb6 !important; border-radius: 0 !important; box-shadow: none !important; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #1a1a18 !important; text-shadow: none !important; }
+& :is(th, thead td):not(.bu-keep) { background: #e8e8e4 !important; border: 1px solid #bdbdb6 !important; border-radius: 0 !important; text-shadow: none !important; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #e9e9e3 !important; }
+& :is(${BTNS}) { background: #e8e8e4 !important; border: 1px solid #8a8a82 !important; border-radius: 1px !important; box-shadow: none !important; color: #1a1a18 !important; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: #deded7 !important; border-color: #1a1a18 !important; box-shadow: none !important; }
+& :is(${BTNS}):active, & :is(${FIELDS}):focus { box-shadow: none !important; outline: 1px solid #1a1a18 !important; outline-offset: 0 !important; }
+& input[type="submit"] { background: #e8e8e4 !important; color: #1a1a18 !important; border-color: #8a8a82 !important; }
+& #bu-ctl .bu-btn { background: #e8e8e4 !important; border: 1px solid #8a8a82 !important; border-radius: 1px !important; box-shadow: none !important; }
+& #bu-ctl .bu-btn svg { stroke: #1a1a18 !important; }
+& :is(${FIELDS}) { background: #ffffff !important; border: 1px solid #a8a8a0 !important; border-radius: 1px !important; box-shadow: none !important; color: #1a1a18 !important; }
+& :is(${POPS}) { background: #fbfbf8 !important; border: 1px solid #bdbdb6 !important; border-radius: 0 !important; box-shadow: none !important; }
+& :is(h1, h2, h3, #titulek h1) { text-shadow: none !important; font-family: Georgia, "Times New Roman", serif !important; }
+& a, & a:visited { color: #2f2f2a; text-decoration: underline; }
+& ::selection { background: #d8d8d0; color: #1a1a18; }
+`;
+
+  /* ================= Comic Pop (halftone, tri farby, čierny ink) ================= */
+  const comic = `
+& { --co-ink: #141414; --co-red: #d11a26; --co-blue: #0b5fd6; --co-yellow: #ffd23f; --co-paper: #fff8e6; }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: var(--co-paper); background-image:
+  radial-gradient(circle at 1px 1px, rgba(20,20,20,.12) 1px, transparent 1.6px),
+  radial-gradient(circle 26% at 12% 16%, rgba(11,95,214,.22), transparent 72%),
+  radial-gradient(circle 30% at 88% 6%, rgba(255,210,63,.70), transparent 74%),
+  radial-gradient(circle 24% at 94% 94%, rgba(209,26,38,.20), transparent 72%); background-size: 8px 8px, auto, auto, auto !important; }
+& body { background: transparent !important; }
+& #header, & .sd-header { background: var(--co-yellow) !important; border-bottom: 3px solid var(--co-ink) !important; box-shadow: 4px 4px 0 var(--co-ink) !important; }
+& ${HDR_TXT} { color: var(--co-ink) !important; text-shadow: none !important; }
+& nav[aria-label="breadcrumb"] { background: var(--co-paper) !important; border-top: 0 !important; border-bottom: 2px solid var(--co-ink) !important; box-shadow: none !important; }
+& .mainpage { background: transparent !important; }
+& :is(${CARDS}), & fieldset { background-color: #ffffff !important; background-image: radial-gradient(circle at 1px 1px, rgba(20,20,20,.05) 1px, transparent 1.6px) !important; background-size: 7px 7px !important; border: 3px solid var(--co-ink) !important; border-radius: 2px !important; box-shadow: 5px 5px 0 var(--co-ink) !important; }
+& :is(${CARDS}):hover { box-shadow: 7px 7px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
+& :is(${HEADS}) { background: var(--co-red) !important; border-bottom: 3px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25) !important; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
+& :is(th, thead td):not(.bu-keep) { background: var(--co-yellow) !important; border: 2px solid var(--co-ink) !important; color: var(--co-ink) !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: rgba(255,210,63,.35) !important; }
+& :is(${BTNS}) { background: var(--co-yellow) !important; border: 3px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: 3px 3px 0 var(--co-ink) !important; color: var(--co-ink) !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: #ffe27a !important; box-shadow: 5px 5px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
+& :is(${BTNS}):active { box-shadow: 1px 1px 0 var(--co-ink) !important; transform: translate(2px, 2px); }
+& input[type="submit"] { background: var(--co-red) !important; color: #ffffff !important; border-color: var(--co-ink) !important; }
+& #bu-ctl .bu-btn { background: var(--co-yellow) !important; border: 3px solid var(--co-ink) !important; border-radius: 50% !important; box-shadow: 2px 2px 0 var(--co-ink) !important; }
+& #bu-ctl .bu-btn svg { stroke: var(--co-ink) !important; }
+& :is(${FIELDS}) { background: #ffffff !important; border: 2px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--co-ink) !important; }
+& :is(${FIELDS}):focus { border-color: var(--co-blue) !important; outline: 2px solid var(--co-blue) !important; outline-offset: 1px !important; box-shadow: none !important; }
+& :is(${POPS}) { background: #ffffff !important; border: 4px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: 6px 6px 0 var(--co-ink) !important; }
+& :is(h1, h2, h3, #titulek h1) { color: var(--co-ink) !important; font-weight: 900 !important; text-transform: uppercase !important; letter-spacing: .02em !important; text-shadow: 2px 2px 0 var(--co-yellow) !important; }
+& a, & a:visited { color: var(--co-blue); font-weight: 700; }
+& ::selection { background: var(--co-yellow); color: var(--co-ink); }
 `;
 
   const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace';
@@ -494,6 +588,24 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
       mode: 'dark',
       dark:  P('#0d0a2c', '#150f40', '#1f1760', '#2c2282', '#6a58b8', '#f4f0ff', '#c4baf2', '#a8d8ff', '#9aa8ff', '#9fd8ff', '#ffd884', '#ff9aaa'),
       css: build('xmb', xmb),
+    },
+    bios: {
+      name: 'BIOS', tagline: 'Lesklé čierne GUI s červeným podsvietením', radius: 2, font: '"Segoe UI", Tahoma, Arial, sans-serif', group: 'fun',
+      mode: 'dark',
+      dark:  P('#1a0609', '#08080a', '#101014', '#1b1b21', '#3a3a44', '#f2f2f4', '#a8a8b2', '#ff6b7a', '#e11d35', '#5ab0ff', '#ffb547', '#ff4d5e'),
+      css: build('bios', bios),
+    },
+    eink: {
+      name: 'E-Ink', tagline: 'Matný papier, serif, bez lesku a tieňov', radius: 0, font: 'Georgia, "Times New Roman", serif', group: 'fun',
+      mode: 'light',
+      light: P('#e8e8e4', '#f4f4f0', '#fbfbf8', '#e4e4de', '#c8c8c2', '#1a1a18', '#5c5c56', '#2f2f2a', '#3d3d38', '#5c5c56', '#6b5a20', '#7a2f2f'),
+      css: build('eink', eink),
+    },
+    comic: {
+      name: 'Comic Pop', tagline: 'Halftone body, hrubý čierny ink, žltá/červená/modrá', radius: 0, font: '"Segoe UI", Tahoma, Arial, sans-serif', group: 'fun',
+      mode: 'light',
+      light: P('#ffd23f', '#fff8e6', '#ffffff', '#ffe27a', '#141414', '#141414', '#4a4a4a', '#0b5fd6', '#d11a26', '#0b5fd6', '#9a6600', '#b8131d'),
+      css: build('comic', comic),
     },
   };
 

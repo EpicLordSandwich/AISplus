@@ -9,7 +9,7 @@ Unofficial. Not affiliated with STU.
 - Témy, light/dark/auto režim, vlastný akcent/odkaz/zaoblenie/písmo
 - Pastelová téma: vyberieš farbu pri výbere témy a paleta sa dopočíta s WCAG kontrastom
 - Vymeniteľné komponenty: 6 slotov (hlavička, karty, tlačidlá, polia, tabuľky, okná) × 5 variantov, živý náhľad v nastaveniach; pri témach s pevnou CSS je výber zablokovaný
-- Špeciálne témy s vlastnou CSS vrstvou: Nostalgia, System X, Retro 95, Jantárový terminál, 8-Bit Green, Blue Screen Retro, Synthwave, CRT, Noviny, Blue Panel, Computer, OS Y, Frosted Glass, Console '06, Workbench Blue, Bee OS, Green City, Wave Menu
+- Špeciálne témy s vlastnou CSS vrstvou: Nostalgia, System X, Retro 95, Jantárový terminál, 8-Bit Green, Blue Screen Retro, Synthwave, CRT, Noviny, Blue Panel, Computer, OS Y, Frosted Glass, Console '06, Workbench Blue, Bee OS, Green City, Wave Menu, BIOS, E-Ink, Comic Pop
 - Štandardné témy: Default, None (bez vzhľadu, funkcie zostávajú), Minimal (OLED), Chladná, Soft Brown, Vysoký kontrast, Faculty Electrical, Faculty Materials, Faculty Civil, Faculty Chemistry, Faculty Architecture, Faculty IT, Faculty Mechanical
 - Nostalgia: stránka vyzerá ako pri vypnutom betterAIS; výnimky sú bordová hlavička s tlačidlami a panel „Osobná administratíva" (svetlý aj tmavý režim)
 - Vlastné klávesové skratky (záložka Skratky): nahrávanie kombinácií, 13 akcií, odkazy ako `goLink:<id>`, predvolené Ctrl+K a Ctrl+Shift+M
