@@ -425,12 +425,20 @@
       render(); toastMsg('Nastavenia importované');
     } catch (err) { toastMsg('Neplatný súbor s nastaveniami'); }
   };
-  if ($('copyAiPrompt')) $('copyAiPrompt').onclick = async () => {
+  async function copyThemePrompt() {
     try {
       const r = await fetch(chrome.runtime.getURL('PROMPT-vlastna-tema-pre-pouzivatela.md'));
       const ok = await BU.copyText(await r.text());
       toastMsg(ok ? 'AI prompt skopírovaný.' : 'Kopírovanie zlyhalo.');
     } catch (e) { toastMsg('AI prompt sa nepodarilo načítať.'); }
+  }
+  if ($('copyAiPrompt')) $('copyAiPrompt').onclick = copyThemePrompt;
+  if ($('copyThemePrompt')) $('copyThemePrompt').onclick = copyThemePrompt;
+  if ($('toggleThemeExample')) $('toggleThemeExample').onclick = (e) => {
+    const pre = $('themeExample');
+    if (!pre) return;
+    pre.hidden = !pre.hidden;
+    e.currentTarget.textContent = pre.hidden ? 'Zobraziť príklad kódu' : 'Skryť príklad kódu';
   };
   $('importTheme').onclick = () => $('themeFile').click();
   $('themeFile').onchange = async (e) => {

@@ -211,8 +211,69 @@
     if (el && !keep.includes(el) && !el.textContent.trim() && !el.querySelector('img, ul, ol, input, button')) el.style.display = 'none';
   };
 
+  const CARD_MIN_KEY = 'bu:card-min';
+  function cardMinState() {
+    try { return JSON.parse(localStorage.getItem(CARD_MIN_KEY) || '{}') || {}; } catch (e) { swallow(e); return {}; }
+  }
+  function cardMinKey(head, index) {
+    const raw = BU.notif.stripDiacritics((head.textContent || '').trim()).replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 48);
+    return (raw || 'card') + '-' + index;
+  }
+  function setupCardControls(card, head, index) {
+    if (card.dataset.buControls) return;
+    card.dataset.buControls = '1';
+    const legacy = card.querySelectorAll('.menusectionclose, .menusectionsetup, .menusectiondown, .sekce-drive');
+    if (!legacy.length) return;
+    legacy.forEach((el) => { el.classList.add('bu-legacy-ctl'); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; });
+
+    const bar = document.createElement('div');
+    bar.className = 'bu-card-actions';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bu-card-min';
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-label', 'Zbaliť sekciu');
+    btn.title = 'Zbaliť sekciu';
+    btn.innerHTML = '<span aria-hidden="true">▾</span>';
+    bar.appendChild(btn);
+    head.appendChild(bar);
+
+    const key = cardMinKey(head, index);
+    const hiddenBefore = [];
+    btn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+    const apply = (min) => {
+      if (min) card.dataset.buMin = '1'; else delete card.dataset.buMin;
+      btn.setAttribute('aria-expanded', min ? 'false' : 'true');
+      btn.setAttribute('aria-label', min ? 'Rozbaliť sekciu' : 'Zbaliť sekciu');
+      btn.title = min ? 'Rozbaliť sekciu' : 'Zbaliť sekciu';
+      btn.firstChild.textContent = min ? '▸' : '▾';
+      for (const host of [head.parentElement, card]) {
+        if (!host) continue;
+        Array.from(host.children).forEach((el) => {
+          if (el === head || el.contains(head) || head.contains(el)) return;
+          if (min) {
+            if (!hiddenBefore.some((x) => x.el === el)) hiddenBefore.push({ el, wasHidden: el.hidden });
+            el.hidden = true;
+          } else {
+            const prev = hiddenBefore.find((x) => x.el === el);
+            if (prev) el.hidden = prev.wasHidden;
+          }
+        });
+      }
+      if (!min) hiddenBefore.length = 0;
+    };
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const min = card.dataset.buMin !== '1';
+      apply(min);
+      const st = cardMinState(); st[key] = min;
+      try { localStorage.setItem(CARD_MIN_KEY, JSON.stringify(st)); } catch (err) { swallow(err); }
+    });
+    apply(!!cardMinState()[key]);
+  }
+
   function tagCards() {
-    document.querySelectorAll('.menu-drzak:not([data-bu-done])').forEach((h) => {
+    document.querySelectorAll('.menu-drzak:not([data-bu-done])').forEach((h, index) => {
       try {
         let card;
         if (h.querySelector('ul, ol')) card = h;                       // .menu-drzak je celá karta
@@ -234,6 +295,7 @@
         }
         if (!head) return;
         head.classList.add('bu-card-head');
+        setupCardControls(card, head, index);
 
         card.classList.add('bu-card');
 

@@ -25,6 +25,20 @@ test('vlastné odkazy v lište sa na prihlasovacej stránke skryjú', () => {
   assert.match(body('linksBar'), /isLoginPage\(\)/);
 });
 
+test('karty používajú vlastnú minimalizáciu namiesto nefunkčných AIS ovládacích prvkov', () => {
+  assert.match(content, /function setupCardControls\(card, head, index\)/);
+  assert.match(content, /setupCardControls\(card, head, index\)/);
+  assert.match(content, /\.menusectionclose, \.menusectionsetup, \.menusectiondown, \.sekce-drive/);
+  assert.match(content, /bu-legacy-ctl/);
+  assert.match(content, /CARD_MIN_KEY = 'bu:card-min'/);
+  assert.match(content, /card\.dataset\.buMin = '1'/);
+  assert.match(content, /e\.preventDefault\(\); e\.stopPropagation\(\)/);
+  const css = readFileSync('base.css', 'utf8');
+  assert.match(css, /\.bu-card \.bu-legacy-ctl \{ display: none !important/);
+  assert.match(css, /\.bu-card-head > \.bu-card-actions/);
+  assert.match(css, /\.bu-card\[data-bu-min="1"\] \.bu-card-head/);
+});
+
 test('téma none vypne skin, ale funkcie (pošta, rozvrh) zostanú', () => {
   assert.match(content, /function markNone\(\)/);
   assert.match(content, /const skinless = S\.theme === 'none';/);

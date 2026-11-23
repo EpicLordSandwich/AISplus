@@ -39,7 +39,12 @@ test('všetky ovládacie prvky používajú v JS existujúce ID', () => {
     'partTop', 'partCard', 'partBtn', 'partField', 'partTable', 'partMenu', 'resetParts',
     'keybinds', 'addKeybind', 'resetKeybinds', 'keybindStatus',
     'demoOn', 'demoBanner', 'demoName', 'demoCounts', 'demoAvatar',
+    'customThemeCard', 'copyThemePrompt', 'toggleThemeExample', 'themeExample',
   ]) assert.ok(html.includes('id="' + id + '"'), 'chýba ID ' + id);
+
+  assert.match(js, /if \(\$\('copyThemePrompt'\)\) \$\('copyThemePrompt'\)\.onclick = copyThemePrompt/);
+  assert.match(js, /toggleThemeExample.*pre\.hidden/s);
+  assert.match(html, /\[data-bu-theme="c-moja"\]\[data-bu-mode\]:not\(\[data-bu-off\]\)/);
 });
 
 test('demo režim je v hraničnom režime gated a je len lokálny', () => {

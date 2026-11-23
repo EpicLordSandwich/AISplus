@@ -613,27 +613,24 @@ html:not([data-bu-off]) .bu-card .polozky,
 html:not([data-bu-off]) .bu-card .polozky-obr {
   padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important;
 }
-/* Pôvodné ovládacie tlačidlá kariet (nastavenia, minimalizácia) – zobrazíme ich */
-html:not([data-bu-off]) .bu-card-head > .menusectionclose,
-html:not([data-bu-off]) .bu-card-head > .menusectionsetup,
-html:not([data-bu-off]) .bu-card-head > .menusectiondown,
-html:not([data-bu-off]) .bu-card-head > .sekce-drive,
-html:not([data-bu-off]) .bu-card .menusectionclose,
-html:not([data-bu-off]) .bu-card .menusectionsetup,
-html:not([data-bu-off]) .bu-card .menusectiondown,
-html:not([data-bu-off]) .bu-card .sekce-drive {
+/* Pôvodné ovládacie prvky kariet sú v AIS nefunkčné („undefined") – nahrádzame ich vlastnými. */
+html:not([data-bu-off]) .bu-card .bu-legacy-ctl { display: none !important; }
+html:not([data-bu-off]) .bu-card-head > .bu-card-actions {
+  position: static !important; float: none !important; width: auto !important; height: auto !important;
+  display: flex !important; align-items: center; gap: 4px;
+  margin: 0 0 0 auto !important; padding: 0 !important;
+  background: none !important; border: 0 !important; transform: none !important;
+}
+html:not([data-bu-off]) .bu-card-actions .bu-card-min {
   display: inline-flex !important; align-items: center; justify-content: center; flex: none;
-  width: 24px !important; height: 24px !important;
-  margin: 0 0 0 4px !important; padding: 0 !important;
+  width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important;
   border: 1px solid var(--border) !important; border-radius: var(--radius-sm) !important;
   background: var(--bg-2) !important; color: var(--text) !important;
-  font: inherit !important; font-size: 13px !important; line-height: 1 !important;
-  opacity: .75; cursor: pointer; transition: background-color .12s, border-color .12s, opacity .12s;
+  font: inherit !important; font-size: 13px !important; line-height: 1 !important; cursor: pointer;
+  transition: background-color .12s, border-color .12s;
 }
-html:not([data-bu-off]) .bu-card .menusectionclose:hover,
-html:not([data-bu-off]) .bu-card .menusectionsetup:hover,
-html:not([data-bu-off]) .bu-card .menusectiondown:hover,
-html:not([data-bu-off]) .bu-card .sekce-drive:hover { opacity: 1; border-color: var(--accent) !important; color: var(--accent) !important; }
+html:not([data-bu-off]) .bu-card-actions .bu-card-min:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+html:not([data-bu-off]) .bu-card[data-bu-min="1"] .bu-card-head { border-bottom-color: transparent !important; }
 
 /* ===== Badge nových dokumentov pri odkaze Dokumentový server ===== */
 li.bu-links a .bu-doc-badge {

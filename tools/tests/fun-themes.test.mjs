@@ -56,7 +56,7 @@ test('palety štýlových tém sú platné', () => {
   }
 });
 
-const DUAL = ['nostalgia'];
+const DUAL = ['nostalgia', 'pocket'];
 
 test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   for (const id of ids) {
@@ -90,7 +90,7 @@ test('lisa a aero už nie sú v katalógu, staré id sa migrujú', () => {
   assert.equal(BU.normalize({ theme: 'aero' }).theme, 'frutiger');
 });
 
-for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'frutiger', 'xmb', 'bios', 'eink', 'comic']) {
+for (const id of ['retroxp', 'retro95', 'crtamber', 'gameboy', 'c64', 'synthwave', 'crt', 'newspaper', 'dos', 'ubuntu', 'macosx', 'liquidglass', 'wii', 'amiga', 'beos', 'frutiger', 'xmb', 'bios', 'eink', 'comic', 'pocket']) {
   test('CSS témy ' + id + ' je bezpečné a v rozsahu témy', () => {
     const css = BU.THEMES[id].css;
     assert.ok(css && css.length > 200, 'prázdne css');
@@ -197,6 +197,25 @@ test('E-Ink: matný papier bez tieňov a gradientov', () => {
   assert.match(t.css, /font-family: Georgia, "Times New Roman", serif !important/);
   for (const pair of [['text', 'bg'], ['muted', 'bg'], ['link', 'bg2']]) {
     assert.ok(BU.contrastRatio(t.light[pair[0]], t.light[pair[1]]) >= 4.5, pair.join('/'));
+  }
+});
+
+test('Pocket Terminal: oranžový LCD, D-pad a status bar v oboch režimoch', () => {
+  const t = BU.THEMES.pocket;
+  assert.equal(t.mode, undefined, 'Pocket Terminal je duálny');
+  assert.equal(t.name, 'Pocket Terminal');
+  assert.ok(t.dark && t.light);
+  assert.equal(t.dark.accent, '#ff7900');
+  assert.equal(t.light.bg0, '#e8e8e3', 'svetlý korpus zariadenia');
+  assert.ok(BU.contrastRatio(t.light.text, t.light.bg) >= 4.5);
+  assert.ok(BU.contrastRatio(t.light.link, t.light.bg3) >= 4.5);
+  assert.match(t.css, /content: "▮▮▮  \(\(•\)\)  ▰"/);
+  assert.match(t.css, /content: "◀  ●  ▶"/);
+  assert.match(t.css, /content: "▶ "/);
+  assert.match(t.css, /repeating-linear-gradient\(180deg, color-mix\(in srgb, var\(--text\) 5%, transparent\)/);
+  assert.ok(!/url\s*\(|backdrop-filter|background-attachment/.test(t.css));
+  for (const pair of [['text', 'bg'], ['muted', 'bg2'], ['link', 'bg'], ['accent', 'bg2']]) {
+    assert.ok(BU.contrastRatio(t.dark[pair[0]], t.dark[pair[1]]) >= 4.5, pair.join('/'));
   }
 });
 

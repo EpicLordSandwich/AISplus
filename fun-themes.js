@@ -479,6 +479,43 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & ::selection { background: var(--co-yellow); color: var(--co-ink); }
 `;
 
+  /* ================= Pocket Terminal (oranžový LCD handheld, svetlý aj tmavý) ================= */
+  const pocket = `
+& { --pt-orange: #ff7900; --pt-dim: var(--muted); --pt-line: var(--border); }
+&::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: var(--bg); background-image:
+  repeating-linear-gradient(180deg, color-mix(in srgb, var(--text) 5%, transparent) 0 1px, rgba(0,0,0,0) 1px 3px),
+  radial-gradient(ellipse 70% 30% at 50% 0%, rgba(255,121,0,.16), transparent 70%) !important; }
+& body { background: transparent !important; }
+& :is(.mainpage, .bu-card, .sd-box, #bu-mail, #bu-schedule, #bu-todo) { font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace !important; }
+& #header, & .sd-header { background: var(--bg-0) !important; border-bottom: 2px solid var(--pt-orange) !important; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 18%, transparent) !important; }
+& #header .left::after { content: "▮▮▮  ((•))  ▰"; color: var(--pt-orange); font-size: 10px; letter-spacing: 1px; margin-left: 14px; }
+& ${HDR_TXT} { color: var(--text) !important; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace !important; text-transform: uppercase; text-shadow: none !important; }
+& nav[aria-label="breadcrumb"] { background: var(--bg-2) !important; border-top: 0 !important; border-bottom: 1px solid var(--pt-line) !important; box-shadow: none !important; }
+& .mainpage { background: transparent !important; outline: 1px solid rgba(255,121,0,.35); outline-offset: 4px; }
+& :is(${CARDS}), & fieldset { background: var(--bg-2) !important; border: 1px solid var(--pt-line) !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent) !important; }
+& :is(${CARDS}):hover { border-color: var(--pt-orange) !important; box-shadow: inset 0 0 0 1px rgba(255,121,0,.35) !important; }
+& :is(${HEADS}) { background-color: var(--pt-orange) !important; background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.10) 0 2px, rgba(0,0,0,0) 2px 4px) !important; border-bottom: 2px solid #000000 !important; border-radius: 0 !important; box-shadow: none !important; text-transform: uppercase; letter-spacing: .08em; }
+& :is(${HEADS})::before { content: "▶ "; color: #0a0a0a; }
+& :is(${HEADS}) :is(a, span, b, strong, div) { color: #0a0a0a !important; font-weight: 800 !important; text-shadow: none !important; }
+& .bu-card-actions::before { content: "◀  ●  ▶"; color: var(--pt-dim); font-size: 11px; letter-spacing: 1px; margin-right: 2px; }
+& .bu-card-actions .bu-card-min { border-color: var(--pt-orange) !important; border-radius: 50% !important; font-weight: 800 !important; }
+& .bu-card-actions .bu-card-min:hover { background: var(--pt-orange) !important; color: #0a0a0a !important; }
+& :is(th, thead td):not(.bu-keep) { background: color-mix(in srgb, var(--accent) 12%, var(--bg-2)) !important; color: var(--link) !important; border: 1px solid var(--pt-line) !important; text-shadow: none !important; }
+& tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: rgba(255,121,0,.12) !important; }
+& :is(${BTNS}) { background: var(--bg-0) !important; border: 1px solid var(--pt-orange) !important; border-radius: 0 !important; box-shadow: inset 0 -2px 0 rgba(255,121,0,.20) !important; color: var(--text) !important; text-transform: uppercase; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: var(--pt-orange) !important; color: #0a0a0a !important; box-shadow: none !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 0 #000000 !important; }
+& input[type="submit"] { background: var(--pt-orange) !important; color: #0a0a0a !important; border-color: var(--pt-orange) !important; }
+& #bu-ctl .bu-btn { background: var(--bg-0) !important; border: 2px solid var(--pt-orange) !important; border-radius: 50% !important; box-shadow: none !important; }
+& #bu-ctl .bu-btn svg { stroke: var(--pt-orange) !important; }
+& :is(${FIELDS}) { background: var(--bg) !important; border: 1px solid var(--pt-orange) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--text) !important; }
+& :is(${FIELDS}):focus { outline: 2px solid var(--pt-orange) !important; outline-offset: 1px !important; box-shadow: none !important; }
+& :is(${POPS}) { background: var(--bg) !important; border: 2px solid var(--pt-orange) !important; border-radius: 2px !important; box-shadow: 0 12px 40px color-mix(in srgb, var(--text) 25%, transparent) !important; }
+& :is(h1, h2, h3, #titulek h1) { color: var(--link) !important; text-transform: uppercase; letter-spacing: .06em; text-shadow: none !important; }
+& a, & a:visited { color: var(--link); }
+& ::selection { background: var(--pt-orange); color: #0a0a0a; }
+`;
+
   const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace';
   const ROUND = 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", system-ui, sans-serif';
 
@@ -578,7 +615,7 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
       css: build('beos', beos),
     },
     frutiger: {
-      name: 'Green City', tagline: 'Slnečné nebo, bubliny, lesklé sklo a tráva', radius: 14, font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif', group: 'fun',
+      name: 'Cloud City', tagline: 'Slnečné nebo, bubliny, lesklé sklo a tráva', radius: 14, font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif', group: 'fun',
       mode: 'light',
       light: P('#bfe6fb', '#e8f6ff', '#ffffff', '#d6edfb', '#7fb6dc', '#0b2b44', '#3d5f7a', '#0a56b0', '#1a78c8', '#0a62a8', '#7a5000', '#b3261e'),
       css: build('frutiger', frutiger),
@@ -606,6 +643,12 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
       mode: 'light',
       light: P('#ffd23f', '#fff8e6', '#ffffff', '#ffe27a', '#141414', '#141414', '#4a4a4a', '#0b5fd6', '#d11a26', '#0b5fd6', '#9a6600', '#b8131d'),
       css: build('comic', comic),
+    },
+    pocket: {
+      name: 'Pocket Terminal', tagline: 'Oranžový monochróm LCD, D-pad a pixelové menu', radius: 0, font: 'ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace', group: 'fun',
+      dark: P('#1b1b1b', '#0a0a0a', '#121212', '#242424', '#4a4a4a', '#ffb15c', '#bf7f34', '#ffb965', '#ff7900', '#ffb965', '#ffcc66', '#ff5a3c'),
+      light: P('#e8e8e3', '#f4f4f0', '#ffffff', '#e9e9e4', '#4a4a4a', '#1a1a18', '#5c5c56', '#9d5100', '#d96600', '#9d5100', '#8a5a00', '#b3261e'),
+      css: build('pocket', pocket),
     },
   };
 

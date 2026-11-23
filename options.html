@@ -47,6 +47,31 @@
         <div class="store" id="store"></div>
       </div>
 
+      <div class="card" id="customThemeCard">
+        <h2>Vlastná téma</h2>
+        <p class="sub">Nechaj si od AI vygenerovať <code>theme.json</code>, alebo si pozri príklad kódu a selektory tried. Vlastné CSS pridáš ako snippet v Pokročilých.</p>
+        <div class="field-row">
+          <button id="copyThemePrompt" class="primary">Skopírovať prompt pre AI</button>
+          <button id="toggleThemeExample" class="ghost">Zobraziť príklad kódu</button>
+        </div>
+        <pre id="themeExample" hidden><code>{
+  "name": "Moja téma",
+  "radius": 12,
+  "colors": {
+    "dark":  { "bg0": "#1f1e1d", "bg": "#262624", "bg2": "#2f2e2c", "text": "#f0eee6", "link": "#8cb4e6", "accent": "#3f74d9" },
+    "light": { "bg0": "#ebe8de", "bg": "#f5f4ee", "bg2": "#ffffff", "text": "#2b2a27", "link": "#1f5fbf", "accent": "#3f74d9" }
+  }
+}
+
+// CSS snippet – selektory musia byť v rozsahu témy a rešpektovať kill-switch:
+html[data-bu-theme="c-moja"][data-bu-mode]:not([data-bu-off]) {
+  --accent: #3f74d9;
+}
+html[data-bu-theme="c-moja"]:not([data-bu-off]) .bu-card {
+  border-radius: 8px;
+}</code></pre>
+      </div>
+
       <div class="card" id="partsCard">
         <h2>Komponenty</h2>
         <p class="sub">Tvar hlavičky, kariet, tlačidiel, polí, tabuliek a okien pre témy bez vlastnej CSS vrstvy. Zmena sa uloží hneď a je vidieť aj v tomto okne.</p>

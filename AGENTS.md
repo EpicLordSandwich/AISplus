@@ -56,12 +56,12 @@ Browser extension (Chrome/Firefox, MV3) for `is.stuba.sk`. Themes, light/dark mo
 
 ## Style themes (group `fun`, UI label `Špeciálne`)
 - Live in `fun-themes.js` (loaded right after `themes.js` everywhere, including background). Palette via `P(...)` plus optional `css` and a fixed `mode` (light/dark) that `compute()` forces; the mode switch is hidden in popup/settings and blocked by shortcut.
-- Current ids: `nostalgia`, `retroxp`, `retro95`, `crtamber`, `gameboy`, `c64`, `synthwave`, `crt`, `newspaper`, `dos`, `ubuntu`, `macosx`, `liquidglass`, `wii`, `amiga`, `beos`, `frutiger`, `xmb`, `bios`, `eink`, `comic` (plus `none`, no CSS layer). `lisa`, `aero`, `ps2` and `next` were removed; `LEGACY_THEMES` migrates the old ids to `classic` / `frutiger` in `normalize()`.
+- Current ids: `nostalgia`, `retroxp`, `retro95`, `crtamber`, `gameboy`, `c64`, `synthwave`, `crt`, `newspaper`, `dos`, `ubuntu`, `macosx`, `liquidglass`, `wii`, `amiga`, `beos`, `frutiger`, `xmb`, `bios`, `eink`, `comic`, `pocket` (plus `none`, no CSS layer). `lisa`, `aero`, `ps2` and `next` were removed; `LEGACY_THEMES` migrates the old ids to `classic` / `frutiger` in `normalize()`.
 - `css` is injected only for the active theme (`#bu-theme-css`), every selector is scoped to `html[data-bu-theme="<id>"][data-bu-mode]:not([data-bu-off])` (kill-switch safe).
 - A theme with a fixed `mode` must never show the mode switch — hide it in `#bu-ctl`, popup and settings, and block the Ctrl+Shift+M shortcut.
 - May deviate from the one-accent/one-radius rules, but: palette must pass contrast-check, no `url()`, no external assets, no Microsoft or other trademarked images.
 - Page background is one fixed layer `html::before` (`position:fixed; inset:0; z-index:-1; pointer-events:none`), `body { background: transparent !important }`. Never use `background-attachment: fixed|scroll`. Blur max 10 px on Frosted Glass, only on header and popups; `backdrop-filter` and `background-attachment` are checked by `fun-themes.test.mjs`.
-- Green City uses dark text `#05233d` with a white glow on the blue header/head gradients (≥4.5:1 on `#7fd0ff` and `#2b97e6`); logo stays black, floating button icons use `#05233d`.
+- Cloud City uses dark text `#05233d` with a white glow on the blue header/head gradients (≥4.5:1 on `#7fd0ff` and `#2b97e6`); logo stays black, floating button icons use `#05233d`.
 - `none` is a skinless theme: `data-bu-off="1"` + `data-bu-skin="none"` disable every restyle rule, but `offNow()` stays false so mail/schedule/To-Do and keybinds keep working. Cache is `{ theme: 'none', vars: {}, mode: 'light' }`, mirrored by `markNone()`.
 
 ## Work style
