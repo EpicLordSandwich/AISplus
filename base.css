@@ -631,6 +631,13 @@ html:not([data-bu-off]) .bu-card-actions .bu-card-min {
 }
 html:not([data-bu-off]) .bu-card-actions .bu-card-min:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
 html:not([data-bu-off]) .bu-card[data-bu-min="1"] .bu-card-head { border-bottom-color: transparent !important; }
+html:not([data-bu-off]) .bu-card.bu-card-min {
+  background: transparent !important; border-color: transparent !important;
+  box-shadow: none !important; padding: 0 !important;
+}
+html:not([data-bu-off]) .bu-card.bu-card-min .bu-card-head {
+  background: transparent !important; border-bottom: 0 !important;
+}
 
 /* ===== Badge nových dokumentov pri odkaze Dokumentový server ===== */
 li.bu-links a .bu-doc-badge {
@@ -904,7 +911,7 @@ html:not([data-bu-off]) .bu-doc-badge {
 
 /* Vlastné logo – rovnaké rozmery vo všetkých témach */
 html:not([data-bu-off]) #header img.bu-logo-ais {
-  width: 32px !important; height: 32px !important; max-width: 32px !important;
+  height: 40px !important; width: auto !important; max-width: 100% !important;
   object-fit: contain !important;
 }
 

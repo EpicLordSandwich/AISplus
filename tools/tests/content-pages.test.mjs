@@ -32,6 +32,7 @@ test('karty používajú vlastnú minimalizáciu namiesto nefunkčných AIS ovl�
   assert.match(content, /bu-legacy-ctl/);
   assert.match(content, /CARD_MIN_KEY = 'bu:card-min'/);
   assert.match(content, /card\.dataset\.buMin = '1'/);
+  assert.match(content, /card\.classList\.toggle\('bu-card-min', min\)/);
   assert.match(content, /e\.preventDefault\(\); e\.stopPropagation\(\)/);
   const css = readFileSync('base.css', 'utf8');
   assert.match(css, /\.bu-card \.bu-legacy-ctl \{ display: none !important/);
@@ -72,7 +73,7 @@ test('guest stránka, export rozvrhu a vlastné logo', () => {
   assert.match(css, /html\[data-bu-guest\]:not\(\[data-bu-off\]\) #header a\[href\*="\/auth\/posta"\]/);
   assert.match(css, /@media print/);
   assert.match(css, /--badge-color, var\(--warn\)/);
-  assert.match(css, /img\.bu-logo-ais[\s\S]{0,120}width: 32px !important/);
+  assert.match(css, /img\.bu-logo-ais[\s\S]{0,120}height: 40px !important/);
 });
 
 test('demo režim prepisuje aj skutočnú fotku v hlavičke', () => {

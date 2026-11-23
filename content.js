@@ -249,6 +249,7 @@
     btn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
     const apply = (min) => {
       if (min) card.dataset.buMin = '1'; else delete card.dataset.buMin;
+      card.classList.toggle('bu-card-min', min);
       btn.setAttribute('aria-expanded', min ? 'false' : 'true');
       btn.setAttribute('aria-label', min ? 'Rozbaliť sekciu' : 'Zbaliť sekciu');
       btn.title = min ? 'Rozbaliť sekciu' : 'Zbaliť sekciu';

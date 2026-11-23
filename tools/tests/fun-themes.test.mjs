@@ -212,7 +212,8 @@ test('Pocket Terminal: oranžový LCD, D-pad a status bar v oboch režimoch', ()
   assert.equal(t.name, 'Pocket Terminal');
   assert.ok(t.dark && t.light);
   assert.equal(t.dark.accent, '#ff7900');
-  assert.equal(t.light.bg0, '#e8e8e3', 'svetlý korpus zariadenia');
+  assert.equal(t.light.bg, '#ff7900', 'svetlý režim má celé oranžové pozadie LCD');
+  assert.equal(t.light.text, '#000000');
   assert.ok(BU.contrastRatio(t.light.text, t.light.bg) >= 4.5);
   assert.ok(BU.contrastRatio(t.light.link, t.light.bg3) >= 4.5);
   assert.match(t.css, /content: "▮▮▮  \(\(•\)\)  ▰"/);
