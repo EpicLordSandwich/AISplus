@@ -136,6 +136,14 @@
     return (sources || []).find((s) => photoId(s) === ownId) || '';
   }
 
+  function isGuestPage(path) {
+    const p = String(path || '');
+    return p === '/auth/' || p === '/auth' || p === '/system/login.pl' || /^\/system\/login\.pl[?;]/i.test(p);
+  }
+  function isGamePage(path) {
+    return /^\/auth\/herna\/(?:housenka|soliter|kamenozrout)\.pl(?:[?;]|$)/i.test(String(path || ''));
+  }
+
   const SLOT_SYMBOLS = ['🍉', '🍈', '🍋', '🍒', '🔔', '⭐', '7️⃣'];
   function slotSpin(rand) {
     const r = typeof rand === 'function' ? rand : Math.random;
@@ -149,6 +157,6 @@
   }
 
   g.BU = g.BU || {};
-  g.BU.notif = { stripDiacritics, fuzzyScore, compareCells, cellNum, cellDate, toCsv, hasFormControls, redactText, parseCol, isSaturated, photoId, studentIdFromHtml, pickOwnPhoto };
+  g.BU.notif = { stripDiacritics, fuzzyScore, compareCells, cellNum, cellDate, toCsv, hasFormControls, redactText, parseCol, isSaturated, photoId, studentIdFromHtml, pickOwnPhoto, isGamePage, isGuestPage };
   g.BU.slots = { SYMBOLS: SLOT_SYMBOLS, spin: slotSpin, evaluate: slotEvaluate };
 })(self);

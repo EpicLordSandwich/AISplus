@@ -39,6 +39,15 @@
         <div class="seg" id="mode">
           <button data-v="dark">Tmavý</button><button data-v="light">Svetlý</button><button data-v="auto">Auto</button>
         </div>
+        <div class="setting-row">
+          <div class="setting-info"><strong>Farba notifikačných čísel</strong><small>Zvýrazní počet správ a dokumentov podľa témy.</small></div>
+          <select id="badgeHighlight">
+            <option value="off">Predvolené</option>
+            <option value="accent">Akcent témy</option>
+            <option value="warn">Varovanie</option>
+            <option value="crit">Kritické</option>
+          </select>
+        </div>
       </div>
 
       <div class="card">
@@ -53,6 +62,12 @@
         <div class="field-row">
           <button id="copyThemePrompt" class="primary">Skopírovať prompt pre AI</button>
           <button id="toggleThemeExample" class="ghost">Zobraziť príklad kódu</button>
+        </div>
+        <div class="field-row">
+          <button id="pickLogo" class="ghost">Vlastné logo…</button>
+          <button id="clearLogo" class="ghost">Odstrániť logo</button>
+          <input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden>
+          <img id="logoPreview" alt="Náhľad loga" width="32" height="32" hidden>
         </div>
         <pre id="themeExample" hidden><code>{
   "name": "Moja téma",

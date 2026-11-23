@@ -73,5 +73,18 @@ for (const mode of ['dark', 'light']) {
   eq(/^#[0-9a-f]{6}$/.test(v['--bg']), true, `pastel ${mode}: valid bg hex`);
 }
 
+
+/* ===== BIOS farba, custom logo, badge highlight ===== */
+eq(BU.compute({ theme: "bios", bios: "#ff7900" }).vars["--bios-color"], "#ff7900", "compute: BIOS custom color");
+eq(BU.compute({ bios: "#ff7900" }).vars["--bios-color"], "#ff7900", "compute: BIOS color var");
+eq(BU.normalize({ bios: "nonsense" }).bios, BU.DEFAULTS.bios, "normalize: invalid BIOS color");
+eq(BU.normalize({ customLogo: "javascript:alert(1)" }).customLogo, "", "normalize: customLogo rejects non-image");
+eq(BU.normalize({ customLogo: "data:image/png;base64,AAAA" }).customLogo, "data:image/png;base64,AAAA", "normalize: customLogo keeps image");
+const badge = BU.compute({ ui: { badgeHighlight: "crit" } });
+eq(badge.vars["--badge-color"], BU.THEMES[BU.DEFAULTS.theme][badge.mode].crit, "compute: badge color from crit");
+eq(typeof badge.vars["--badge-on"], "string", "compute: badge on-color");
+eq(BU.normalize({ ui: { badgeHighlight: "bad" } }).ui.badgeHighlight, "off", "normalize: invalid badge highlight");
+
+
 console.log(failed ? `ZLYHALO: ${failed}` : 'VŠETKO OK');
 process.exitCode = failed ? 1 : 0;

@@ -25,6 +25,20 @@ test('automát vyhodnotí jackpot, pár a prehru', () => {
   assert.equal(S.evaluate([1, 2]), 'none');
 });
 
+test('hry housenka/soliter/kamenozrout zostávajú v pôvodnom vzhľade', () => {
+  for (const p of ['/auth/herna/housenka.pl', '/auth/herna/soliter.pl', '/auth/herna/kamenozrout.pl', '/auth/herna/housenka.pl?lang=sk']) {
+    assert.equal(BU.notif.isGamePage(p), true, p);
+  }
+  for (const p of ['/auth/herna', '/auth/herna/index.pl', '/auth', '/auth/herna/housenka.pl/x', '']) {
+    assert.equal(BU.notif.isGamePage(p), false, p);
+  }
+  const content = readFileSync('content.js', 'utf8');
+  assert.match(content, /function protectGameBoard\(\)/);
+  assert.match(content, /slotMachine\(\); protectGameBoard\(\);/);
+  assert.match(content, /if \(offNow\(\) \|\| BU\.notif\.isGamePage\(pagePath\(\)\)\) return;/);
+  assert.match(content, /startsWith\('\/auth\/herna'\) \|\| BU\.notif\.isGamePage\(pagePath\(\)\)/);
+});
+
 test('automát je len na stránke hier a rešpektuje kill-switch', () => {
   const content = readFileSync('content.js', 'utf8');
   assert.match(content, /\/auth\/herna/);
@@ -33,4 +47,9 @@ test('automát je len na stránke hier a rešpektuje kill-switch', () => {
   const css = readFileSync('base.css', 'utf8');
   assert.match(css, /html:not\(\[data-bu-off\]\) #bu-slots/);
   assert.doesNotMatch(css, /#bu-slots[^}]*url\(/);
+});
+
+test('guest stránky pred prihlásením', () => {
+  for (const p of ['/auth/', '/auth', '/system/login.pl', '/system/login.pl?lang=sk']) assert.equal(BU.notif.isGuestPage(p), true, p);
+  for (const p of ['/auth/herna', '/auth/posta/', '/', '/auth/?lang=sk']) assert.equal(BU.notif.isGuestPage(p), false, p);
 });

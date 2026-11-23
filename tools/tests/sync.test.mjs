@@ -145,3 +145,12 @@ test('(f) kontrola aktualizácií nevolá GitHub API pri každom otvorení', asy
     assert.equal(fetches, 1, 'druhé otvorenie nesmie znova volať API');
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('(g) bios a ui.badgeHighlight sa prenesú cez sync core', async () => {
+  chrome.reset();
+  const patch = { bios: '#ff7900', ui: { ...BU.normalize(null).ui, badgeHighlight: 'crit' } };
+  await BU.save(BU.normalize({ ...BU.normalize(null), ...patch }));
+  assert.equal(chrome._sync['bu:sync:core'].bios, '#ff7900');
+  assert.equal(chrome._sync['bu:sync:core'].ui.badgeHighlight, 'crit');
+  assert.equal(chrome._sync['bu:sync:core'].customLogo, undefined, 'logo sa nesyncuje');
+});

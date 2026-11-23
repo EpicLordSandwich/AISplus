@@ -175,12 +175,14 @@
     theme: 'classic',
     mode: 'light', // dark | light | auto (predvolený svetlý režim po inštalácii)
     pastel: '#be185d', // farba, z ktorej sa odvodí paleta pastelovej témy
+    bios: '#e11d35', // farba podsvietenia témy BIOS
+    customLogo: '', // data:image/… (lokálne, nil sync) – vlastné logo pre všetky témy
     custom: { accent: '', link: '', radius: '', font: '' },
     avatar: { mode: 'original', dataUrl: '', url: '' }, // custom (dataUrl) | url (obrázok z odkazu) | original
     nick: '', // lokálna prezývka (len lokálne, nesyncuje sa)
     links: null,            // zoznam odkazov v lište (null = predvolené)
     enabled: true,          // hlavný vypínač
-    ui: { hideOperinfo: false, aisLogo: true, mail: true, schedule: true, todo: true, colorblind: 'off', schedView: 'today', scheduleView: 'compact', schedGroups: '' }, // skryť .operinfo.sd-box; AIS logo; náhľady na hlavnej stránke
+    ui: { hideOperinfo: false, aisLogo: true, mail: true, schedule: true, todo: true, colorblind: 'off', schedView: 'today', scheduleView: 'compact', schedGroups: '', badgeHighlight: 'off' }, // skryť .operinfo.sd-box; AIS logo; náhľady na hlavnej stránke
     snippets: [],           // vlastné CSS snippety [{ id, name, css, on }]
     disabledPages: [],      // cesty (/auth/...), kde je betterAIS vypnutý
     customThemes: null,     // importované témy { 'c-xxx': {name, tagline, radius, font, dark, light} }
@@ -418,12 +420,14 @@
       theme: s.theme && s.theme.startsWith('c-') ? s.theme : (THEMES[LEGACY_THEMES[s.theme] || s.theme] ? (LEGACY_THEMES[s.theme] || s.theme) : DEFAULTS.theme),
       mode: ['dark', 'light', 'auto'].includes(s.mode) ? s.mode : DEFAULTS.mode,
       pastel: HEX.test(s.pastel) ? String(s.pastel).toLowerCase() : DEFAULTS.pastel,
+      bios: HEX.test(s.bios) ? String(s.bios).toLowerCase() : DEFAULTS.bios,
+      customLogo: typeof s.customLogo === 'string' && /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/i.test(s.customLogo) && s.customLogo.length <= 60000 ? s.customLogo : '',
       custom: Object.assign({}, DEFAULTS.custom, s.custom && typeof s.custom === 'object' ? s.custom : {}),
       avatar,
       nick: String(s.nick || '').trim().slice(0, 40),
       links,
       enabled: bool(s.enabled, DEFAULTS.enabled),
-      ui: { hideOperinfo: bool(s.ui && s.ui.hideOperinfo, DEFAULTS.ui.hideOperinfo), aisLogo: bool(s.ui && s.ui.aisLogo, DEFAULTS.ui.aisLogo), mail: bool(s.ui && s.ui.mail, DEFAULTS.ui.mail), schedule: bool(s.ui && s.ui.schedule, DEFAULTS.ui.schedule), todo: bool(s.ui && s.ui.todo, DEFAULTS.ui.todo), colorblind: ['off','deuteranopia','protanopia','tritanopia','achromatopsia'].includes(s.ui && s.ui.colorblind) ? s.ui.colorblind : DEFAULTS.ui.colorblind, schedView: ['today','tomorrow','week'].includes(s.ui && s.ui.schedView) ? s.ui.schedView : DEFAULTS.ui.schedView, scheduleView: ['compact','grid'].includes(s.ui && s.ui.scheduleView) ? s.ui.scheduleView : DEFAULTS.ui.scheduleView, schedGroups: String((s.ui && s.ui.schedGroups) || '').slice(0, 200) },
+      ui: { hideOperinfo: bool(s.ui && s.ui.hideOperinfo, DEFAULTS.ui.hideOperinfo), aisLogo: bool(s.ui && s.ui.aisLogo, DEFAULTS.ui.aisLogo), mail: bool(s.ui && s.ui.mail, DEFAULTS.ui.mail), schedule: bool(s.ui && s.ui.schedule, DEFAULTS.ui.schedule), todo: bool(s.ui && s.ui.todo, DEFAULTS.ui.todo), colorblind: ['off','deuteranopia','protanopia','tritanopia','achromatopsia'].includes(s.ui && s.ui.colorblind) ? s.ui.colorblind : DEFAULTS.ui.colorblind, schedView: ['today','tomorrow','week'].includes(s.ui && s.ui.schedView) ? s.ui.schedView : DEFAULTS.ui.schedView, scheduleView: ['compact','grid'].includes(s.ui && s.ui.scheduleView) ? s.ui.scheduleView : DEFAULTS.ui.scheduleView, schedGroups: String((s.ui && s.ui.schedGroups) || '').slice(0, 200), badgeHighlight: ['off','accent','warn','crit'].includes(s.ui && s.ui.badgeHighlight) ? s.ui.badgeHighlight : DEFAULTS.ui.badgeHighlight },
       snippets, disabledPages,
       customThemes: customThemes,
       experimental: bool(s.experimental, DEFAULTS.experimental),
@@ -542,6 +546,10 @@
     const dark = mode === 'dark';
     let p = s.theme === 'pastel' ? pastelPalette(s.pastel, dark) : Object.assign({}, t[mode]);
 
+    if (s.theme === 'bios' && HEX.test(s.bios)) {
+      p.accent = s.bios.toLowerCase();
+      p.link = readable(p.accent, p.bg, 4.5);
+    }
     if (s.custom.accent && HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
     if (s.custom.link && HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();
     p.onAccent = contrast(p.accent) || '#ffffff';
@@ -549,6 +557,7 @@
     if (cb) { p.accent = '#0072B2'; p.link = '#0072B2'; p.warn = '#E69F00'; p.crit = '#D55E00'; p.info = '#56B4E9'; p.onAccent = '#ffffff'; }
     const r = s.custom.radius !== '' && s.custom.radius != null ? Number(s.custom.radius) : t.radius;
     const font = s.custom.font || t.font || '';
+    const badgeColor = (s.ui && s.ui.badgeHighlight && s.ui.badgeHighlight !== 'off' ? p[s.ui.badgeHighlight] : p.warn) || p.warn;
     const bar = (t.bar && typeof t.bar === 'object') ? t.bar : {};
     const parts = (t.css || s.theme === 'nostalgia') ? null : { ...s.parts };
     return {
@@ -559,6 +568,8 @@
         '--border': p.border, '--text': p.text, '--muted': p.muted,
         '--link': p.link, '--accent': p.accent, '--on-accent': p.onAccent,
         '--info': p.info, '--warn': p.warn, '--crit': p.crit,
+        '--bios-color': s.bios,
+        '--badge-color': badgeColor, '--badge-on': contrast(badgeColor) || '#ffffff',
         '--card-accent': bar.color || p.info,
         '--sched-pred': p.info, '--sched-cvic': p.accent,
         '--radius': r + 'px', '--radius-sm': Math.max(3, Math.round(r / 2)) + 'px',
@@ -604,7 +615,7 @@
   function hasStorage() {
     return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local && chrome.storage.sync;
   }
-  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
+  const SYNC_KEYS = ['theme', 'mode', 'pastel', 'bios', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'snippets', 'disabledPages', 'customThemes', 'experimental', 'rename'];
   const SYNC_CORE = 'bu:sync:core';
   const SYNC_SNIP = 'bu:sync:snip:';
   const SYNC_THEME = 'bu:sync:theme:';
@@ -613,7 +624,7 @@
 
   function coreOf(n) {
     const o = {};
-    for (const k of ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
+    for (const k of ['theme', 'mode', 'pastel', 'bios', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename']) o[k] = n[k];
     return o;
   }
   function toSyncItems(n) {

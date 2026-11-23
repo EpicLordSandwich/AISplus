@@ -134,3 +134,5 @@ body.popup { width: 320px; padding: 14px; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transform: none !important; }
 }
 .pastel-row input[type="color"] { width: 52px; height: 34px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.bu-bios-color { padding: 2px 6px !important; font-size: 11px !important; margin-left: 4px !important; }
+#logoPreview { width: 32px; height: 32px; object-fit: contain; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-2); }

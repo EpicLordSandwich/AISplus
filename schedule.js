@@ -265,5 +265,50 @@
       || /<table\b[^>]*class\s*=\s*"[^"]*\buisLegend\b/i.test(html || '');
   }
 
-  BU.schedule = { parseSchedule, schedMainTable: (html) => !!mainTable(html), isScheduleOrLegend, buildScheduleUrl, weekRange, isoWeek, isEventActive, isGroupSelected, colAt, hourBlocks, renderScheduleGrid, fmtDate, DAY_INDEX };
+  function eventDate(from, day) {
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(from || ''));
+    const idx = DAY_INDEX[String(day || '').slice(0, 2)];
+    if (!m || !idx) return null;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]) + idx - 1);
+  }
+  function fmtIcs(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
+  }
+  function icsEscape(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function eventsToCsv(events, from) {
+    const lines = [['Deň', 'Dátum', 'Začiatok', 'Koniec', 'Typ', 'Predmet', 'Miestnosť', 'Skupina', 'Vyučujúci'].map(csvCell).join(';')];
+    for (const ev of (events || [])) {
+      const d = eventDate(from, ev.day);
+      lines.push([ev.day, d ? fmtDate(d) : '', ev.start, ev.end, ev.type === 'pred' ? 'Prednáška' : 'Cvičenie', ev.subject, ev.room, ev.group, ev.teacher].map(csvCell).join(';'));
+    }
+    return lines.join('\r\n');
+  }
+  function eventsToIcs(events, from) {
+    const stamp = fmtIcs(new Date()) + 'Z';
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//betterAIS//Schedule//SK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    for (const ev of (events || [])) {
+      const d = eventDate(from, ev.day);
+      if (!d) continue;
+      const sh = String(ev.start || '').split(':').map(Number);
+      const eh = String(ev.end || '').split(':').map(Number);
+      const sd = new Date(d.getFullYear(), d.getMonth(), d.getDate(), sh[0] || 0, sh[1] || 0);
+      const ed = new Date(d.getFullYear(), d.getMonth(), d.getDate(), eh[0] || 0, eh[1] || 0);
+      const uid = 'betterais-' + fmtIcs(sd) + '-' + encodeURIComponent(String(ev.subject || '')).slice(0, 24) + '@local';
+      lines.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp,
+        'DTSTART;TZID=Europe/Bratislava:' + fmtIcs(sd), 'DTEND;TZID=Europe/Bratislava:' + fmtIcs(ed),
+        'SUMMARY:' + icsEscape((ev.subject || 'Rozvrh') + ' (' + (ev.type === 'pred' ? 'Prednáška' : 'Cvičenie') + ')'),
+        'LOCATION:' + icsEscape([ev.room, ev.group].filter(Boolean).join(' / ')),
+        'DESCRIPTION:' + icsEscape(ev.teacher || ''), 'END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+  BU.schedule = { parseSchedule, schedMainTable: (html) => !!mainTable(html), isScheduleOrLegend, buildScheduleUrl, weekRange, isoWeek, isEventActive, isGroupSelected, colAt, hourBlocks, renderScheduleGrid, fmtDate, DAY_INDEX, eventsToCsv, eventsToIcs };
 })(self);

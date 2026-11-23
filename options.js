@@ -145,6 +145,20 @@
       const sm = document.createElement('small'); sm.textContent = t.tagline + (String(id).startsWith('c-') ? ' (importovaná)' : '');
       meta.append(st, sm);
       b.append(pv, meta);
+      if (id === 'bios') {
+        const clr = document.createElement('button');
+        clr.type = 'button'; clr.className = 'ghost bu-bios-color';
+        clr.textContent = '● Farba BIOSu'; clr.title = 'Zmeniť farbu podsvietenia';
+        clr.style.color = S.bios;
+        const inp = document.createElement('input'); inp.type = 'color'; inp.value = S.bios; inp.hidden = true;
+        inp.addEventListener('input', () => {
+          clr.style.color = inp.value;
+          BU.applyVars(BU.compute(Object.assign({}, S, { theme: 'bios', bios: inp.value })));
+        });
+        inp.addEventListener('change', () => commit({ bios: inp.value }, clr));
+        clr.onclick = (e) => { e.stopPropagation(); inp.click(); };
+        meta.append(clr, inp);
+      }
       b.onclick = () => commit({ theme: id }, b);
       if (String(id).startsWith('c-')) {
         const del = document.createElement('button'); del.className = 'ghost del-theme'; del.textContent = '✕'; del.title = 'Odstrániť tému';
@@ -301,6 +315,12 @@
     if ($('schedulePreview')) $('schedulePreview').checked = !!(S.ui && S.ui.schedule);
     if ($('todoPreview')) $('todoPreview').checked = !!(S.ui && S.ui.todo);
     if ($('colorblindSel')) $('colorblindSel').value = (S.ui && S.ui.colorblind) || 'off';
+    if ($('badgeHighlight')) $('badgeHighlight').value = (S.ui && S.ui.badgeHighlight) || 'off';
+    if ($('logoPreview')) {
+      const img = $('logoPreview');
+      img.hidden = !S.customLogo;
+      if (S.customLogo) img.src = S.customLogo;
+    }
     if ($('scheduleView') && document.activeElement !== $('scheduleView')) $('scheduleView').value = (S.ui && S.ui.scheduleView) || 'compact';
     if ($('schedView') && document.activeElement !== $('schedView')) $('schedView').value = (S.ui && S.ui.schedView) || 'today';
     if ($('schedGroups') && document.activeElement !== $('schedGroups')) $('schedGroups').value = (S.ui && S.ui.schedGroups) || '';
@@ -469,6 +489,18 @@
   if ($('schedulePreview')) $('schedulePreview').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { schedule: e.target.checked }) }, e.target);
   if ($('todoPreview')) $('todoPreview').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { todo: e.target.checked }) }, e.target);
   if ($('colorblindSel')) $('colorblindSel').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { colorblind: e.target.value }) }, e.target);
+  if ($('badgeHighlight')) $('badgeHighlight').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { badgeHighlight: e.target.value }) }, e.target);
+  if ($('pickLogo')) $('pickLogo').onclick = () => { const f = $('logoFile'); if (f) f.click(); };
+  if ($('clearLogo')) $('clearLogo').onclick = () => commit({ customLogo: '' }, $('clearLogo'));
+  if ($('logoFile')) $('logoFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const dataUrl = await fileToDataUrl(f);
+      if (dataUrl.length > 60000) { toastMsg('Logo je príliš veľké (max 60 kB).'); return; }
+      await commit({ customLogo: dataUrl }, $('pickLogo'));
+    } catch (err) { toastMsg('Logo sa nepodarilo načítať.'); }
+  };
   if ($('scheduleView')) $('scheduleView').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { scheduleView: e.target.value }) }, e.target);
   if ($('schedView')) $('schedView').onchange = (e) => commit({ ui: Object.assign({}, S.ui, { schedView: e.target.value }) }, e.target);
   let groupsTimer;

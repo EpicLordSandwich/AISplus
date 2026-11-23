@@ -35,6 +35,11 @@
   }
   function isLoginPage() { return /^\/system\/login\.pl$/i.test(location.pathname); }
   function offNow() { return !S.enabled || S.disabledPages.includes(pagePath()) || S.theme === 'nostalgia'; }
+  function updateGuestFlag() {
+    const loggedIn = !!document.querySelector('#header .info, #menu-popup .user-info a[href*="clovek.pl"]');
+    if (BU.notif.isGuestPage(pagePath()) && !loggedIn) document.documentElement.dataset.buGuest = '1';
+    else delete document.documentElement.dataset.buGuest;
+  }
   function setOff(off) {
     const root = document.documentElement;
     if (off) {
@@ -118,6 +123,7 @@
     if (ready && demo !== wasDemo) { location.reload(); return; }
     if (demo) document.documentElement.dataset.buDemo = '1';
     else delete document.documentElement.dataset.buDemo;
+    updateGuestFlag();
     if (off) {
       setOff(true);
       if (S.theme === 'nostalgia') { markNostalgia(); ensureNostalgiaHeader(); }
@@ -546,13 +552,15 @@
     const on = !!(S.ui && S.ui.aisLogo);
     let img = left.querySelector('img.bu-logo-ais');
     if (!on) { if (img) img.remove(); return; }
-    if (img) return;
+    const src = (S.customLogo && /^data:image\//i.test(S.customLogo)) ? S.customLogo
+      : ((typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL)
+        ? chrome.runtime.getURL('ais-logo.png') : 'ais-logo.png');
+    if (img) { if (img.getAttribute('src') !== src) img.src = src; return; }
     img = document.createElement('img');
     img.className = 'bu-logo-ais';
     img.alt = 'AIS';
     img.addEventListener('error', () => img.remove(), { once: true });
-    img.src = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL)
-      ? chrome.runtime.getURL('ais-logo.png') : 'ais-logo.png';
+    img.src = src;
     left.appendChild(img);
   }
 
@@ -894,14 +902,28 @@
   /* ================= 9) Príkazová paleta (Ctrl+K) ================= */
   function buildIndex() {
     const out = [];
-    S.links.forEach((l) => out.push({ label: l.name, href: l.url, grp: BU.t('myLinks') }));
+    S.links.forEach((l) => out.push({ label: l.name, href: l.url, grp: BU.t('myLinks'), kind: 'link' }));
     document.querySelectorAll('.bu-card').forEach((card) => {
       const head = card.querySelector('.bu-card-head');
       const grp = head ? head.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) : '';
       card.querySelectorAll('a[href]').forEach((a) => {
         const label = a.textContent.trim().replace(/\s+/g, ' ');
-        if (label) out.push({ label, href: a.href, grp });
+        if (label) out.push({ label, href: a.href, grp, kind: 'link' });
       });
+    });
+    BU.ACTIONS.forEach((a) => out.push({ label: a.name, action: a.id, grp: a.group || 'Akcie', kind: 'action' }));
+    S.links.forEach((l) => out.push({ label: 'Odkaz: ' + l.name, action: 'goLink:' + l.id, grp: 'Moje odkazy', kind: 'action' }));
+    (mailState.items || []).forEach((m) => {
+      const href = mailSafeHref(m.href);
+      if (href) out.push({ label: m.subject, href, grp: 'Pošta', kind: 'mail' });
+    });
+    if (schedData) schedData.events.slice(0, 40).forEach((ev) => {
+      out.push({ label: ev.subject + ' · ' + ev.start, href: schedState.url || schedFullUrl(), grp: 'Rozvrh', kind: 'sched' });
+    });
+    recentLinks().forEach((href) => {
+      let label = href;
+      try { const u = new URL(href, location.href); label = u.pathname.split('/').filter(Boolean).pop() || u.pathname; } catch (e) { swallow(e); }
+      out.push({ label, href, grp: 'Nedávne', kind: 'recent' });
     });
     return out;
   }
@@ -962,26 +984,49 @@
     let closed = false;
     const close = () => { if (closed) return; closed = true; w.remove(); document.removeEventListener('keydown', keys, true); document.removeEventListener('mousedown', outside, true); };
     const outside = (e) => { if (!w.contains(e.target)) close(); };
+    const activate = (it) => {
+      close();
+      if (it.kind === 'action') runAction(it.action);
+      else navigateTo(it.href);
+    };
     const render = () => {
-      const q = input.value;
+      const raw = input.value;
+      const pref = raw.startsWith('>') ? '>' : raw.startsWith('#') ? '#' : '';
+      const q = pref ? raw.slice(1) : raw;
       const rec = recentLinks();
       const recScore = (href) => {
         try { const i = rec.indexOf(new URL(href, location.href).href); return i >= 0 ? (rec.length - i) * 0.6 : 0; } catch (e) { return 0; }
       };
-      shown = items.map((it) => ({ it, sc: Math.max(BU.notif.fuzzyScore(q, it.label), BU.notif.fuzzyScore(q, it.grp) * 0.5) + recScore(it.href) }))
-        .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 12).map((x) => x.it);
+      const scored = items
+        .filter((it) => pref === '>' ? it.kind === 'action' : pref === '#' ? it.kind === 'recent' : true)
+        .map((it) => ({ it, sc: Math.max(BU.notif.fuzzyScore(q, it.label), BU.notif.fuzzyScore(q, it.grp) * 0.5) + (it.href ? recScore(it.href) : 0) }))
+        .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+      const groups = new Map();
+      for (const x of scored) {
+        if (!groups.has(x.it.grp)) groups.set(x.it.grp, []);
+        const list = groups.get(x.it.grp);
+        if (list.length < 8) list.push(x.it);
+      }
+      shown = [];
+      for (const list of groups.values()) for (const it of list) shown.push(it);
       ul.textContent = '';
       if (!shown.length) {
         const li = document.createElement('li'); li.className = 'bu-pal-empty'; li.textContent = BU.t('noResults');
         ul.appendChild(li);
         return;
       }
-      shown.forEach((it, i) => {
+      let lastGrp = null;
+      shown.forEach((it) => {
+        if (it.grp !== lastGrp) {
+          lastGrp = it.grp;
+          const head = document.createElement('li'); head.className = 'bu-pal-group'; head.textContent = it.grp || 'Iné';
+          ul.appendChild(head);
+        }
         const li = document.createElement('li');
-        if (i === sel) li.classList.add('on');
+        if (it === shown[sel]) li.classList.add('on');
         li.append(markLabel(it.label, q));
-        if (it.grp) { const g = document.createElement('span'); g.className = 'bu-pal-grp'; g.textContent = it.grp; li.append(g); }
-        li.onclick = () => { close(); navigateTo(it.href); };
+        if (it.kind === 'action') { const g = document.createElement('span'); g.className = 'bu-pal-grp'; g.textContent = 'Akcia'; li.append(g); }
+        li.onclick = () => activate(it);
         ul.appendChild(li);
       });
     };
@@ -989,7 +1034,7 @@
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, Math.max(shown.length - 1, 0)); render(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); render(); }
-      else if (e.key === 'Enter') { e.preventDefault(); const h = shown[sel] && shown[sel].href; if (h) { close(); navigateTo(h); } }
+      else if (e.key === 'Enter') { e.preventDefault(); const it = shown[sel]; if (it) activate(it); }
     };
     input.addEventListener('input', () => { sel = 0; render(); });
     document.addEventListener('keydown', keys, true);
@@ -1038,8 +1083,29 @@
      MutationObserver → init (opakovaná inicializácia by prekresľovala donekonečna). */
   const TT_EXCLUDE = '#bu-ctl, #bu-dialog, #bu-palette, .bu-pop, #uisFixedBox, #uisFloatingBox, .ui-dialog, .bu-keep, .uisLegend';
 
+  function downloadText(name, text, mime) {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      return true;
+    } catch (e) { swallow(e); return false; }
+  }
+
+  function protectGameBoard() {
+    if (!isTop || offNow() || !BU.notif.isGamePage(pagePath())) return;
+    document.querySelectorAll('#stranka .mainpage table').forEach((table) => {
+      table.classList.add('bu-keep');
+      table.querySelectorAll(':not(.bu-keep)').forEach((el) => el.classList.add('bu-keep'));
+    });
+  }
+
   function tableTools() {
-    if (offNow()) return;
+    if (offNow() || BU.notif.isGamePage(pagePath())) return;
     document.querySelectorAll('table').forEach((table) => {
       if (table.dataset.buTt) return;
       const ths = [...table.querySelectorAll('th')];
@@ -1830,6 +1896,17 @@
     const foot = schedEl('div', 'bu-sched-foot');
     const full = schedEl('a', 'bu-sched-full', 'Celý rozvrh'); full.href = schedState.url || schedFullUrl();
     foot.appendChild(full);
+    const from = BU.schedule.weekRange(new Date()).from;
+    for (const [fmt, mime, label] of [['csv', 'text/csv;charset=utf-8', 'CSV'], ['ics', 'text/calendar;charset=utf-8', 'ICS']]) {
+      const btn = schedEl('button', 'bu-sched-export', label);
+      btn.type = 'button';
+      btn.title = 'Export rozvrhu do ' + label;
+      btn.addEventListener('click', () => {
+        const text = fmt === 'csv' ? BU.schedule.eventsToCsv(data.events, from) : BU.schedule.eventsToIcs(data.events, from);
+        BU.toast(downloadText('rozvrh.' + fmt, text, mime) ? 'Rozvrh exportovaný (' + label + ')' : 'Export zlyhal');
+      });
+      foot.appendChild(btn);
+    }
     if (schedState.time) foot.appendChild(schedEl('span', 'bu-sched-updated', 'Aktualizované ' + new Date(schedState.time).toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' })));
     p.appendChild(foot);
   }
@@ -1956,7 +2033,7 @@
 
   function slotMachine() {
     if (!isTop || offNow()) return;
-    if (!pagePath().startsWith('/auth/herna')) return;
+    if (!pagePath().startsWith('/auth/herna') || BU.notif.isGamePage(pagePath())) return;
     const host = document.querySelector('#stranka .mainpage');
     if (!host) return;
     let el = document.getElementById('bu-slots');
@@ -1998,7 +2075,7 @@
     }, 70);
   }
 
-  function runLightContentPass() { tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); mailPreview(); schedPreview(); todoPreview(); slotMachine(); }
+  function runLightContentPass() { updateGuestFlag(); tagCards(); linksBar(); hideOriginals(); controls(); applyLogo(); avatar(); tableTools(); swapNick(); mailPreview(); schedPreview(); todoPreview(); slotMachine(); protectGameBoard(); }
 
   /* ================= prezývka v hlavičke ================= */
   function swapNick() {

@@ -48,3 +48,29 @@ test('téma none vypne skin, ale funkcie (pošta, rozvrh) zostanú', () => {
   assert.match(css, /html\[data-bu-skin="none"\]/);
   assert.match(css, /html\[data-bu-skin="none"\] #bu-ctl/);
 });
+
+test('Palette 2.0: kategórie, prefixy a všetky zdroje', () => {
+  assert.match(content, /BU\.ACTIONS\.forEach\(\(a\) => out\.push\(\{ label: a\.name, action: a\.id/);
+  assert.match(content, /mailState\.items \|\| \[\]\)\.forEach/);
+  assert.match(content, /if \(schedData\) schedData\.events/);
+  assert.match(content, /recentLinks\(\)\.forEach\(\(href\)/);
+  assert.match(content, /raw\.startsWith\('>'\) \? '>' : raw\.startsWith\('#'\) \? '#' : ''/);
+  assert.match(content, /pref === '>' \? it\.kind === 'action' : pref === '#' \? it\.kind === 'recent'/);
+  assert.match(content, /bu-pal-group/);
+  assert.match(content, /it\.kind === 'action'\) runAction\(it\.action\)/);
+});
+
+test('guest stránka, export rozvrhu a vlastné logo', () => {
+  assert.match(content, /function updateGuestFlag\(\)/);
+  assert.match(content, /BU\.notif\.isGuestPage\(pagePath\(\)\) && !loggedIn/);
+  assert.match(content, /runLightContentPass\(\) \{ updateGuestFlag\(\)/);
+  assert.match(content, /BU\.schedule\.eventsToCsv\(data\.events, from\)/);
+  assert.match(content, /BU\.schedule\.eventsToIcs\(data\.events, from\)/);
+  assert.ok(content.includes('const src = (S.customLogo'));
+  const css = readFileSync('base.css', 'utf8');
+  assert.match(css, /#bu-schedule \.bu-sched-event[\s\S]{0,240}background-color: var\(--bg\) !important/);
+  assert.match(css, /html\[data-bu-guest\]:not\(\[data-bu-off\]\) #header a\[href\*="\/auth\/posta"\]/);
+  assert.match(css, /@media print/);
+  assert.match(css, /--badge-color, var\(--warn\)/);
+  assert.match(css, /img\.bu-logo-ais[\s\S]{0,120}width: 32px !important/);
+});

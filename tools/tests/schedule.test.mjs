@@ -156,3 +156,17 @@ test('vlastné ID sa nájde v odkaze aj vo fotke a musí sedieť', () => {
   assert.equal(globalThis.BU.notif.photoId('../foto.pl?id=900001'), '900001');
   assert.equal(globalThis.BU.notif.pickOwnPhoto(['../foto.pl?id=900001', '../foto.pl?id=150164'], '150164'), '../foto.pl?id=150164');
 });
+
+test('export rozvrhu do CSV a ICS', () => {
+  const ev = { day: 'Po', start: '08:00', end: '09:35', type: 'pred', subject: 'Algebra; Analýza', room: 'E300', group: 'A', teacher: 'Dr. Novák' };
+  const csv = Sch.eventsToCsv([ev], '16.11.2026');
+  assert.match(csv, /^Deň;Dátum;Začiatok;Koniec;Typ;Predmet;Miestnosť;Skupina;Vyučujúci\r\n/);
+  assert.match(csv, /Po;16\.11\.2026;08:00;09:35;Prednáška;"Algebra; Analýza";E300;A;Dr\. Novák/);
+  const ics = Sch.eventsToIcs([ev], '16.11.2026');
+  assert.match(ics, /BEGIN:VCALENDAR\r\nVERSION:2\.0/);
+  assert.match(ics, /DTSTART;TZID=Europe\/Bratislava:20261116T080000/);
+  assert.match(ics, /DTEND;TZID=Europe\/Bratislava:20261116T093500/);
+  assert.match(ics, /SUMMARY:Algebra\\; Analýza \(Prednáška\)/);
+  assert.match(ics, /LOCATION:E300 \/ A/);
+  assert.match(ics, /END:VCALENDAR\r\n$/);
+});

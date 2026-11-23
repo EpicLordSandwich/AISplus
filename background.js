@@ -95,7 +95,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     if (!lr || !lr[BU.KEY]) return;
     const local = BU.normalize(lr[BU.KEY]);
 
-    const syncKeys = ['theme', 'mode', 'pastel', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename'];
+    const syncKeys = ['theme', 'mode', 'pastel', 'bios', 'parts', 'keybinds', 'custom', 'links', 'enabled', 'ui', 'disabledPages', 'experimental', 'rename'];
     const incoming = {};
     if (core && typeof core === 'object') {
       for (const k of Object.keys(core)) if (syncKeys.includes(k)) incoming[k] = core[k];

@@ -180,6 +180,12 @@ test('BIOS: tmavá lesklá paleta s červeným akcentom', () => {
   assert.ok(!/backdrop-filter|background-attachment/.test(t.css));
 });
 
+test('BIOS: farbu podsvietenia určuje --bios-color', () => {
+  const css = BU.THEMES.bios.css;
+  assert.match(css, /var\(--bios-color\)/);
+  assert.ok(!/#ff6b7a|#e11d35|rgba\(225,29,53/.test(css), 'BIOS CSS už nemá natvrdo starú červenú');
+});
+
 test('frutiger: pozadie je pevná vrstva bez backdrop-filter a bez background-attachment', () => {
   const css = BU.THEMES.frutiger.css;
   assert.equal(BU.THEMES.frutiger.mode, 'light');
