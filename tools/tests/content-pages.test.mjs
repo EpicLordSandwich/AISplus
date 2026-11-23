@@ -74,3 +74,9 @@ test('guest stránka, export rozvrhu a vlastné logo', () => {
   assert.match(css, /--badge-color, var\(--warn\)/);
   assert.match(css, /img\.bu-logo-ais[\s\S]{0,120}width: 32px !important/);
 });
+
+test('demo režim prepisuje aj skutočnú fotku v hlavičke', () => {
+  assert.match(content, /function avatarCandidates\(\)/);
+  assert.match(content, /if \(demo && ownPlace\) return true;/);
+  assert.match(content, /BU\.demo\.profile\.avatar/);
+});

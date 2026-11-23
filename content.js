@@ -567,12 +567,14 @@
   /* ================= 5) Profilovka (len lokálne) ================= */
   function avatarCandidates() {
     const id = ownId();
+    const demo = !!(S.dev && S.dev.demo);
     return [...document.images].filter((img) => {
       if (img.dataset.buAv) return true;
       if (img.id === 'uis-logo' || img.classList.contains('bu-icon')) return false;
       const src = img.getAttribute('src') || '';
       const ownPlace = img.closest('#pfp, #header') && !img.closest('.lang-switcher, #bu-ctl, .left');
       if (/foto\.pl|lide\/foto|podobizn|isic/i.test(src)) {
+        if (demo && ownPlace) return true;   // v demo režime má ownId() fiktívne ID – berieme aj skutočnú fotku v hlavičke
         const pid = BU.notif.photoId(src);
         return pid ? pid === id : !!ownPlace;
       }

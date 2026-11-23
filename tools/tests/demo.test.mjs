@@ -14,7 +14,9 @@ test('demo profil používa fiktívne údaje a obrázkový avatar', () => {
   assert.equal(D.profile.name, 'Jakub Bystrý');
   assert.equal(D.profile.id, '999001');
   assert.equal(D.profile.email, 'jakub.bystry@example.edu');
-  assert.match(D.profile.avatar, /^https:\/\/encrypted-tbn0\.gstatic\.com\//);
+  assert.match(D.profile.avatar, /^data:image\/svg\+xml;charset=utf-8,/);
+  assert.ok(D.profile.avatar.length > 300, 'avatar je vygenerované SVG, nie externý obrázok');
+  assert.ok(!/^https?:\/\//.test(D.profile.avatar), 'demo profil nesmie ťahať externé assety');
 });
 
 test('demo pošta má 6–8 správ s bezpečnými odkazmi a relatívnymi dátumami', () => {

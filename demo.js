@@ -19,7 +19,7 @@
     name: 'Jakub Bystrý',
     id: '999001',
     email: 'jakub.bystry@example.edu',
-    avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTT08R7oktEN-vYrKEkJp2ZuFjIfylu68nJjWrtdu5PwA&s=10',
+    avatar: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSvg),
   };
 
   function mails(now) {
