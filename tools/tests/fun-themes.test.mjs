@@ -72,6 +72,15 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
+test('skinless téma zachováva toast a nostalgia header je bezpečný na mobile', () => {
+  const css = readFileSync('base.css', 'utf8');
+  assert.doesNotMatch(css, /html\[data-bu-skin="none"\] #bu-toast/, 'toast musí fungovať aj bez vzhľadu');
+  assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*?#bu-nostalgia-header \{ min-width: 0; overflow-x: auto; \}/);
+  assert.doesNotMatch(css, /url\("data:image\/png;base64,[^"]{1000,}"\)/, 'veľký obrázok patrí do súboru');
+  const pkg = readFileSync('tools/package.mjs', 'utf8');
+  assert.match(pkg, /ais-nostalgia-header\.png/);
+});
+
 test('žiadna téma nepoužíva background-attachment ani prepísanie celého stacku OKien', () => {
   for (const id of ids) {
     const css = BU.THEMES[id].css || '';
