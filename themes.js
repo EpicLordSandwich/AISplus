@@ -548,7 +548,7 @@
 
     if (s.theme === 'bios' && HEX.test(s.bios)) {
       p.accent = s.bios.toLowerCase();
-      p.link = readable(p.accent, p.bg, 4.5);
+      p.link = readable(p.accent, p.bg3, 4.6);
     }
     if (s.custom.accent && HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
     if (s.custom.link && HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();

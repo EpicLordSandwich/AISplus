@@ -72,6 +72,42 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
+test('štýly tlačidiel nezasahujú do záložiek rozvrhu', () => {
+  const src = readFileSync('fun-themes.js', 'utf8');
+  assert.match(src, /:where\(\$\{BTNS\}\)/);
+  assert.doesNotMatch(src, /:is\(\$\{BTNS\}\)/, 'všeobecné pravidlo by prepísalo input[type=submit]');
+  for (const id of ids) {
+    const css = BU.THEMES[id].css || '';
+    assert.ok(!/button:not\(\.bu-mail-toggle\)(?!:not\(\.bu-sched-tab\))/.test(css), id + ': chýba výnimka pre .bu-sched-tab');
+  }
+});
+
+test('amiga: text v mainách tabuliek je biely na modrom pozadí', () => {
+  assert.match(BU.THEMES.amiga.css, /:is\(th, thead td\):not\(\.bu-keep\) \{ background: #0055aa !important; border: 2px solid #000000 !important; color: #ffffff !important; \}/);
+});
+
+test('macosx: biely text tlačidla má aspoň 4,5:1 na celom gradiente', () => {
+  const css = BU.THEMES.macosx.css;
+  for (const name of ['--m-p1', '--m-p2']) {
+    const m = new RegExp(name + ':\\s*(#[0-9a-f]{6})', 'i').exec(css);
+    assert.ok(m, name);
+    assert.ok(BU.contrastRatio('#ffffff', m[1]) >= 4.5, name + ' ' + m[1]);
+  }
+});
+
+test('frutiger: badge pošty nemá pod gradientom akcentové pozadie', () => {
+  const rule = /#bu-mail \.bu-mail-badge \{[^}]*\}/.exec(BU.THEMES.frutiger.css);
+  assert.ok(rule);
+  assert.match(rule[0], /background-color: transparent !important/);
+});
+
+test('BIOS: odvodený --link je čitateľný aj na bg2 a bg3', () => {
+  const v = BU.compute({ theme: 'bios', mode: 'dark' }).vars;
+  for (const bg of ['--bg', '--bg-2', '--bg-3']) {
+    assert.ok(BU.contrastRatio(v['--link'], v[bg]) >= 4.5, bg + ': ' + BU.contrastRatio(v['--link'], v[bg]).toFixed(2));
+  }
+});
+
 test('farebná lišta fakúlt má text s kontrastom aspoň 4,5:1', () => {
   for (const [id, t] of Object.entries(BU.THEMES)) {
     if (!t.bar || !t.bar.color) continue;
