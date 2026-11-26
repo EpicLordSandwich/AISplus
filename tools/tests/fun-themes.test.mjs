@@ -72,6 +72,22 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
+test('žiadna téma nepoužíva background-attachment ani prepísanie celého stacku OKien', () => {
+  for (const id of ids) {
+    const css = BU.THEMES[id].css || '';
+    assert.ok(!/background-attachment/.test(css), id + ': background-attachment');
+    assert.ok(!/z-index:\s*2147482000/.test(css), id + ': z-index nad ovládacími prvkami');
+  }
+  assert.match(BU.THEMES.synthwave.css, /::before \{ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none/);
+  assert.match(BU.THEMES.crt.css, /rgba\(0,0,0,\.22\)/);
+});
+
+test('téma CSS sa pri tlačí dočasne vypne', () => {
+  const content = readFileSync('content.js', 'utf8');
+  assert.match(content, /addEventListener\('beforeprint'/);
+  assert.match(content, /addEventListener\('afterprint'/);
+});
+
 test('štýly tlačidiel nezasahujú do záložiek rozvrhu', () => {
   const src = readFileSync('fun-themes.js', 'utf8');
   assert.match(src, /:where\(\$\{BTNS\}\)/);

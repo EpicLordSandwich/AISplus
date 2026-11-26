@@ -74,7 +74,7 @@ html[data-bu-theme="retro95"][data-bu-mode="dark"] { --hi:#5a5a5a; --lo:#050505;
   const crtamber = `
 & body { text-shadow: 0 0 4px color-mix(in srgb, var(--text) 40%, transparent); }
 html[data-bu-theme="crtamber"][data-bu-mode="light"]:not([data-bu-off]) body { text-shadow: none; }
-html[data-bu-theme="crtamber"][data-bu-mode="dark"]:not([data-bu-off]) body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.45) 100%); }
+html[data-bu-theme="crtamber"][data-bu-mode="dark"]:not([data-bu-off]) body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.22) 100%); }
 & #header, & .sd-header { border-bottom: 2px solid var(--accent) !important; }
 & :is(${CARDS}), & fieldset { border: 1px solid var(--accent) !important; border-radius: 0 !important; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent) !important; }
 & :is(${HEADS}) { border-bottom: 1px dashed var(--accent) !important; text-transform: uppercase; letter-spacing: .06em; }
@@ -110,7 +110,7 @@ html[data-bu-theme="gameboy"][data-bu-mode="dark"] { --gb-d:#9bbc0f; --gb-m:#8ba
   const c64 = `
 html[data-bu-theme="c64"][data-bu-mode="light"] { --c6-f:#352879; }
 html[data-bu-theme="c64"][data-bu-mode="dark"] { --c6-f:#7869c4; }
-& body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; border: 12px solid var(--c6-f); }
+& body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000; border: 12px solid var(--c6-f); }
 & #header, & .sd-header { border-bottom: 2px solid var(--border-strong) !important; }
 & :is(${CARDS}), & fieldset { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; box-shadow: none !important; }
 & :is(${HEADS}) { border-bottom: 2px solid var(--border-strong) !important; letter-spacing: .04em; }
@@ -126,8 +126,9 @@ html[data-bu-theme="c64"][data-bu-mode="dark"] { --c6-f:#7869c4; }
 
   /* ================= Synthwave ================= */
   const synthwave = `
-html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off]), html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off]) body { background-image: linear-gradient(180deg, #120a24 0%, #26104d 55%, #4a1060 100%) !important; background-attachment: fixed !important; }
-html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]), html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]) body { background-image: linear-gradient(180deg, #faf3ff 0%, #f1ddff 60%, #ffd9f3 100%) !important; background-attachment: fixed !important; }
+html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(180deg, #120a24 0%, #26104d 55%, #4a1060 100%) !important; }
+html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(180deg, #faf3ff 0%, #f1ddff 60%, #ffd9f3 100%) !important; }
+& body { background: transparent !important; }
 & #header, & .sd-header { border-bottom: 2px solid transparent !important; border-image: linear-gradient(90deg, #ff2bd6, #4df0ff) 1 !important; }
 & :is(${CARDS}), & fieldset { border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
 & :is(${HEADS}) { border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border)) !important; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); letter-spacing: .03em; }
@@ -255,7 +256,7 @@ html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient
   const wii = `
 html[data-bu-theme="wii"][data-bu-mode="light"] { --w-card:#ffffff; --w-line:#c6dcec; --w-in: inset 0 2px 0 #ffffff, inset 0 -12px 18px -8px rgba(140,190,225,.38); --w-sh: 0 6px 16px rgba(60,130,190,.22); --w-bar:#ffffff; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, #ffffff 0, transparent 70%); }
 html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4a7a; --w-in: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -12px 18px -8px rgba(62,198,255,.14); --w-sh: 0 6px 18px rgba(0,0,0,.45); --w-bar:#0a1830; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(62,198,255,.16) 0, transparent 70%); }
-& body { background-image: var(--w-top) !important; background-attachment: scroll !important; padding-bottom: 64px !important; }
+& body { background-image: var(--w-top) !important; padding-bottom: 64px !important; }
 & body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 52px; z-index: 9000; pointer-events: none; background: var(--w-bar); border-top: 2px solid var(--w-line); border-radius: 50% 50% 0 0 / 24px 24px 0 0; box-shadow: 0 -4px 14px rgba(60,130,190,.18); }
 & #header, & .sd-header { border-bottom: 1px solid var(--w-line) !important; box-shadow: 0 4px 14px rgba(60,130,190,.14) !important; }
 & :is(${CARDS}), & fieldset { background: var(--w-card) !important; border: 1px solid var(--w-line) !important; border-radius: 18px !important; box-shadow: var(--w-in), var(--w-sh) !important; }

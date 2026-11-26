@@ -13,8 +13,6 @@
   const P = (bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit) =>
     ({ bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit });
 
-  const ROUND = 'ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif';
-
   const THEMES = {
     classic: {
       name: 'Default', tagline: 'Teplé neutrálne tóny', radius: 12, font: '', group: 'general',

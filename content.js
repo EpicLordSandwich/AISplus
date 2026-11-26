@@ -136,7 +136,6 @@
       return;
     }
     setOff(false);
-    const mode = BU.compute(S).mode;
     delete document.documentElement.dataset.buOff;
     applyTheme();
     applySnippets();
@@ -165,6 +164,9 @@
     }
     snipStyle.textContent = css;
   }
+
+  window.addEventListener('beforeprint', () => { if (themeStyle) themeStyle.textContent = ''; });
+  window.addEventListener('afterprint', () => applyThemeCss(S.theme));
 
   /* ================= pomocné ================= */
   const svgIcon = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (BU.ICONS[name] || BU.ICONS.link) + '</svg>';
