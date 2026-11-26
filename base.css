@@ -564,7 +564,7 @@ html:not([data-bu-off]) #bu-mail .bu-mail-sender {
 html:not([data-bu-off]) #bu-mail .bu-mail-subject { color: var(--text) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html:not([data-bu-off]) #bu-mail .bu-mail-date { color: var(--muted) !important; font-size: 13px; white-space: nowrap; }
 html:not([data-bu-off]) #bu-mail .bu-mail-list li.bu-mail-unread { box-shadow: inset 3px 0 0 var(--accent); }
-html:not([data-bu-off]) #bu-mail .bu-mail-unread .bu-mail-subject { font-weight: 600; color: var(--accent) !important; }
+html:not([data-bu-off]) #bu-mail .bu-mail-unread .bu-mail-subject { font-weight: 600; color: var(--link) !important; }
 html:not([data-bu-off]) #bu-mail .bu-mail-unread .bu-mail-sender { color: var(--text) !important; font-weight: 600; }
 html:not([data-bu-off]) #bu-mail .bu-mail-msg { margin: 0; padding: 12px; color: var(--muted) !important; }
 html:not([data-bu-off]) #bu-mail .bu-mail-err { color: var(--crit) !important; }

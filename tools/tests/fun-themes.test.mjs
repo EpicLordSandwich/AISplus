@@ -72,6 +72,23 @@ test('štýlové témy majú pevný režim alebo obe palety (DUAL)', () => {
   }
 });
 
+test('farebná lišta fakúlt má text s kontrastom aspoň 4,5:1', () => {
+  for (const [id, t] of Object.entries(BU.THEMES)) {
+    if (!t.bar || !t.bar.color) continue;
+    const r = BU.contrastRatio(t.bar.text || '#ffffff', t.bar.color);
+    assert.ok(r >= 4.5, id + ': ' + (t.bar.text || '#ffffff') + '/' + t.bar.color + ' = ' + r.toFixed(2));
+  }
+});
+
+test('predmet neprečítanej pošty používa --link, nie --accent', () => {
+  const css = readFileSync('base.css', 'utf8');
+  const rule = /\.bu-mail-unread \.bu-mail-subject \{[^}]*\}/.exec(css);
+  assert.ok(rule, 'chýba pravidlo predmetu neprečítanej pošty');
+  assert.match(rule[0], /color: var\(--link\) !important/);
+  const check = readFileSync('tools/contrast-check.mjs', 'utf8');
+  assert.match(check, /bar\.text.*bar\.color|bar\.color.*bar\.text/);
+});
+
 test('material you bol odstránený', () => {
   assert.equal(BU.THEMES.material, undefined);
   assert.ok(!BU.FUN_THEME_IDS.includes('material'));

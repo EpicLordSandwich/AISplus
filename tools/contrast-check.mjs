@@ -74,6 +74,13 @@ for (const [id, t] of Object.entries(BU.THEMES)) {
         changed = true; fails++;
       }
     }
+    if (mode === 'light' && t.bar && t.bar.color) {
+      const fg = t.bar.text || '#ffffff'; const r = ratio(fg, t.bar.color);
+      if (r < PRAH) {
+        rows.push(`    bar ${fg}/${t.bar.color}: ${r.toFixed(2)} -> ${fixFor(fg, t.bar.color, ZOSIL)}`);
+        changed = true; fails++;
+      }
+    }
     for (const f in cand) out[f] = cand[f].hex;
     if (changed) {
       fixes.push(`${id}:\n  ${mode}: P('${out.bg0}', '${out.bg}', '${out.bg2}', '${out.bg3}', '${out.border}', '${out.text}', '${out.muted}', '${out.link}', '${out.accent}', '${out.info}', '${out.warn}', '${out.crit}'),`);
