@@ -19,7 +19,7 @@
   // Spoločné skupiny selektorov (všetko existuje v AIS alebo v betterAIS).
   const CARDS = '.bu-card, .sd-box, .polozky-obal, .zasadky-info, .zasadky-warning, .zasadky-crit, #bu-mail, #bu-schedule, #bu-todo';
   const HEADS = '.bu-card-head, .bu-mail-head';
-  const BTNS = 'input[type="submit"], input[type="button"], button:not(.bu-mail-toggle):not(.bu-sched-tab)';
+  const BTNS = 'input[type="submit"], input[type="button"], button:not(.bu-mail-toggle)';
   const FIELDS = 'input[type="text"], input[type="password"], input[type="search"], input[type="number"], input[type="email"], input[type="date"], select, textarea';
   const POPS = '#menu-popup, .bu-pop, #uisFloatingBox, .ui-dialog, .ui-menu, .ui-autocomplete, .ui-datepicker, #bu-palette, #bu-dialog .bu-dialog-card, #uisFixedBox .obsah';
   const HDR_TXT = '#header :is(a, span, div, p, b, strong, small, li, td)';
@@ -37,8 +37,8 @@ html[data-bu-theme="retroxp"][data-bu-mode="dark"] { --x1:#3b3b3b; --x2:#6a6a6a;
 & :is(${HEADS}) { background-image: linear-gradient(180deg, var(--x2) 0, var(--x1) 18%, var(--x1) 80%, var(--x3) 100%) !important; border-bottom: 1px solid var(--x3) !important; border-radius: 5px 5px 0 0 !important; }
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
 & :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, var(--xf1), var(--xf2)) !important; border: 1px solid var(--xe) !important; }
-& :where(${BTNS}) { background-image: linear-gradient(180deg, var(--xf1) 0, var(--xf2) 85%, rgba(0,0,0,.08) 100%) !important; border: 1px solid var(--xb) !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
-& :where(${BTNS}):hover { border-color: #e68b2c !important; box-shadow: inset 0 0 0 1px #ffe38a !important; }
+& :is(${BTNS}) { background-image: linear-gradient(180deg, var(--xf1) 0, var(--xf2) 85%, rgba(0,0,0,.08) 100%) !important; border: 1px solid var(--xb) !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+& :is(${BTNS}):hover { border-color: #e68b2c !important; box-shadow: inset 0 0 0 1px #ffe38a !important; }
 & #bu-ctl .bu-btn { background-image: linear-gradient(180deg, var(--xf1), var(--xf2)) !important; border: 1px solid var(--xb) !important; border-radius: 3px !important; }
 & :is(${FIELDS}) { border: 1px solid var(--xi) !important; border-radius: 0 !important; }
 & :is(${POPS}) { border: 1px solid var(--x1) !important; border-radius: 6px 6px 0 0 !important; box-shadow: 3px 3px 6px rgba(0,0,0,.35) !important; }
@@ -60,8 +60,8 @@ html[data-bu-theme="retro95"][data-bu-mode="dark"] { --hi:#5a5a5a; --lo:#050505;
 & :is(${HEADS}) { background-image: linear-gradient(90deg, var(--t1), var(--t2)) !important; border-bottom: 0 !important; margin: 2px 2px 0 !important; }
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; }
 & :is(th, thead td):not(.bu-keep) { border: 0 !important; background-color: var(--fc) !important; box-shadow: inset -1px -1px 0 var(--dk), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--fc) !important; border: 0 !important; border-radius: 0 !important; box-shadow: inset -1px -1px 0 var(--dk), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo), inset 2px 2px 0 var(--f2) !important; }
-& :where(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: inset 1px 1px 0 var(--dk), inset -1px -1px 0 var(--hi), inset 2px 2px 0 var(--lo) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--fc) !important; border: 0 !important; border-radius: 0 !important; box-shadow: inset -1px -1px 0 var(--dk), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo), inset 2px 2px 0 var(--f2) !important; }
+& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: inset 1px 1px 0 var(--dk), inset -1px -1px 0 var(--hi), inset 2px 2px 0 var(--lo) !important; }
 & :is(${FIELDS}) { border: 0 !important; border-radius: 0 !important; background-color: var(--bg-2) !important; box-shadow: inset 1px 1px 0 var(--lo), inset -1px -1px 0 var(--hi), inset 2px 2px 0 var(--dk), inset -2px -2px 0 var(--f2) !important; }
 & :is(${POPS}) { border: 0 !important; border-radius: 0 !important; background-color: var(--fc) !important; box-shadow: inset -1px -1px 0 var(--dk), inset 1px 1px 0 var(--hi), inset -2px -2px 0 var(--lo), 4px 4px 0 rgba(0,0,0,.35) !important; }
 & .ui-dialog .ui-dialog-titlebar { background-image: linear-gradient(90deg, var(--t1), var(--t2)) !important; color: #ffffff !important; border-radius: 0 !important; }
@@ -74,13 +74,13 @@ html[data-bu-theme="retro95"][data-bu-mode="dark"] { --hi:#5a5a5a; --lo:#050505;
   const crtamber = `
 & body { text-shadow: 0 0 4px color-mix(in srgb, var(--text) 40%, transparent); }
 html[data-bu-theme="crtamber"][data-bu-mode="light"]:not([data-bu-off]) body { text-shadow: none; }
-html[data-bu-theme="crtamber"][data-bu-mode="dark"]:not([data-bu-off]) body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.22) 100%); }
+html[data-bu-theme="crtamber"][data-bu-mode="dark"]:not([data-bu-off]) body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0, rgba(0,0,0,.16) 1px, transparent 1px, transparent 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.45) 100%); }
 & #header, & .sd-header { border-bottom: 2px solid var(--accent) !important; }
 & :is(${CARDS}), & fieldset { border: 1px solid var(--accent) !important; border-radius: 0 !important; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent) !important; }
 & :is(${HEADS}) { border-bottom: 1px dashed var(--accent) !important; text-transform: uppercase; letter-spacing: .06em; }
 & :is(th, thead td):not(.bu-keep) { text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--accent) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { border: 1px solid var(--accent) !important; border-radius: 0 !important; text-transform: uppercase; letter-spacing: .05em; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { border: 1px solid var(--accent) !important; border-radius: 0 !important; text-transform: uppercase; letter-spacing: .05em; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
 & :is(${FIELDS}) { border-radius: 0 !important; border: 1px solid var(--border-strong) !important; }
 & :is(${POPS}) { border: 1px solid var(--accent) !important; border-radius: 0 !important; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent) !important; }
 & #titulek h1::before { content: "> "; opacity: .7; }
@@ -96,8 +96,8 @@ html[data-bu-theme="gameboy"][data-bu-mode="dark"] { --gb-d:#9bbc0f; --gb-m:#8ba
 & :is(${CARDS}), & fieldset { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--gb-d) !important; }
 & :is(${HEADS}) { border-bottom: 3px solid var(--gb-d) !important; font-weight: 700; }
 & :is(th, thead td):not(.bu-keep) { border: 2px solid var(--gb-d) !important; font-weight: 700; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; font-weight: 700; box-shadow: 0 3px 0 var(--gb-d); }
-& :where(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: 0 0 0 var(--gb-d); transform: translateY(3px); }
+& :is(${BTNS}), & #bu-ctl .bu-btn { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; font-weight: 700; box-shadow: 0 3px 0 var(--gb-d); }
+& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: 0 0 0 var(--gb-d); transform: translateY(3px); }
 & :is(${FIELDS}) { border: 2px solid var(--gb-d) !important; border-radius: 0 !important; }
 & :is(${POPS}) { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; box-shadow: 5px 5px 0 var(--gb-d) !important; }
 & img.bu-avatar { border-radius: 0 !important; border: 3px solid var(--gb-d) !important; image-rendering: pixelated; filter: grayscale(1) sepia(1) hue-rotate(40deg) saturate(2.2) contrast(1.1); }
@@ -110,13 +110,13 @@ html[data-bu-theme="gameboy"][data-bu-mode="dark"] { --gb-d:#9bbc0f; --gb-m:#8ba
   const c64 = `
 html[data-bu-theme="c64"][data-bu-mode="light"] { --c6-f:#352879; }
 html[data-bu-theme="c64"][data-bu-mode="dark"] { --c6-f:#7869c4; }
-& body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000; border: 12px solid var(--c6-f); }
+& body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147482000; border: 12px solid var(--c6-f); }
 & #header, & .sd-header { border-bottom: 2px solid var(--border-strong) !important; }
 & :is(${CARDS}), & fieldset { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; box-shadow: none !important; }
 & :is(${HEADS}) { border-bottom: 2px solid var(--border-strong) !important; letter-spacing: .04em; }
 & :is(th, thead td):not(.bu-keep) { border: 1px solid var(--border-strong) !important; letter-spacing: .03em; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
 & :is(${FIELDS}) { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; }
 & :is(${POPS}) { border: 2px solid var(--border-strong) !important; border-radius: 0 !important; box-shadow: none !important; }
 & #titulek h1::after { content: "\\2588"; margin-left: .3em; color: var(--accent); }
@@ -126,16 +126,15 @@ html[data-bu-theme="c64"][data-bu-mode="dark"] { --c6-f:#7869c4; }
 
   /* ================= Synthwave ================= */
   const synthwave = `
-html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(180deg, #120a24 0%, #26104d 55%, #4a1060 100%) !important; }
-html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(180deg, #faf3ff 0%, #f1ddff 60%, #ffd9f3 100%) !important; }
-& body { background: transparent !important; }
+html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off]), html[data-bu-theme="synthwave"][data-bu-mode="dark"]:not([data-bu-off]) body { background-image: linear-gradient(180deg, #120a24 0%, #26104d 55%, #4a1060 100%) !important; background-attachment: fixed !important; }
+html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]), html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off]) body { background-image: linear-gradient(180deg, #faf3ff 0%, #f1ddff 60%, #ffd9f3 100%) !important; background-attachment: fixed !important; }
 & #header, & .sd-header { border-bottom: 2px solid transparent !important; border-image: linear-gradient(90deg, #ff2bd6, #4df0ff) 1 !important; }
 & :is(${CARDS}), & fieldset { border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
 & :is(${HEADS}) { border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border)) !important; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); letter-spacing: .03em; }
 & #titulek h1, & h1, & h2 { text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent); }
 & :is(th, thead td):not(.bu-keep) { border-bottom: 2px solid var(--accent) !important; }
-& :where(${BTNS}) { background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--link) 25%, transparent)) !important; border: 1px solid var(--accent) !important; box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent); }
-& :where(${BTNS}):hover { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
+& :is(${BTNS}) { background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--link) 25%, transparent)) !important; border: 1px solid var(--accent) !important; box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+& :is(${BTNS}):hover { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
 & :is(${FIELDS}) { border: 1px solid color-mix(in srgb, var(--link) 55%, var(--border)) !important; }
 & :is(${POPS}) { border: 1px solid var(--accent) !important; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent) !important; }
 & img.bu-avatar { border: 2px solid var(--accent) !important; box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
@@ -153,8 +152,8 @@ html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off])::before
 & :is(${HEADS}) { border-bottom: 1px solid var(--border) !important; font-variant: small-caps; letter-spacing: .04em; font-weight: 700; }
 & :is(th, thead td):not(.bu-keep) { border: 0 !important; border-top: 2px solid var(--border) !important; border-bottom: 1px solid var(--border) !important; font-variant: small-caps; letter-spacing: .04em; }
 & td { border-left: 0 !important; border-right: 0 !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { border: 1px solid var(--border) !important; border-radius: 0 !important; font-variant: small-caps; letter-spacing: .03em; }
-& :where(${BTNS}):hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { border: 1px solid var(--border) !important; border-radius: 0 !important; font-variant: small-caps; letter-spacing: .03em; }
+& :is(${BTNS}):hover { background-color: var(--accent) !important; color: var(--on-accent) !important; }
 & :is(${FIELDS}) { border-radius: 0 !important; border: 1px solid var(--border) !important; }
 & :is(${POPS}) { border: 1px solid var(--border) !important; border-top: 3px solid var(--border) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 rgba(0,0,0,.18) !important; }
 & img.bu-avatar { border-radius: 0 !important; filter: grayscale(.85) contrast(1.05); }
@@ -170,8 +169,8 @@ html[data-bu-theme="synthwave"][data-bu-mode="light"]:not([data-bu-off])::before
 & :is(${CARDS}), & fieldset { border: 3px double var(--border-strong) !important; border-radius: 0 !important; box-shadow: 6px 6px 0 rgba(0,0,0,.55) !important; }
 & :is(${HEADS}) { border-bottom: 3px double var(--border-strong) !important; }
 & :is(th, thead td):not(.bu-keep) { border: 1px solid var(--border-strong) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { border: 0 !important; border-radius: 0 !important; background-color: #00aaaa !important; color: #000000 !important; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: #55ffff !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { border: 0 !important; border-radius: 0 !important; background-color: #00aaaa !important; color: #000000 !important; box-shadow: 3px 3px 0 rgba(0,0,0,.55); }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: #55ffff !important; }
 & #bu-ctl .bu-btn svg { stroke: #000000; }
 & :is(${FIELDS}) { border: 1px solid var(--border-strong) !important; border-radius: 0 !important; }
 & :is(${POPS}) { border: 3px double var(--border-strong) !important; border-radius: 0 !important; box-shadow: 8px 8px 0 rgba(0,0,0,.6) !important; }
@@ -190,8 +189,8 @@ html[data-bu-theme="ubuntu"][data-bu-mode="dark"] { --u-b1:#3f3a42; --u-b2:#4a44
 & :is(${CARDS}), & fieldset { border: 1px solid var(--border) !important; border-radius: 6px !important; box-shadow: 0 1px 2px rgba(0,0,0,.10) !important; }
 & :is(${HEADS}) { background-color: var(--bg-3) !important; font-weight: 700; }
 & .bu-card:hover :is(${HEADS}) { box-shadow: inset 0 -2px 0 var(--accent) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--u-b1) !important; border: 1px solid var(--u-bd) !important; border-radius: 6px !important; box-shadow: none !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--u-b2) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background-color: var(--u-b1) !important; border: 1px solid var(--u-bd) !important; border-radius: 6px !important; box-shadow: none !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background-color: var(--u-b2) !important; }
 & input[type="submit"] { background-color: var(--accent) !important; color: var(--on-accent) !important; border-color: color-mix(in srgb, var(--accent) 75%, #000000) !important; }
 & input[type="submit"]:hover { background-color: color-mix(in srgb, var(--accent) 88%, #000000) !important; }
 & :is(${FIELDS}) { border: 1px solid var(--u-bd) !important; border-radius: 6px !important; }
@@ -203,7 +202,7 @@ html[data-bu-theme="ubuntu"][data-bu-mode="dark"] { --u-b1:#3f3a42; --u-b2:#4a44
 
   /* ================= macOS X (Aqua 2001 / Graphite) ================= */
   const macosx = `
-html[data-bu-theme="macosx"][data-bu-mode="light"] { --m-stripe: repeating-linear-gradient(0deg, #ececec 0 2px, #e6e6e6 2px 4px); --m-head: linear-gradient(180deg, #f6f6f6 0, #e2e2e2 50%, #cfcfcf 100%); --m-btn: linear-gradient(180deg, #fdfdfd, #d6d6d6); --m-gloss: linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 51%); --m-bd: #8e8e8e; --m-p1: #2f6fc4; --m-p2: #1b559c; --m-pbd: #1a55a8; }
+html[data-bu-theme="macosx"][data-bu-mode="light"] { --m-stripe: repeating-linear-gradient(0deg, #ececec 0 2px, #e6e6e6 2px 4px); --m-head: linear-gradient(180deg, #f6f6f6 0, #e2e2e2 50%, #cfcfcf 100%); --m-btn: linear-gradient(180deg, #fdfdfd, #d6d6d6); --m-gloss: linear-gradient(180deg, rgba(255,255,255,.85) 0, rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 51%); --m-bd: #8e8e8e; --m-p1: #7dbbff; --m-p2: #2a74dc; --m-pbd: #1a55a8; }
 html[data-bu-theme="macosx"][data-bu-mode="dark"] { --m-stripe: repeating-linear-gradient(0deg, #3c3c3e 0 2px, #383839 2px 4px); --m-head: linear-gradient(180deg, #6a6a6c 0, #4c4c4e 50%, #3a3a3c 100%); --m-btn: linear-gradient(180deg, #727274, #454547); --m-gloss: linear-gradient(180deg, rgba(255,255,255,.40) 0, rgba(255,255,255,.10) 50%, rgba(255,255,255,0) 51%); --m-bd: #151515; --m-p1: #8c99b0; --m-p2: #465670; --m-pbd: #1e2838; }
 & { background-image: var(--m-stripe) !important; }
 & body { background-image: var(--m-stripe) !important; }
@@ -214,10 +213,10 @@ html[data-bu-theme="macosx"][data-bu-mode="dark"] { --m-stripe: repeating-linear
 & :is(${HEADS})::before { content: ""; flex: 0 0 56px; height: 12px; background: radial-gradient(circle at 6px 4px, rgba(255,255,255,.75) 0 2px, transparent 3px), radial-gradient(circle at 27px 4px, rgba(255,255,255,.75) 0 2px, transparent 3px), radial-gradient(circle at 48px 4px, rgba(255,255,255,.75) 0 2px, transparent 3px), radial-gradient(circle at 6px 6px, #ff4d42 0 5px, transparent 5.5px), radial-gradient(circle at 27px 6px, #ffb700 0 5px, transparent 5.5px), radial-gradient(circle at 48px 6px, #00c43a 0 5px, transparent 5.5px); }
 & :is(th, thead td):not(.bu-keep) { background-image: var(--m-head) !important; border: 1px solid var(--m-bd) !important; }
 & tr:hover > :is(td, th):not(.bu-keep) { background-color: color-mix(in srgb, #3d80df 22%, transparent) !important; }
-& :where(${BTNS}) { background-image: var(--m-gloss), var(--m-btn) !important; border: 1px solid var(--m-bd) !important; border-radius: 999px !important; padding-left: 14px; padding-right: 14px; box-shadow: inset 0 -1px 0 rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.30) !important; }
+& :is(${BTNS}) { background-image: var(--m-gloss), var(--m-btn) !important; border: 1px solid var(--m-bd) !important; border-radius: 999px !important; padding-left: 14px; padding-right: 14px; box-shadow: inset 0 -1px 0 rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.30) !important; }
 & #bu-ctl .bu-btn { background-image: var(--m-gloss), var(--m-btn) !important; border: 1px solid var(--m-bd) !important; border-radius: 999px !important; box-shadow: 0 1px 2px rgba(0,0,0,.30) !important; }
 & input[type="submit"] { background-image: var(--m-gloss), linear-gradient(180deg, var(--m-p1), var(--m-p2)) !important; border-color: var(--m-pbd) !important; color: #ffffff !important; text-shadow: 0 -1px 0 rgba(0,0,0,.35); }
-& :where(${BTNS}):active, & #bu-ctl .bu-btn:active { filter: brightness(.88); }
+& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { filter: brightness(.88); }
 & :is(${FIELDS}) { border: 1px solid var(--m-bd) !important; border-radius: 3px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.35) !important; }
 & :is(${FIELDS}):focus { box-shadow: 0 0 0 3px rgba(90,160,255,.65), inset 0 1px 2px rgba(0,0,0,.35) !important; outline: 0 !important; }
 & :is(${POPS}) { border: 1px solid var(--m-bd) !important; border-radius: 6px !important; box-shadow: 0 8px 22px rgba(0,0,0,.40) !important; }
@@ -237,7 +236,7 @@ html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient
 & :is(${GLASS}) { background: var(--g-card) !important; border: 1px solid var(--g-bdr) !important; border-radius: 24px !important; box-shadow: var(--g-hi), var(--g-sh) !important; }
 & :is(${HEADS}) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-bottom: 1px solid var(--g-bdr) !important; }
 & :is(th, thead td):not(.bu-keep) { background: color-mix(in srgb, #ffffff 14%, transparent) !important; border-color: var(--g-bdr) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background: var(--g-btn) !important; border: 1px solid var(--g-bdr) !important; border-radius: 999px !important; padding-left: 16px; padding-right: 16px; box-shadow: var(--g-hi), 0 2px 8px rgba(0,0,0,.12) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--g-btn) !important; border: 1px solid var(--g-bdr) !important; border-radius: 999px !important; padding-left: 16px; padding-right: 16px; box-shadow: var(--g-hi), 0 2px 8px rgba(0,0,0,.12) !important; }
 & #bu-ctl .bu-btn { padding-left: 0; padding-right: 0; }
 & input[type="submit"] { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
 & :is(${FIELDS}) { background: var(--g-field) !important; border: 1px solid var(--g-bdr) !important; border-radius: 14px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.10) !important; }
@@ -256,14 +255,14 @@ html[data-bu-theme="liquidglass"][data-bu-mode="dark"] { --g-bg: radial-gradient
   const wii = `
 html[data-bu-theme="wii"][data-bu-mode="light"] { --w-card:#ffffff; --w-line:#c6dcec; --w-in: inset 0 2px 0 #ffffff, inset 0 -12px 18px -8px rgba(140,190,225,.38); --w-sh: 0 6px 16px rgba(60,130,190,.22); --w-bar:#ffffff; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, #ffffff 0, transparent 70%); }
 html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4a7a; --w-in: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -12px 18px -8px rgba(62,198,255,.14); --w-sh: 0 6px 18px rgba(0,0,0,.45); --w-bar:#0a1830; --w-top: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(62,198,255,.16) 0, transparent 70%); }
-& body { background-image: var(--w-top) !important; padding-bottom: 64px !important; }
+& body { background-image: var(--w-top) !important; background-attachment: scroll !important; padding-bottom: 64px !important; }
 & body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 52px; z-index: 9000; pointer-events: none; background: var(--w-bar); border-top: 2px solid var(--w-line); border-radius: 50% 50% 0 0 / 24px 24px 0 0; box-shadow: 0 -4px 14px rgba(60,130,190,.18); }
 & #header, & .sd-header { border-bottom: 1px solid var(--w-line) !important; box-shadow: 0 4px 14px rgba(60,130,190,.14) !important; }
 & :is(${CARDS}), & fieldset { background: var(--w-card) !important; border: 1px solid var(--w-line) !important; border-radius: 18px !important; box-shadow: var(--w-in), var(--w-sh) !important; }
 & :is(${CARDS}):is(:hover, :focus-within) { border-color: #3ec6ff !important; box-shadow: var(--w-in), 0 0 0 4px #3ec6ff !important; }
 & :is(${HEADS}) { background: transparent !important; border-bottom: 1px solid var(--w-line) !important; font-weight: 700; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background: var(--w-card) !important; border: 1px solid var(--w-line) !important; border-radius: 999px !important; box-shadow: var(--w-in), 0 2px 6px rgba(60,130,190,.18) !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { box-shadow: var(--w-in), 0 0 0 3px #3ec6ff !important; border-color: #3ec6ff !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background: var(--w-card) !important; border: 1px solid var(--w-line) !important; border-radius: 999px !important; box-shadow: var(--w-in), 0 2px 6px rgba(60,130,190,.18) !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { box-shadow: var(--w-in), 0 0 0 3px #3ec6ff !important; border-color: #3ec6ff !important; }
 & input[type="submit"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 & :is(a, button, input, select, textarea):focus-visible { outline: 0 !important; box-shadow: 0 0 0 4px #3ec6ff !important; }
 & :is(${FIELDS}) { border: 1px solid var(--w-line) !important; border-radius: 12px !important; }
@@ -284,13 +283,13 @@ html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; }
 & :is(${HEADS})::before, & :is(${HEADS})::after { content: ""; flex: 0 0 18px; width: 18px; height: 14px; box-sizing: border-box; background: #ffffff; border: 2px solid #000000; }
 & :is(${HEADS})::after { margin-left: auto; }
-& :is(th, thead td):not(.bu-keep) { background: #0055aa !important; border: 2px solid #000000 !important; color: #ffffff !important; }
+& :is(th, thead td):not(.bu-keep) { background: #0055aa !important; border: 2px solid #000000 !important; }
 & :is(th, thead td):not(.bu-keep) :is(a, span, b, div, font) { color: #ffffff !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #ff8800 !important; color: #000000 !important; }
 & tr:hover > td :is(a, span, b, font), & #bu-mail .bu-mail-list li:hover :is(a, span, b, strong, div) { color: #000000 !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: #ff8800 !important; }
-& :where(${BTNS}):active, & #bu-ctl .bu-btn:active { background: #000000 !important; color: #ffffff !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: #ff8800 !important; }
+& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { background: #000000 !important; color: #ffffff !important; }
 & #bu-ctl .bu-btn svg { stroke: #000000; }
 & #bu-ctl .bu-btn:active svg { stroke: #ffffff; }
 & :is(${FIELDS}) { background: #ffffff !important; border: 2px solid #000000 !important; border-radius: 0 !important; }
@@ -310,9 +309,9 @@ html[data-bu-theme="wii"][data-bu-mode="dark"] { --w-card:#132a4d; --w-line:#2b4
 & :is(${HEADS}) > :is(a, span, b, strong, div):first-of-type { background: #ffcb00 !important; color: #000000 !important; padding: 3px 20px 3px 10px !important; font-weight: 700; border-top: 1px solid #000000; border-left: 1px solid #000000; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); }
 & :is(th, thead td):not(.bu-keep) { background: #cbcbcb !important; border: 0 !important; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #898989 !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #fff0b3 !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background: #e8e8e8 !important; border: 1px solid #6b6b6b !important; border-radius: 3px !important; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #a0a0a0 !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: #f4f4f4 !important; }
-& :where(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: inset 1px 1px 0 #8a8a8a, inset -1px -1px 0 #ffffff !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background: #e8e8e8 !important; border: 1px solid #6b6b6b !important; border-radius: 3px !important; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #a0a0a0 !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: #f4f4f4 !important; }
+& :is(${BTNS}):active, & #bu-ctl .bu-btn:active { box-shadow: inset 1px 1px 0 #8a8a8a, inset -1px -1px 0 #ffffff !important; }
 & input[type="submit"] { outline: 1px solid #000000; outline-offset: 1px; }
 & :is(${FIELDS}) { background: #ffffff !important; border: 1px solid #6b6b6b !important; border-radius: 0 !important; box-shadow: inset 1px 1px 0 #898989, inset -1px -1px 0 #ffffff !important; }
 & :is(${POPS}) { background: #e8e8e8 !important; border: 1px solid #000000 !important; border-radius: 0 !important; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #898989, 3px 3px 0 rgba(0,0,0,.3) !important; }
@@ -351,9 +350,9 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #05233d !important; text-shadow: 0 0 6px rgba(255,255,255,.9); }
 & :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, #ffffff 0, #daf0fc 100%) !important; border: 1px solid #b3d7ee !important; text-shadow: 0 1px 0 #ffffff; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: #e0f4ff !important; }
-& :where(${BTNS}) { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; border-radius: 999px !important; box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(20,100,170,.32) !important; text-shadow: 0 1px 0 #ffffff; }
-& :where(${BTNS}):hover { background-image: var(--fa-btn-h) !important; border-color: #2f86c8 !important; }
-& :where(${BTNS}):active { box-shadow: inset 0 2px 4px rgba(10,80,150,.35) !important; }
+& :is(${BTNS}) { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; border-radius: 999px !important; box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(20,100,170,.32) !important; text-shadow: 0 1px 0 #ffffff; }
+& :is(${BTNS}):hover { background-image: var(--fa-btn-h) !important; border-color: #2f86c8 !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 4px rgba(10,80,150,.35) !important; }
 & input[type="submit"] { background-image: var(--fa-green) !important; border-color: #3f9a17 !important; color: #10330a !important; }
 & #bu-ctl .bu-btn { background-image: radial-gradient(circle at 35% 22%, #ffffff 0, rgba(255,255,255,0) 40%), var(--fa-aqua) !important; border: 1px solid var(--fa-deep) !important; border-radius: 50% !important; box-shadow: inset 0 -3px 5px rgba(0,60,130,.35), 0 2px 5px rgba(10,80,150,.4) !important; }
 & #bu-ctl .bu-btn svg { stroke: #05233d !important; }
@@ -362,7 +361,7 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${POPS}) { background-image: linear-gradient(180deg, #ffffff 0, #eaf7ff 100%) !important; border: 1px solid #ffffff !important; border-radius: 12px !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 10px 26px rgba(10,80,150,.38) !important; }
 & img.bu-avatar { border: 3px solid #ffffff !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 3px 8px rgba(0,60,120,.45) !important; }
 & li.bu-links a.bu-link { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; border-radius: 999px !important; }
-& #bu-mail .bu-mail-badge { background-color: transparent !important; background-image: var(--fa-green) !important; border: 1px solid #3f9a17 !important; color: #10330a !important; border-radius: 999px !important; }
+& #bu-mail .bu-mail-badge { background-image: var(--fa-green) !important; border: 1px solid #3f9a17 !important; color: #10330a !important; border-radius: 999px !important; }
 & :is(h1, h2, h3, #titulek h1) { text-shadow: 0 1px 0 #ffffff, 0 0 10px rgba(255,255,255,.9); }
 & ::selection { background: #7fd0ff; color: #05233d; }
 `;
@@ -378,8 +377,8 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${HEADS}) { background: linear-gradient(90deg, rgba(150,130,255,.28), rgba(150,130,255,0)) !important; border-bottom: 1px solid rgba(190,170,255,.35) !important; }
 & :is(th, thead td):not(.bu-keep) { background: rgba(150,130,255,.18) !important; border-bottom: 1px solid rgba(190,170,255,.45) !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: rgba(255,255,255,.10) !important; }
-& :where(${BTNS}), & #bu-ctl .bu-btn { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.40) !important; border-radius: 999px !important; box-shadow: none !important; }
-& :where(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: rgba(255,255,255,.18) !important; box-shadow: 0 0 14px rgba(180,200,255,.70) !important; }
+& :is(${BTNS}), & #bu-ctl .bu-btn { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.40) !important; border-radius: 999px !important; box-shadow: none !important; }
+& :is(${BTNS}):hover, & #bu-ctl .bu-btn:hover { background: rgba(255,255,255,.18) !important; box-shadow: 0 0 14px rgba(180,200,255,.70) !important; }
 & input[type="submit"] { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
 & :is(${FIELDS}) { background: rgba(0,0,0,.35) !important; border: 1px solid rgba(190,170,255,.40) !important; border-radius: 8px !important; }
 & :is(${POPS}) { background: rgba(14,8,48,.96) !important; border: 1px solid rgba(190,170,255,.40) !important; border-radius: 14px !important; box-shadow: 0 12px 36px rgba(5,0,40,.65) !important; }
@@ -406,9 +405,9 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #fff5f6 !important; text-shadow: 0 1px 0 rgba(0,0,0,.7) !important; }
 & :is(th, thead td):not(.bu-keep) { background-image: linear-gradient(180deg, var(--bc-deep), #140808) !important; border: 1px solid #3a2028 !important; color: var(--bc-text) !important; text-transform: uppercase; letter-spacing: .06em; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background-color: var(--bc-soft) !important; }
-& :where(${BTNS}) { background-image: linear-gradient(180deg, var(--bc-deep) 0, #1a080c 48%, #0c0507 52%, #260b12 100%) !important; border: 1px solid var(--bc-dark) !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.6) !important; color: #f2f2f4 !important; text-shadow: 0 1px 0 #000 !important; }
-& :where(${BTNS}):hover { border-color: var(--bc) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 12px var(--bc-glow) !important; }
-& :where(${BTNS}):active { box-shadow: inset 0 2px 6px rgba(0,0,0,.8) !important; transform: translateY(1px); }
+& :is(${BTNS}) { background-image: linear-gradient(180deg, var(--bc-deep) 0, #1a080c 48%, #0c0507 52%, #260b12 100%) !important; border: 1px solid var(--bc-dark) !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.6) !important; color: #f2f2f4 !important; text-shadow: 0 1px 0 #000 !important; }
+& :is(${BTNS}):hover { border-color: var(--bc) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 12px var(--bc-glow) !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 6px rgba(0,0,0,.8) !important; transform: translateY(1px); }
 & input[type="submit"] { background-image: linear-gradient(180deg, var(--bc-dark) 0, var(--bc-deep) 100%) !important; color: #ffffff !important; border-color: var(--bc) !important; }
 & #bu-ctl .bu-btn { background-image: radial-gradient(circle at 38% 24%, rgba(255,255,255,.30), rgba(255,255,255,0) 45%), linear-gradient(180deg, var(--bc-dark), #2a060d) !important; border: 1px solid var(--bc) !important; border-radius: 50% !important; box-shadow: inset 0 -3px 6px rgba(0,0,0,.55), 0 0 12px var(--bc-glow) !important; }
 & #bu-ctl .bu-btn svg { stroke: #ffffff !important; }
@@ -435,9 +434,9 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #1a1a18 !important; text-shadow: none !important; }
 & :is(th, thead td):not(.bu-keep) { background: #e8e8e4 !important; border: 1px solid #bdbdb6 !important; border-radius: 0 !important; text-shadow: none !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: #e9e9e3 !important; }
-& :where(${BTNS}) { background: #e8e8e4 !important; border: 1px solid #8a8a82 !important; border-radius: 1px !important; box-shadow: none !important; color: #1a1a18 !important; text-shadow: none !important; }
-& :where(${BTNS}):hover { background: #deded7 !important; border-color: #1a1a18 !important; box-shadow: none !important; }
-& :where(${BTNS}):active, & :is(${FIELDS}):focus { box-shadow: none !important; outline: 1px solid #1a1a18 !important; outline-offset: 0 !important; }
+& :is(${BTNS}) { background: #e8e8e4 !important; border: 1px solid #8a8a82 !important; border-radius: 1px !important; box-shadow: none !important; color: #1a1a18 !important; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: #deded7 !important; border-color: #1a1a18 !important; box-shadow: none !important; }
+& :is(${BTNS}):active, & :is(${FIELDS}):focus { box-shadow: none !important; outline: 1px solid #1a1a18 !important; outline-offset: 0 !important; }
 & input[type="submit"] { background: #e8e8e4 !important; color: #1a1a18 !important; border-color: #8a8a82 !important; }
 & #bu-ctl .bu-btn { background: #e8e8e4 !important; border: 1px solid #8a8a82 !important; border-radius: 1px !important; box-shadow: none !important; }
 & #bu-ctl .bu-btn svg { stroke: #1a1a18 !important; }
@@ -467,9 +466,9 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & :is(${HEADS}) :is(a, span, b, strong, div) { color: #ffffff !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
 & :is(th, thead td):not(.bu-keep) { background: var(--co-yellow) !important; border: 2px solid var(--co-ink) !important; color: var(--co-ink) !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: rgba(255,210,63,.35) !important; }
-& :where(${BTNS}) { background: var(--co-yellow) !important; border: 3px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: 3px 3px 0 var(--co-ink) !important; color: var(--co-ink) !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
-& :where(${BTNS}):hover { background: #ffe27a !important; box-shadow: 5px 5px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
-& :where(${BTNS}):active { box-shadow: 1px 1px 0 var(--co-ink) !important; transform: translate(2px, 2px); }
+& :is(${BTNS}) { background: var(--co-yellow) !important; border: 3px solid var(--co-ink) !important; border-radius: 0 !important; box-shadow: 3px 3px 0 var(--co-ink) !important; color: var(--co-ink) !important; font-weight: 800 !important; text-transform: uppercase !important; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: #ffe27a !important; box-shadow: 5px 5px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
+& :is(${BTNS}):active { box-shadow: 1px 1px 0 var(--co-ink) !important; transform: translate(2px, 2px); }
 & input[type="submit"] { background: var(--co-red) !important; color: #ffffff !important; border-color: var(--co-ink) !important; }
 & #bu-ctl .bu-btn { background: var(--co-yellow) !important; border: 3px solid var(--co-ink) !important; border-radius: 50% !important; box-shadow: 2px 2px 0 var(--co-ink) !important; }
 & #bu-ctl .bu-btn svg { stroke: var(--co-ink) !important; }
@@ -504,9 +503,9 @@ html[data-bu-theme="frutiger"][data-bu-mode="light"] { --fa-gloss: linear-gradie
 & .bu-card-actions .bu-card-min:hover { background: var(--pt-orange) !important; color: var(--pt-ink) !important; }
 & :is(th, thead td):not(.bu-keep) { background: color-mix(in srgb, var(--accent) 12%, var(--bg-2)) !important; color: var(--link) !important; border: 1px solid var(--pt-line) !important; text-shadow: none !important; }
 & tr:hover > :is(td, th):not(.bu-keep), & #bu-mail .bu-mail-list li:hover { background: color-mix(in srgb, var(--accent) 12%, transparent) !important; }
-& :where(${BTNS}) { background: var(--bg-0) !important; border: 1px solid var(--pt-orange) !important; border-radius: 0 !important; box-shadow: inset 0 -2px 0 rgba(255,121,0,.20) !important; color: var(--text) !important; text-transform: uppercase; text-shadow: none !important; }
-& :where(${BTNS}):hover { background: var(--pt-orange) !important; color: var(--pt-ink) !important; box-shadow: none !important; }
-& :where(${BTNS}):active { box-shadow: inset 0 2px 0 #000000 !important; }
+& :is(${BTNS}) { background: var(--bg-0) !important; border: 1px solid var(--pt-orange) !important; border-radius: 0 !important; box-shadow: inset 0 -2px 0 rgba(255,121,0,.20) !important; color: var(--text) !important; text-transform: uppercase; text-shadow: none !important; }
+& :is(${BTNS}):hover { background: var(--pt-orange) !important; color: var(--pt-ink) !important; box-shadow: none !important; }
+& :is(${BTNS}):active { box-shadow: inset 0 2px 0 #000000 !important; }
 & input[type="submit"] { background: var(--pt-orange) !important; color: var(--pt-ink) !important; border-color: var(--pt-orange) !important; }
 & #bu-ctl .bu-btn { background: var(--bg-0) !important; border: 2px solid var(--pt-orange) !important; border-radius: 50% !important; box-shadow: none !important; }
 & #bu-ctl .bu-btn svg { stroke: var(--pt-orange) !important; }

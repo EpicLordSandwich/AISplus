@@ -13,6 +13,8 @@
   const P = (bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit) =>
     ({ bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit });
 
+  const ROUND = 'ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif';
+
   const THEMES = {
     classic: {
       name: 'Default', tagline: 'Teplé neutrálne tóny', radius: 12, font: '', group: 'general',
@@ -45,12 +47,12 @@
       light: P('#e6edf5', '#f0f4fa', '#ffffff', '#e2eaf4', '#c8d4e4', '#1b2430', '#4d5f78', '#2a6bb0', '#2f6fe0', '#2769df', '#98641a', '#c93a3a'),
     },
   mtf: {
-      name: 'Faculty Materials', tagline: 'Materiálové technológie', radius: 12, font: '', group: 'stu', bar: { color: '#C82218', text: '#ffffff' },
+      name: 'Faculty Materials', tagline: 'Materiálové technológie', radius: 12, font: '', group: 'stu', bar: { color: '#E72B1E', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#f18585', '#ff6b6b', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#fde8e8', '#ffffff', '#fffafa', '#fde0e0', '#f0b0b0', '#330808', '#662020', '#c02018', '#e72b1e', '#1565c0', '#8a5a00', '#b3261e'),
     },
   svf: {
-      name: 'Faculty Civil', tagline: 'Stavebníctvo', radius: 12, font: '', group: 'stu', bar: { color: '#B05A00', text: '#ffffff' },
+      name: 'Faculty Civil', tagline: 'Stavebníctvo', radius: 12, font: '', group: 'stu', bar: { color: '#FF7900', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#ff9a4d', '#ffb070', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#fff3e6', '#ffffff', '#fffaf5', '#ffe8d6', '#f0c4a8', '#331808', '#663818', '#aa4f00', '#e56d00', '#1565c0', '#8a5a00', '#b3261e'),
     },
@@ -60,12 +62,12 @@
       light: P('#fffbe6', '#ffffff', '#fffdf2', '#fff8d6', '#f0e6a8', '#332e08', '#665c18', '#856e00', '#af8f00', '#1565c0', '#8a5a00', '#b3261e'),
     },
   fad: {
-      name: 'Faculty Architecture', tagline: 'Architektúra a dizajn', radius: 12, font: '', group: 'stu', bar: { color: '#007A2D', text: '#ffffff' },
+      name: 'Faculty Architecture', tagline: 'Architektúra a dizajn', radius: 12, font: '', group: 'stu', bar: { color: '#009B3A', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#4ade80', '#70e090', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#e8f5ec', '#ffffff', '#f5faf6', '#e0f0e6', '#a8d8b8', '#083318', '#186630', '#007a2e', '#009b3a', '#1565c0', '#8a5a00', '#b3261e'),
     },
   fiit: {
-      name: 'Faculty IT', tagline: 'Informatika a informačné technológie', radius: 12, font: '', group: 'stu', bar: { color: '#007A9E', text: '#ffffff' },
+      name: 'Faculty IT', tagline: 'Informatika a informačné technológie', radius: 12, font: '', group: 'stu', bar: { color: '#00A9E0', text: '#ffffff' },
       dark:  P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#4ac8f0', '#70d0f0', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#e6f6fc', '#ffffff', '#f5fcfe', '#d6f0fa', '#a8daf0', '#082833', '#185066', '#007195', '#009acd', '#1565c0', '#8a5a00', '#b3261e'),
     },
@@ -546,7 +548,7 @@
 
     if (s.theme === 'bios' && HEX.test(s.bios)) {
       p.accent = s.bios.toLowerCase();
-      p.link = readable(p.accent, p.bg3, 4.6);
+      p.link = readable(p.accent, p.bg, 4.5);
     }
     if (s.custom.accent && HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
     if (s.custom.link && HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();

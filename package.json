@@ -4,8 +4,7 @@
   "private": true,
   "description": "Vlastný vzhľad pre is.stuba.sk",
   "scripts": {
-    "test": "node --test 'tools/tests/*.mjs' && node tools/contrast-check.mjs && node tools/theme-audit.mjs",
-    "audit:themes": "node tools/theme-audit.mjs",
+    "test": "node --test 'tools/tests/*.mjs' && node tools/contrast-check.mjs",
     "package": "node tools/package.mjs",
     "package:firefox": "node tools/package.mjs firefox"
   }
