@@ -114,15 +114,6 @@
       dark: P('#181818', '#1f1f1f', '#252526', '#2d2d30', '#3c3c3c', '#d4d4d4', '#a0a8b4', '#4fc1ff', '#0078d4', '#75beff', '#d7ba7d', '#f48771'),
       light: P('#dddddd', '#f3f3f3', '#ffffff', '#e8e8e8', '#c8c8c8', '#1f1f1f', '#5a5a5a', '#0451a5', '#0066b8', '#0451a5', '#795e26', '#a31515'),
     },
-    wavemenu: {
-      name: 'Wave Menu', tagline: 'Svetelná vlna na pozadí, jej farba sa mení podľa mesiaca', group: 'fun', radius: 10, mode: 'dark', font: SYSTEM_FONT,
-      dark: P('#000000', '#0a0f1e', '#121a2e', '#1b2540', '#33415f', '#f2f5ff', '#b4bfd9', '#9fd0ff', '#4da3ff', '#9fd0ff', '#ffd479', '#ff9a9a'),
-    },
-    dorfic: {
-      name: 'Dorfic', tagline: 'Biela a oranžová: denné svetlo, lesklá oranžová stena a svietiace kruhy', group: 'fun', radius: 14, mode: 'light',
-      font: '"Frutiger", "Frutiger Linotype", "Segoe UI", "Myriad Pro", system-ui, sans-serif',
-      light: P('#ff7a1a', '#f1f2f4', '#ffffff', '#f6f1ec', '#dcd6d0', '#241a12', '#6a5a4c', '#b84400', '#e65100', '#1d5fb8', '#8a5300', '#c0261c'),
-    },
     skeuo: {
       // Both modes: white modules by day, graphite at night.
       name: 'Skeuo', tagline: 'Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje', group: 'fun', radius: 10,
