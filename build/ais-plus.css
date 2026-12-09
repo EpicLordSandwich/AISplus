@@ -754,6 +754,11 @@
 :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-mode="dark"] #uisFixedBox .cross { filter: invert(1); }
 :root[data-ap]:not([data-ap-skip~="dialogs"]) .ui-dialog .ui-dialog-titlebar { background: var(--surface-raised) !important; color: var(--text) !important; border: 0 !important; }
 :root[data-ap]:not([data-ap-skip~="dialogs"]) .ui-widget-overlay { background: var(--overlay) !important; opacity: 1 !important; }
+/* The parts of a jQuery UI dialog carry .ui-widget-content, which paints them white with #333
+   text: the button pane stayed white in a dark theme and the dialog's own labels inherited a
+   colour meant for white. They take the dialog's surface and text instead. */
+:root[data-ap]:not([data-ap-skip~="dialogs"]) .ui-dialog :is(.ui-dialog-content, .ui-dialog-buttonpane) { background: transparent !important; color: var(--text) !important; }
+:root[data-ap]:not([data-ap-skip~="dialogs"]) .ui-dialog .ui-dialog-buttonpane { border-color: var(--border) !important; }
 
 :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="glass"] :where(#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog) {
   background: color-mix(in srgb, var(--popup-bg) 78%, transparent) !important;
