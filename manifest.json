@@ -72,6 +72,7 @@
         "src/content/header.js",
         "src/content/palette.js",
         "src/content/home.js",
+        "src/content/icons.js",
         "src/content/mail.js",
         "src/content/todo.js",
         "src/content/pomodoro.js",

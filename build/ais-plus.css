@@ -128,6 +128,11 @@
 
 [hidden].ap-ui, .ap-ui [hidden] { display: none !important; }
 
+/* Own card icons (settings → Domovská stránka → Ikony kariet): the picture is an <image> inside
+   the icon's svg and the original drawing next to it is hidden. In every theme, also without the
+   AIS+ look. */
+:root[data-ap-ui] #vsechny-polozky .polozky-obr svg > .ap-icon-orig { display: none !important; }
+
 :root[data-ap-ui] .ap-ui { font-family: var(--font-ui); font-size: var(--text-md); line-height: 1.4; color: var(--text); box-sizing: border-box; }
 :root[data-ap-ui] .ap-ui *, :root[data-ap-ui] .ap-ui *::before, :root[data-ap-ui] .ap-ui *::after { box-sizing: inherit; }
 :root[data-ap-ui] .ap-ui svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

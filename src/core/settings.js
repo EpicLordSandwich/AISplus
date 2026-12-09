@@ -337,6 +337,10 @@
         // repainted constantly and is what costs; 'low' drops it and keeps the transparency.
         glassQuality: oneOf(bgRaw.glassQuality, ['auto', 'low', 'medium', 'high'], 'auto'),
       },
+      // Own pictures for the home-page cards, by card id (sekce-41 …), in every theme.
+      icons: Object.fromEntries((isObj(p.icons) ? Object.entries(p.icons) : [])
+        .filter(([id, v]) => /^[\w-]{1,40}$/.test(id) && /^data:image\/(png|jpeg|webp);base64,/.test(String(v || '')) && String(v).length <= 400000)
+        .slice(0, 60)),
       demo: bool(p.demo, false),
     };
   }

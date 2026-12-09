@@ -75,6 +75,7 @@
     renderProfile();
     renderBackground();
     renderDemo();
+    renderIcons();
     toast('Uložené');
   }
 
@@ -571,6 +572,98 @@
     }
   }
 
+  /* ---------- card icons ---------- */
+  // The page records the cards and their icons (src/content/icons.js); the pictures themselves are
+  // in the profile. Every upload is drawn onto a square canvas, so whatever came in (a photo, an
+  // SVG with scripts in it) leaves as a small plain PNG.
+  const ICON_MAX = 1024 * 1024;
+  const ICON_SIZE = 128;
+  const ICON_TYPES = /^image\/(png|jpeg|svg\+xml)$/;
+  let iconTarget = '';
+
+  async function iconCatalog() {
+    const r = await chrome.storage.local.get('cardIcons').catch(() => ({}));
+    return r.cardIcons && Array.isArray(r.cardIcons.cards) ? r.cardIcons.cards : [];
+  }
+  async function renderIcons() {
+    const cards = await iconCatalog();
+    const known = new Set(cards.map((c) => c.id));
+    // A replaced icon whose card is not on the list (yet) can still be put back.
+    const list = cards.concat(Object.keys(P.icons).filter((id) => !known.has(id)).map((id) => ({ id, title: id, icon: '' })));
+    const grid = $('iconGrid');
+    grid.replaceChildren();
+    $('iconsEmpty').hidden = list.length > 0;
+    for (const card of list) {
+      const own = P.icons[card.id] || '';
+      const tile = el('div', 'icon-tile' + (own ? ' custom' : ''));
+      const img = el('img');
+      img.alt = '';
+      if (own || card.icon) img.src = own || card.icon;
+      const info = el('div', 'icon-info');
+      info.append(el('strong', '', card.title || card.id), el('small', '', own ? 'Vlastná ikona' : 'Pôvodná ikona'));
+      const actions = el('div', 'inline');
+      const replace = button('Nahradiť', 'primary small', () => { iconTarget = card.id; $('iconFile').click(); });
+      replace.setAttribute('aria-label', 'Nahradiť ikonu karty ' + (card.title || card.id));
+      actions.appendChild(replace);
+      if (own) {
+        const reset = button('Pôvodná', 'ghost small', () => setIcon(card.id, ''));
+        reset.setAttribute('aria-label', 'Vrátiť pôvodnú ikonu karty ' + (card.title || card.id));
+        actions.appendChild(reset);
+      }
+      tile.append(img, info, actions);
+      grid.appendChild(tile);
+    }
+  }
+  function setIcon(id, dataUrl) {
+    const icons = Object.assign({}, P.icons);
+    if (dataUrl) icons[id] = dataUrl; else delete icons[id];
+    return commitProfile({ icons });
+  }
+  async function encodeIcon(file) {
+    let src = '';
+    let blobUrl = '';
+    if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+      const doc = new DOMParser().parseFromString(await readFile(file, 'text'), 'image/svg+xml');
+      const root = doc.documentElement;
+      if (!root || root.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('svg');
+      // An SVG without its own size has none as an image either; it gets the target size, and a
+      // viewBox from its width and height if it lacks one, so it scales instead of being cropped.
+      const w = parseFloat(root.getAttribute('width'));
+      const h = parseFloat(root.getAttribute('height'));
+      if (!root.getAttribute('viewBox') && w > 0 && h > 0) root.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      root.setAttribute('width', String(ICON_SIZE));
+      root.setAttribute('height', String(ICON_SIZE));
+      blobUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' }));
+      src = blobUrl;
+    } else src = await readFile(file);
+    try {
+      const img = await loadImage(src);
+      const iw = img.naturalWidth || ICON_SIZE;
+      const ih = img.naturalHeight || ICON_SIZE;
+      const k = Math.min(ICON_SIZE / iw, ICON_SIZE / ih);
+      const c = el('canvas');
+      c.width = ICON_SIZE;
+      c.height = ICON_SIZE;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (ICON_SIZE - iw * k) / 2, (ICON_SIZE - ih * k) / 2, iw * k, ih * k);
+      return c.toDataURL('image/png');
+    } finally {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    }
+  }
+  async function onIconFile(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    const id = iconTarget;
+    iconTarget = '';
+    if (!file || !id) return;
+    const svgByName = /\.svg$/i.test(file.name);
+    if (!ICON_TYPES.test(file.type) && !svgByName) { toast('Ikona musí byť PNG, JPEG alebo SVG'); return; }
+    if (file.size > ICON_MAX) { toast('Ikona môže mať najviac 1 MB'); return; }
+    try { await setIcon(id, await encodeIcon(file)); } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
+  }
+
   /* ---------- custom page background ---------- */
   const BG_MODES = ['light', 'dark'];
   const fmtRatio = (r) => r.toFixed(1).replace('.', ',') + ':1';
@@ -1015,6 +1108,7 @@
       $('bgTint-' + mode).addEventListener('input', debounce(() => setBackgroundSlot(mode, { tint: $('bgTint-' + mode).value }), 200));
       $('bgTintReset-' + mode).addEventListener('click', () => setBackgroundSlot(mode, { tint: '' }));
     }
+    $('iconFile').addEventListener('change', onIconFile);
     $('bgGlass').addEventListener('change', () => setBackground({ glass: $('bgGlass').checked }));
     $('bgGlassQuality').addEventListener('change', () => setBackground({ glassQuality: $('bgGlassQuality').value }));
 
@@ -1055,8 +1149,9 @@
       }
       if (changes[AP.PROFILE_KEY] && changes[AP.PROFILE_KEY].newValue) {
         const next = AP.normalizeProfile(changes[AP.PROFILE_KEY].newValue);
-        if (JSON.stringify(next) !== JSON.stringify(P)) { P = next; renderProfile(); renderBackground(); renderDemo(); }
+        if (JSON.stringify(next) !== JSON.stringify(P)) { P = next; renderProfile(); renderBackground(); renderDemo(); renderIcons(); }
       }
+      if (changes.cardIcons) renderIcons();
     });
   }
 
@@ -1065,6 +1160,7 @@
     renderHome();
     renderProfile();
     renderBackground();
+    renderIcons();
     $('colorblind').value = S.ui.colorblind;
     renderKeybinds();
     renderDemo();
