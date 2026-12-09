@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.evaluate("async () => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = 'minimal'; await chrome.storage.local.set({ settings: s }); }")
     pg.wait_for_timeout(250)
     check(vis(), 'card back for minimal')
-    for th in ['cloudcity', 'frosted']:
+    for th in ['cloudcity']:
         pg.evaluate("async (t) => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = t; await chrome.storage.local.set({ settings: s }); }", th)
         pg.wait_for_timeout(250)
         check(vis(), f'card visible for the glass theme {th}')

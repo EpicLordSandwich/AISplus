@@ -55,11 +55,6 @@
       name: "Console '06", tagline: 'Kanály s modrou žiarou a spodná lišta', group: 'fun', radius: 18, mode: 'light', font: ROUND,
       light: P('#ffffff', '#e9f1f7', '#ffffff', '#dcebf5', '#b9d3e6', '#1c3347', '#4d687e', '#0a62a8', '#0e7fc0', '#0a62a8', '#7a5200', '#b3261e'),
     },
-    frosted: {
-      name: 'Frosted Glass', tagline: 'Priesvitné sklo nad farebným pozadím', group: 'fun', radius: 22, mode: 'light', wallpaper: true,
-      font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif',
-      light: P('#eaeffa', '#eef2fb', '#ffffff', '#e2e8f6', '#c4cde6', '#141a33', '#4a5373', '#0a56c8', '#0a7aff', '#0a62b0', '#7a5200', '#b3261e'),
-    },
     osy: {
       name: 'OS Y', tagline: 'Pásikové pozadie a lesklé pilulky', group: 'fun', radius: 6, mode: 'light',
       font: '"Lucida Grande", "Lucida Sans Unicode", system-ui, sans-serif',

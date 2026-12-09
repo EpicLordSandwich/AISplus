@@ -84,7 +84,7 @@
     if (computed.font) vars['--font'] = computed.font;
     // A custom wallpaper only makes sense where AIS+ owns the page background: most fun themes
     // paint their own (OS Y's stripes, …) and skinless/retro themes leave AIS's own page alone on
-    // purpose. The glass themes (Cloud City, Frosted) are built to sit on a picture and take one.
+    // purpose. Cloud City, a glass theme, is built to sit on a picture and takes one.
     // computed.wallpaper is the slot of the mode the user picked (see AP.computeWithWallpaper).
     const wall = computed.wallpaper;
     if (restyle && computed.allowsWallpaper && wall && wall.dataUrl) {

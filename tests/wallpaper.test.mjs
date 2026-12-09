@@ -68,12 +68,12 @@ test('no picture or no measurements gives no advice', () => {
 
 test('wallpapers go to general themes and the glass fun themes only', () => {
   const allowed = (th) => AP.compute(S(th, 'light')).allowsWallpaper;
-  for (const th of ['classic', 'minimal', 'cloudcity', 'frosted']) assert.ok(allowed(th), th);
+  for (const th of ['classic', 'minimal', 'cloudcity']) assert.ok(allowed(th), th);
   for (const th of ['none', 'nostalgia', 'crt', 'console06', 'osy', 'retro95']) assert.ok(!allowed(th), th);
 });
 
 test('Cloud City has both modes', () => {
   assert.equal(AP.compute(S('cloudcity', 'dark')).mode, 'dark');
   assert.equal(AP.compute(S('cloudcity', 'dark')).fixedMode, false);
-  assert.equal(AP.compute(S('frosted', 'dark')).fixedMode, true);
+  assert.equal(AP.compute(S('crt', 'light')).fixedMode, true);
 });
