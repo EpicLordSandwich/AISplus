@@ -3100,6 +3100,40 @@
 :root[data-ap][data-ap-theme="editor"] { scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) var(--bg); caret-color: var(--accent); }
 :root[data-ap][data-ap-theme="editor"] ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: inherit; }
 :root[data-ap][data-ap-theme="editor"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
+/* Syntax colours for the AIS+ panels too: every row reads like a line of code. Mail is
+   sender("subject") // date, a task is its title with the kind as a keyword and the due date as a
+   number, a lesson is a time, a type, a function and its arguments. */
+:root[data-ap][data-ap-theme="editor"] {
+  --syn-kw: #c586c0; --syn-fn: #dcdcaa; --syn-str: #ce9178; --syn-num: #b5cea8;
+  --syn-type: #4ec9b0; --syn-var: #9cdcfe; --syn-com: #7ca668;
+}
+:root[data-ap][data-ap-theme="editor"][data-ap-mode="light"] {
+  --syn-kw: #a100c9; --syn-fn: #795e26; --syn-str: #a31515; --syn-num: #067a4f;
+  --syn-type: #1f6f87; --syn-var: #001080; --syn-com: #367036;
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) :is(.ap-mail-list, .ap-todo-list, .ap-sched-list) { font-family: var(--font-mono); font-size: 13px; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-sender { color: var(--syn-var) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-subject { color: var(--syn-str) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-subject::before { content: "\""; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-subject::after { content: "\""; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-date { color: var(--syn-com) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-date::before { content: "// "; }
+/* Unread mail is a call still to make: the sender in the function colour. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-list li.unread .ap-mail-sender { color: var(--syn-fn) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-mail-list li.unread { box-shadow: none; background-color: color-mix(in srgb, var(--syn-fn) 7%, transparent); }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo-title { color: var(--syn-var); }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo-meta:not(.ap-todo-due) { color: var(--syn-kw) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo-due { color: var(--syn-num) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo-notes { color: var(--syn-com) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo-notes::before { content: "// "; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo.done .ap-todo-title { color: var(--syn-com) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo.overdue:not(.done) .ap-todo-due { color: var(--crit) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-time { color: var(--syn-num) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-subject { color: var(--syn-fn) !important; font-weight: 400 !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-where, :root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-where a { color: var(--syn-var) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-pred .ap-sched-type { color: var(--syn-kw) !important; border-color: color-mix(in srgb, var(--syn-kw) 45%, transparent) !important; background: transparent !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-cvic .ap-sched-type { color: var(--syn-type) !important; border-color: color-mix(in srgb, var(--syn-type) 45%, transparent) !important; background: transparent !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-dayname { color: var(--syn-kw) !important; }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
