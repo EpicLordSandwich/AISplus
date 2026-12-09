@@ -998,15 +998,68 @@
     if (!confirm('Nahradiť aktuálne nastavenia zálohou?')) return;
     await replaceAll(AP.normalize(data), { render: renderAll });
   }
-  async function importTheme(file) {
+  /* A theme comes as theme.json, theme.json with theme.css next to it (picked together), or a zip
+     holding them. Zips are read here with the browser's own inflate, stored and deflated entries
+     only, which is what every zip tool writes. */
+  const THEME_FILE_MAX = 2 * 1024 * 1024;
+  async function unzip(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let end = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { end = i; break; }
+    }
+    if (end < 0) throw new Error('zip');
+    const count = dv.getUint16(end + 10, true);
+    let p = dv.getUint32(end + 16, true);
+    const out = [];
+    for (let n = 0; n < count && n < 50; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+      const method = dv.getUint16(p + 10, true);
+      const csize = dv.getUint32(p + 20, true);
+      const usize = dv.getUint32(p + 24, true);
+      const nlen = dv.getUint16(p + 28, true);
+      const skip = dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+      const at = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nlen));
+      p += 46 + nlen + skip;
+      const base = name.split('/').pop();
+      if (!base || base.startsWith('.') || name.includes('__MACOSX') || usize > THEME_FILE_MAX) continue;
+      const start = at + 30 + dv.getUint16(at + 26, true) + dv.getUint16(at + 28, true);
+      const data = buf.subarray(start, start + csize);
+      let bytes;
+      if (method === 0) bytes = data;
+      else if (method === 8) bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      else continue;
+      out.push({ name: base, text: new TextDecoder().decode(bytes) });
+    }
+    return out;
+  }
+  async function importTheme(files) {
+    let entries = [];
+    try {
+      for (const f of files) {
+        if (f.size > THEME_FILE_MAX) { toast('Súbor ' + f.name + ' je príliš veľký'); return; }
+        if (/\.zip$/i.test(f.name) || f.type === 'application/zip') entries = entries.concat(await unzip(f));
+        else entries.push({ name: f.name, text: await readFile(f, 'text') });
+      }
+    } catch (_) { toast('Súbor sa nepodarilo prečítať'); return; }
+    const json = entries.find((e) => /\.json$/i.test(e.name));
+    if (!json) { toast('Chýba súbor theme.json'); return; }
     let data;
-    try { data = JSON.parse(await readFile(file, 'text')); } catch (_) { toast('Súbor nie je platný JSON'); return; }
+    try { data = JSON.parse(json.text); } catch (_) { toast(json.name + ' nie je platný JSON'); return; }
+    const css = entries.filter((e) => /\.css$/i.test(e.name)).map((e) => e.text).join('\n');
+    if (css && data && typeof data === 'object') {
+      const own = Array.isArray(data.css) ? data.css.join('\n') : (data.css || '');
+      data.css = [own, css].filter(Boolean).join('\n');
+    }
     const theme = AP.validateTheme(data);
     if (!theme) { toast('Téma musí mať 12 farieb pre tmavú aj svetlú paletu'); return; }
     const slug = AP.text ? AP.text.fold(theme.name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 14) : 'tema';
     let id = 'c-' + (slug || 'tema');
     for (let n = 2; S.customThemes[id] && n < 100; n++) id = 'c-' + (slug || 'tema').slice(0, 11) + '-' + n;
     await commit({ customThemes: Object.assign({}, S.customThemes, { [id]: theme }), theme: id }, { render: renderAppearance });
+    toast('Téma „' + theme.name + '“ je nahratá a zapnutá');
   }
 
   /* ---------- wiring ---------- */
@@ -1130,7 +1183,7 @@
     $('importSettings').addEventListener('click', () => $('settingsFile').click());
     $('settingsFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importSettings(f); });
     $('importTheme').addEventListener('click', () => $('themeFile').click());
-    $('themeFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importTheme(f); });
+    $('themeFile').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) importTheme(files); });
     $('copyPrompt').addEventListener('click', async () => {
       try { await copy(await (await fetch(chrome.runtime.getURL('docs/theme-prompt.md'))).text(), 'Prompt skopírovaný'); } catch (_) { toast('Prompt sa nepodarilo načítať'); }
     });

@@ -1,0 +1,3 @@
+:root[data-ap]:not(#ap-t) { --card-radius: 19px; }
+:root[data-ap]:not(#ap-t) #vsechny-polozky .polozky-obal { background: rgb(1, 2, 3) !important; }
+@import url(http://evil.example/x.css);

@@ -61,6 +61,17 @@
         <div id="store"></div>
       </div>
 
+      <div class="card" id="customThemeCard">
+        <h2>Vlastná téma</h2>
+        <p class="sub">Tému si môžeš nechať navrhnúť od AI. Skopíruj prompt, vlož ho do Clauda, ChatGPT alebo Gemini, dopíš, aký štýl chceš, a výsledok nahraj sem. Nahraté témy sú vyššie v skupine Importované.</p>
+        <div class="inline">
+          <button type="button" id="copyPrompt" class="primary">Kopírovať prompt pre AI</button>
+          <button type="button" id="importTheme">Nahrať tému…</button>
+          <input type="file" id="themeFile" accept="application/json,.json,text/css,.css,application/zip,.zip" multiple hidden>
+        </div>
+        <p class="note">Téma je súbor <code>theme.json</code>, k nemu môže patriť <code>theme.css</code>. Nahraj samotný JSON, oba súbory naraz alebo zip, v ktorom sú.</p>
+      </div>
+
       <div class="card" id="bgCard">
         <h2>Vlastné pozadie</h2>
         <p class="sub">Vlastný obrázok ako pozadie stránky, zvlášť pre svetlý a tmavý režim. Zobrazí sa len tebe, vo všeobecných témach a v Cloud City. Pri každom obrázku uvidíš, ako dobre sa na ňom bude čítať text.</p>
@@ -364,10 +375,7 @@
         <div class="inline">
           <button type="button" id="exportSettings">Exportovať nastavenia</button>
           <button type="button" id="importSettings">Importovať nastavenia…</button>
-          <button type="button" id="importTheme" class="ghost">Importovať tému…</button>
-          <button type="button" id="copyPrompt" class="ghost">Skopírovať AI prompt pre vlastnú tému</button>
           <input type="file" id="settingsFile" accept="application/json,.json" hidden>
-          <input type="file" id="themeFile" accept="application/json,.json" hidden>
         </div>
       </div>
     </section>

@@ -1,0 +1,35 @@
+{
+ "name": "Test Zip",
+ "tagline": "t",
+ "radius": 6,
+ "colors": {
+  "light": {
+   "bg0": "#e0e0e0",
+   "bg": "#f0f0f0",
+   "bg2": "#ffffff",
+   "bg3": "#e8e8e8",
+   "border": "#cccccc",
+   "text": "#111111",
+   "muted": "#444444",
+   "link": "#0044aa",
+   "accent": "#cc5500",
+   "info": "#0055aa",
+   "warn": "#7a5000",
+   "crit": "#aa0000"
+  },
+  "dark": {
+   "bg0": "#101010",
+   "bg": "#202020",
+   "bg2": "#303030",
+   "bg3": "#404040",
+   "border": "#555555",
+   "text": "#f0f0f0",
+   "muted": "#c0c0c0",
+   "link": "#9cd0ff",
+   "accent": "#ff8800",
+   "info": "#88ccff",
+   "warn": "#ffcc66",
+   "crit": "#ff8888"
+  }
+ }
+}

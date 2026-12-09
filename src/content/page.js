@@ -97,7 +97,11 @@
       vars['--ap-bg-tint'] = wall.tint || 'var(--bg)';
       if (profile.background.glass) attrs['data-ap-bg-glass'] = glassLevel(profile.background.glassQuality);
     }
-    return { attrs, vars, css: state.css };   // user CSS applies even without the AIS+ look
+    // An imported theme's own CSS comes after the user's component CSS; it only applies while
+    // that theme is the one in use, and only with the AIS+ look.
+    const theme = AP.getTheme(S.theme, S.customThemes);
+    const themeCss = restyle && theme && theme.group === 'custom' && theme.css ? theme.css : '';
+    return { attrs, vars, css: [state.css, themeCss].filter(Boolean).join('\n') };   // user CSS applies even without the AIS+ look
   }
 
   function paint(d) {

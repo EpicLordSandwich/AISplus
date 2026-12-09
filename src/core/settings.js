@@ -198,6 +198,9 @@
       font: str(raw.font, 160).replace(/[;{}<>]/g, ''),
       group: 'custom',
       dark, light,
+      // The theme's own CSS (shapes, decoration), applied while the theme is active. A list of
+      // lines is accepted too, which is easier to write by hand than one escaped JSON string.
+      css: AP.sanitizeCss(Array.isArray(raw.css) ? raw.css.map(String).join('\n') : raw.css, 60000).trim(),
     };
   }
   function normalizeComponents(raw) {
