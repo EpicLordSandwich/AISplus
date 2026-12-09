@@ -138,7 +138,7 @@
 
   /* ---------- header buttons ---------- */
   function toggleMode(page) {
-    if (page.computed.fun || page.computed.skinless) return;
+    if (page.computed.fixedMode) return;
     page.saveSettings({ mode: AP.resolveMode(page.S.mode) === 'dark' ? 'light' : 'dark' });
   }
   AP.toggleMode = toggleMode;
@@ -193,7 +193,7 @@
       right.insertBefore(box, right.querySelector('.info') || right.firstChild);
     }
     const mode = box.querySelector('[data-action="mode"]');
-    mode.hidden = !page.restyle || page.computed.fun;
+    mode.hidden = !page.restyle || page.computed.fixedMode;
     // The mode the user picked, not the palette: a wallpaper can switch the palette to the other one.
     const dark = (page.computed.baseMode || page.computed.mode) === 'dark';
     const label = dark ? AP.t('modeLight') : AP.t('modeDark');

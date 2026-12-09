@@ -1512,6 +1512,8 @@
 :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; }
 :root[data-ap][data-ap-theme="frosted"] img.ap-avatar { box-shadow: 0 0 0 2px var(--g-bdr), 0 4px 14px rgb(0 0 0 / .25); }
 
+/* The header is glass like the cards rather than an almost opaque white strip. */
+:root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="header"]) #header { background: color-mix(in srgb, var(--bg-0) 55%, transparent) !important; backdrop-filter: blur(16px) saturate(180%); }
 @supports not (backdrop-filter: blur(1px)) {
   :root[data-ap][data-ap-theme="frosted"] { --popup-bg: #ffffff; --card-bg: rgb(255 255 255 / .94); }
   :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="header"]) #header { background: var(--bg-0) !important; }
@@ -1521,6 +1523,7 @@
   :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
   :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="header"]) #header, :root[data-ap][data-ap-theme="frosted"] :is(#menu-popup, #uisFixedBox .obsah, #uisFloatingBox, .ui-dialog, #ui-datepicker-div, .UISSuggestPanel, #ap-palette, #ap-dialog .ap-dialog-card) { backdrop-filter: none !important; }
   :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="header"]) #header { background: var(--bg-0) !important; }
+
 }
 
 /* Shared by every fun theme (included automatically by the build).
@@ -1659,6 +1662,12 @@
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)) { box-shadow: inset 0 1px 2px rgb(0 0 0 / .35) !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)):focus { box-shadow: 0 0 0 3px rgb(90 160 255 / .65), inset 0 1px 2px rgb(0 0 0 / .35) !important; outline: 0 !important; }
 :root[data-ap][data-ap-theme="osy"] ::selection { background: #3d80df; color: #ffffff; }
+
+/* Aqua centres a window's title between the traffic lights and the edge, and draws the selected
+   segment as a blue gel pill with dark text: white on the light top of the gel did not read. */
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { text-align: center; }
+:root[data-ap][data-ap-theme="osy"] { --pressed-bg: var(--m-gloss), linear-gradient(180deg, #a9d3ff, #5f9ff0); --pressed-fg: #08204a; --pressed-shadow: inset 0 -1px 0 rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .30); }
+:root[data-ap][data-ap-theme="osy"] .ap-ui .ap-seg > button[aria-pressed="true"] { text-shadow: 0 1px 0 rgb(255 255 255 / .45); }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
@@ -2145,6 +2154,25 @@
 :root[data-ap][data-ap-theme="systemx"] ::selection { background: #316ac5; color: #ffffff; }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="header"]) #header img.ap-logo { filter: invert(1) brightness(1.15); }
 
+/* Luna windows: rounded top corners on every window, the bar's buttons drawn as Luna caption
+   buttons (the close one red), and the page's main action green like the Start button. */
+:root[data-ap][data-ap-theme="systemx"] { --card-radius: 8px 8px 3px 3px; }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-radius: 7px 7px 0 0; }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) {
+  display: grid !important; opacity: 1 !important; place-items: center; width: 19px !important; height: 19px !important; box-sizing: border-box;
+  border: 1px solid #ffffff; border-radius: 3px;
+  background: linear-gradient(180deg, #5a8ef0 0, #2c62d8 55%, #1d4fbe 100%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
+}
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis .menusectionclose { background: linear-gradient(180deg, #e88a6c 0, #d4502c 55%, #b8371a 100%); }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) svg { --uc-fill-inner: #ffffff !important; }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose):hover { filter: brightness(1.15); }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], input[type="submit"], button) {
+  background-image: linear-gradient(180deg, #2f8227 0, #266f1f 45%, #1d5a16 100%) !important;
+  border: 1px solid #23661a !important; border-radius: 0 12px 12px 0 !important;
+  color: #ffffff !important; font-style: italic; font-weight: 700; text-shadow: 1px 1px 1px rgb(0 0 0 / .45);
+}
+
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
    switches, header buttons and link chips look like part of the theme. */
@@ -2276,6 +2304,17 @@
 :root[data-ap][data-ap-theme="retro95"] ::selection { background: #000080; color: #ffffff; }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="header"]) #header img.ap-logo { filter: invert(1) brightness(1.15); }
 
+/* Windows 95: every window is a raised bevel and the bar's buttons are small grey caption buttons. */
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head):is(.ap-panel-head) { background-image: linear-gradient(90deg, var(--t1), #0b5fa5) !important; }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) .ap-panel-status { color: #ffffff !important; }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { box-shadow: var(--bevel-out) !important; }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) {
+  display: grid !important; opacity: 1 !important; place-items: center; width: 16px !important; height: 14px !important; box-sizing: border-box;
+  background: var(--fc); box-shadow: var(--bevel-out);
+}
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose):active { box-shadow: var(--bevel-pressed); }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) svg { --uc-fill-inner: #000000 !important; width: 10px; height: 10px; }
+
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
    switches, header buttons and link chips look like part of the theme. */
@@ -2396,6 +2435,18 @@
 :root[data-ap][data-ap-theme="bluepanel"] .ap-mail-list li.unread .ap-mail-subject { color: #ffff55 !important; }
 :root[data-ap][data-ap-theme="bluepanel"] ::selection { background: #00aaaa; color: #000000; }
 
+/* The function-key bar along the bottom, as in the file manager the theme comes from. Purely
+   decorative: it takes no clicks, and the page gets room below so nothing ends up under it. */
+:root[data-ap][data-ap-theme="bluepanel"] body { padding-bottom: 26px !important; }
+:root[data-ap][data-ap-theme="bluepanel"] body::after {
+  content: "1 Pomoc  2 Ponuka  3 Zobraz  4 Uprav  5 Kopíruj  6 Presuň  7 Priečinok  8 Zmaž  9 Menu  10 Koniec";
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; pointer-events: none;
+  height: 22px; padding: 0 8px; overflow: hidden; white-space: pre;
+  font: 600 13px/22px var(--font-mono, monospace); letter-spacing: .02em;
+  background: #00a8a8; color: #000000; border-top: 1px solid #55ffff;
+}
+@media print { :root[data-ap][data-ap-theme="bluepanel"] body::after { display: none; } }
+
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
    switches, header buttons and link chips look like part of the theme. */
@@ -2478,6 +2529,7 @@
    Header and card heads use dark text #05233d with a white glow (≥ 4.5:1 on the blue gradients). */
 
 :root[data-ap][data-ap-theme="cloudcity"] {
+  --fa-bar: linear-gradient(180deg, #a5deff 0, #4aa9ea 100%);
   --fa-gloss: linear-gradient(180deg, rgb(255 255 255 / .85) 0, rgb(255 255 255 / .35) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / .16) 100%);
   --fa-aqua: linear-gradient(180deg, #7fd0ff 0, #2b97e6 100%);
   --fa-green: linear-gradient(180deg, #e6ffcb 0, #a6ec62 49%, #5fc522 50%, #93e350 100%);
@@ -2550,6 +2602,84 @@
 :root[data-ap][data-ap-theme="cloudcity"] :is(#stranka :is(h1, h2, h3)) { text-shadow: 0 1px 0 #ffffff, 0 0 10px rgb(255 255 255 / .9); }
 :root[data-ap][data-ap-theme="cloudcity"] img.ap-avatar { border: 3px solid #ffffff !important; box-shadow: 0 0 0 1px var(--fa-ring), 0 3px 8px rgb(0 60 120 / .45); }
 :root[data-ap][data-ap-theme="cloudcity"] ::selection { background: #7fd0ff; color: #05233d; }
+
+/* Cloud City refresh: the card and panel bars get the same glossy aqua as the header, the
+   surfaces turn into real glass over the sky, and section icons sit in glossy orbs. */
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) {
+  background-image: var(--fa-gloss), var(--fa-bar) !important;
+  border-bottom: 1px solid var(--fa-deep) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8);
+}
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(6px) saturate(140%); }
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  box-sizing: border-box; padding: 3px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #ffffff 0, rgb(255 255 255 / 0) 45%), radial-gradient(circle at 50% 100%, #c6ecff 0, #ffffff 70%) !important;
+  box-shadow: 0 0 0 1px var(--fa-ring), 0 1px 3px rgb(0 50 110 / .35);
+}
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-status { color: var(--card-head-fg) !important; }
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], input[type="submit"], button) { background-image: var(--fa-green) !important; border-color: #3f9a17 !important; color: #10330a !important; }
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
+}
+
+/* Dark Aero: the same glass and gloss on black, in the spirit of the Vista Aero Black skins –
+   dark smoked panels, glossy black bars and green glass buttons over a night-green meadow. */
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] {
+  --fa-gloss: linear-gradient(180deg, rgb(255 255 255 / .30) 0, rgb(255 255 255 / .10) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / .05) 100%);
+  --fa-aqua: linear-gradient(180deg, #3b3f3c 0, #121513 100%);
+  --fa-bar: linear-gradient(180deg, #2e3330 0, #0d0f0e 100%);
+  --fa-btn: linear-gradient(180deg, #4a504c 0, #2a2e2b 49%, #151816 50%, #262a27 100%);
+  --fa-btn-h: linear-gradient(180deg, #5c6560 0, #343a36 49%, #1c201d 50%, #303631 100%);
+  --fa-green: linear-gradient(180deg, #c6f7ad 0, #74dc50 49%, #46b82a 50%, #6ad448 100%);
+  --fa-ring: rgb(255 255 255 / .16);
+  --fa-deep: #000000;
+  --header-fg: #f1fbf1;
+  --card-bg: rgb(14 20 16 / .74);
+  --card-border: rgb(255 255 255 / .14);
+  --card-shadow: 0 0 0 1px rgb(0 0 0 / .6), 0 8px 24px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .10);
+  --card-head-fg: #f1fbf1;
+  --popup-border: rgb(255 255 255 / .16);
+  --popup-shadow: 0 0 0 1px #000000, 0 12px 30px rgb(0 0 0 / .6);
+  --button-fg: #eaf6ea;
+  --field-border: #44524a;
+  --pressed-fg: #0d2a06;
+  --pressed-border: #2b8a12;
+  --pressed-bg: var(--fa-gloss), var(--fa-green);
+  --badge-fg: #0d2a06;
+}
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]::before {
+  background:
+    radial-gradient(circle 9px at 9.6% 20.5%, rgb(190 255 170 / .55) 0, rgb(190 255 170 / 0) 100%),
+    radial-gradient(circle 64px at 12% 24%, rgb(160 255 140 / 0) 0, rgb(160 255 140 / .05) 56%, rgb(160 255 140 / .35) 64%, rgb(160 255 140 / 0) 66%),
+    radial-gradient(circle 44px at 73% 40%, rgb(160 255 140 / 0) 0, rgb(160 255 140 / .05) 56%, rgb(160 255 140 / .30) 64%, rgb(160 255 140 / 0) 66%),
+    radial-gradient(circle 90px at 91% 62%, rgb(160 255 140 / 0) 0, rgb(160 255 140 / .04) 56%, rgb(160 255 140 / .25) 64%, rgb(160 255 140 / 0) 66%),
+    radial-gradient(circle 24px at 28% 52%, rgb(160 255 140 / 0) 0, rgb(160 255 140 / .05) 56%, rgb(160 255 140 / .30) 64%, rgb(160 255 140 / 0) 66%),
+    radial-gradient(ellipse 70% 30% at 12% 112%, #2f8a14 0, #1b5e0a 58%, rgb(27 94 10 / 0) 59%),
+    radial-gradient(ellipse 80% 24% at 78% 116%, #3c9e1c 0, #20680d 60%, rgb(32 104 13 / 0) 61%),
+    radial-gradient(circle 520px at 88% 0%, rgb(120 220 110 / .30) 0, rgb(120 220 110 / 0) 70%),
+    radial-gradient(ellipse 380px 90px at 24% 16%, rgb(255 255 255 / .07) 0, rgb(255 255 255 / 0) 72%),
+    linear-gradient(180deg, #030604 0, #07120a 40%, #0c2410 75%, #123a14 100%);
+}
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="header"]) #header { box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 3px 14px rgb(0 0 0 / .6) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="header"]) :is(#header :is(a, span, div, b, strong, small)),
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) :is(a, span, b, strong, h2),
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] :is(#stranka :is(h1, h2, h3)) { text-shadow: 0 1px 2px rgb(0 0 0 / .85); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { background-image: linear-gradient(180deg, rgb(40 46 42 / .92), rgb(12 15 13 / .92)) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] #stranka main { background-color: rgb(0 0 0 / .18) !important; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 10px 28px rgb(0 0 0 / .45); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom-color: #000000 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: linear-gradient(180deg, rgb(255 255 255 / .06) 0, rgb(255 255 255 / 0) 40%) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr { background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / .55) 0, rgb(255 255 255 / 0) 45%), radial-gradient(circle at 50% 100%, #3f4a43 0, #151916 75%) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background-image: linear-gradient(180deg, #2b302d 0, #151816 100%) !important; border-color: #000000 !important; color: #eaf6ea !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background-color: rgb(95 210 58 / .12) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="forms"]) fieldset { background: rgb(14 20 16 / .74) !important; border-color: rgb(255 255 255 / .14) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) svg { stroke: #eaf6ea !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)) { background-image: linear-gradient(180deg, #0b0e0c 0, #1a1f1c 100%) !important; color: #eaf6ea !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)):focus { border-color: #5fd23a !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] #ap-ctl .ap-ctl-btn { border-color: #000000 !important; box-shadow: inset 0 -3px 5px rgb(0 0 0 / .5), 0 2px 5px rgb(0 0 0 / .6) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] ::selection { background: #5fd23a; color: #0d2a06; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { color: var(--button-fg) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 1px 3px rgb(0 0 0 / .6) !important; text-shadow: 0 1px 1px rgb(0 0 0 / .8); }
+/* The green glass keeps dark text, so its highlight stays light. */
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) :is(input[type="submit"]:not(.ap-ui *), #menitko :is(input[type="button"], input[type="submit"], button)) { color: #0d2a06 !important; text-shadow: 0 1px 0 rgb(255 255 255 / .45); }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,

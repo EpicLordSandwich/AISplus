@@ -593,9 +593,9 @@
 
   function renderBackground() {
     const c = AP.compute(S);
-    // Fun themes paint their own background and skinless ones leave AIS's page alone, so the
-    // option only exists for the general themes.
-    $('bgCard').hidden = c.fun || c.skinless;
+    // Most fun themes paint their own background and skinless ones leave AIS's page alone, so the
+    // option exists for the general themes and the glass fun themes built to sit on a picture.
+    $('bgCard').hidden = !c.allowsWallpaper;
     let any = false;
     for (const mode of BG_MODES) {
       const bg = P.background[mode];

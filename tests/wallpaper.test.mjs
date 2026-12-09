@@ -52,8 +52,8 @@ test('each mode reads its own slot', () => {
   assert.deepEqual(seen, ['dark']);
 });
 
-test('fun and skinless themes never switch', () => {
-  for (const th of ['crt', 'console06', 'none']) {
+test('fixed-mode and skinless themes never switch', () => {
+  for (const th of ['crt', 'console06', 'frosted', 'none']) {
     const c = AP.computeWithWallpaper(S(th, 'light'), () => slot('#000000', '#ffffff'));
     assert.ok(!c.wallpaperFlipped, th);
   }
@@ -63,4 +63,19 @@ test('no picture or no measurements leaves the theme alone', () => {
   const c = AP.computeWithWallpaper(S('classic', 'light'), () => ({ dataUrl: IMG, dim: 0, tint: '', stats: null }));
   assert.equal(c.mode, 'light');
   assert.equal(c.wallpaperContrast, null);
+});
+
+test('wallpapers go to general themes and the glass fun themes only', () => {
+  const allowed = (th) => AP.compute(S(th, 'light')).allowsWallpaper;
+  for (const th of ['classic', 'minimal', 'cloudcity', 'frosted']) assert.ok(allowed(th), th);
+  for (const th of ['none', 'nostalgia', 'crt', 'console06', 'osy', 'retro95']) assert.ok(!allowed(th), th);
+});
+
+test('Cloud City has both modes and a dark picture switches it to Dark Aero', () => {
+  assert.equal(AP.compute(S('cloudcity', 'dark')).mode, 'dark');
+  assert.equal(AP.compute(S('cloudcity', 'dark')).fixedMode, false);
+  assert.equal(AP.compute(S('frosted', 'dark')).fixedMode, true);
+  const c = AP.computeWithWallpaper(S('cloudcity', 'light'), () => slot('#050505', '#2a2a2a'));
+  assert.equal(c.mode, 'dark');
+  assert.equal(c.wallpaperFlipped, true);
 });

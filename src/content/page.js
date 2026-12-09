@@ -3,7 +3,7 @@
 //   data-ap          restyle AIS (absent = AIS keeps its own look)
 //   data-ap-ui       AIS+ features and their own UI are active
 //   data-ap-theme, data-ap-mode, data-ap-skin, data-ap-skip, data-ap-v-<component>, …
-//   data-ap-bg        a custom background image is active (non-fun, non-skinless themes only;
+//   data-ap-bg        a custom background image is active (general themes and glass fun themes;
 //                     one picture per mode, the palette follows the picture's contrast)
 //   data-ap-bg-glass  with that background, cards and panels let it show through
 (function () {
@@ -82,17 +82,19 @@
     for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
     const vars = Object.assign({}, computed.vars);
     if (computed.font) vars['--font'] = computed.font;
-    // A custom wallpaper only makes sense where AIS+ owns the page background: fun themes already
-    // paint their own (Cloud City's sky, OS Y's stripes, …) and skinless/retro themes leave AIS's
-    // own page alone on purpose.
+    // A custom wallpaper only makes sense where AIS+ owns the page background: most fun themes
+    // paint their own (OS Y's stripes, …) and skinless/retro themes leave AIS's own page alone on
+    // purpose. The glass themes (Cloud City, Frosted) are built to sit on a picture and take one.
     // computed.wallpaper is the slot of the mode the user picked (see AP.computeWithWallpaper).
     const wall = computed.wallpaper;
-    if (restyle && !computed.fun && wall && wall.dataUrl) {
+    if (restyle && computed.allowsWallpaper && wall && wall.dataUrl) {
       attrs['data-ap-bg'] = '';
       vars['--ap-bg-image'] = `url("${wall.dataUrl}")`;
       vars['--ap-bg-dim'] = wall.dim + '%';
       // An empty tint means the theme's own page colour, so the default still reads as the theme.
-      vars['--ap-bg-tint'] = wall.tint || 'var(--page-bg)';
+      // --bg rather than --page-bg: the glass themes that take a wallpaper make their page
+      // transparent, which would leave nothing to tint with.
+      vars['--ap-bg-tint'] = wall.tint || 'var(--bg)';
       if (profile.background.glass) attrs['data-ap-bg-glass'] = glassLevel(profile.background.glassQuality);
     }
     return { attrs, vars, css: state.css };   // user CSS applies even without the AIS+ look

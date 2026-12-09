@@ -56,7 +56,7 @@
       light: P('#ffffff', '#e9f1f7', '#ffffff', '#dcebf5', '#b9d3e6', '#1c3347', '#4d687e', '#0a62a8', '#0e7fc0', '#0a62a8', '#7a5200', '#b3261e'),
     },
     frosted: {
-      name: 'Frosted Glass', tagline: 'Priesvitné sklo nad farebným pozadím', group: 'fun', radius: 22, mode: 'light',
+      name: 'Frosted Glass', tagline: 'Priesvitné sklo nad farebným pozadím', group: 'fun', radius: 22, mode: 'light', wallpaper: true,
       font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif',
       light: P('#eaeffa', '#eef2fb', '#ffffff', '#e2e8f6', '#c4cde6', '#141a33', '#4a5373', '#0a56c8', '#0a7aff', '#0a62b0', '#7a5200', '#b3261e'),
     },
@@ -92,9 +92,11 @@
       dark: P('#00007a', '#0000aa', '#0000b4', '#2c2cc8', '#55ffff', '#ffffff', '#d0d0ff', '#ffff55', '#55ffff', '#55ffff', '#ffff55', '#ff7777'),
     },
     cloudcity: {
-      name: 'Cloud City', tagline: 'Slnečné nebo, bubliny a lesklé sklo', group: 'fun', radius: 14, mode: 'light',
+      // The one fun theme with both modes: the dark one is Dark Aero (Aero Black glass).
+      name: 'Cloud City', tagline: 'Frutiger Aero: slnečné nebo a lesklé sklo, v tmavom režime Dark Aero', group: 'fun', radius: 14, wallpaper: true,
       font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif',
       light: P('#bfe6fb', '#e8f6ff', '#ffffff', '#d6edfb', '#7fb6dc', '#0b2b44', '#3d5f7a', '#0a56b0', '#1a78c8', '#0a62a8', '#7a5000', '#b3261e'),
+      dark: P('#0a0f0b', '#0c120e', '#141b16', '#1d2620', '#3a4a3e', '#eaf6ea', '#a9bcae', '#7ee07e', '#5fd23a', '#5ab0ff', '#ffc857', '#ff7a6b'),
     },
     bios: {
       name: 'BIOS', tagline: 'Lesklé čierne GUI s farebným podsvietením', group: 'fun', radius: 2, mode: 'dark',
@@ -232,6 +234,10 @@
       skinless: !!theme.skinless,
       retro: !!theme.retro,
       fun: theme.group === 'fun',
+      // Fun themes have a fixed mode, except the ones that come with both palettes.
+      fixedMode: !!theme.mode || !!theme.skinless,
+      // Where a custom wallpaper may go: the general themes and fun themes built for one.
+      allowsWallpaper: !theme.skinless && (theme.group !== 'fun' || !!theme.wallpaper),
       locked,
       font: (theme.skinless ? '' : s.custom.font) || theme.font || '',
       colorblind: s.ui.colorblind,
@@ -274,7 +280,7 @@
     base.wallpaper = slot && slot.dataUrl ? slot : null;
     const own = wallpaperContrast(base, slot);
     base.wallpaperContrast = own;
-    if (own == null || own >= WALLPAPER_MIN || base.fun || base.skinless) return base;
+    if (own == null || own >= WALLPAPER_MIN || !base.allowsWallpaper || base.fixedMode) return base;
     const other = compute(Object.assign({}, s, { mode: base.mode === 'dark' ? 'light' : 'dark' }));
     if (other.mode === base.mode) return base;   // a theme with a fixed mode has nothing to switch to
     const flipped = wallpaperContrast(other, slot);

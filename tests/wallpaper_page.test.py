@@ -35,6 +35,7 @@ CASES = [
     ('dark picture, light mode', {'theme': 'classic', 'mode': 'light'}, 'wall-dark', 'dark'),
     ('light picture, dark mode', {'theme': 'classic', 'mode': 'dark'}, 'wall-light', 'light'),
     ('light picture, light mode', {'theme': 'classic', 'mode': 'light'}, 'wall-light', 'light'),
+    ('Cloud City, dark picture, light mode', {'theme': 'cloudcity', 'mode': 'light'}, 'wall-dark', 'dark'),
 ]
 fails = []
 with sync_playwright() as p:
