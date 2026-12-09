@@ -15,7 +15,7 @@
   </header>
   <div class="banner support" id="supportBanner" hidden>
     <p>Baví ťa AIS+? Hviezda na GitHube je zadarmo a pomôže projektu najviac.</p>
-    <a class="support-go" href="https://github.com/EpicLordSandwich/AISplus" target="_blank" rel="noopener">Dať hviezdu</a>
+    <a class="support-go" href="https://github.com/EpicLordSandwich/BetterAIS" target="_blank" rel="noopener">Dať hviezdu</a>
     <button type="button" class="icon ghost" id="supportClose" aria-label="Skryť výzvu na podporu" title="Skryť">✕</button>
   </div>
   <p class="banner" id="demoBanner" hidden>Demo režim je zapnutý. Na stránkach AIS sa zobrazuje fiktívny profil.</p>
@@ -61,41 +61,71 @@
         <div id="store"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="bgCard">
         <h2>Vlastné pozadie</h2>
-        <p class="sub">Vlastný obrázok ako pozadie stránky, prekrytý farbou, aby zostal text čitateľný. Zobrazí sa len tebe. Pri fun témach a pri "Bez vzhľadu"/Nostalgii sa nepoužije, tam má pozadie na starosti téma samotná.</p>
-        <div class="avatar">
-          <img id="bgPreview" class="avatar-preview bg-preview" alt="Náhľad vlastného pozadia" hidden>
-          <div>
-            <div class="inline">
-              <button type="button" id="bgUpload" class="primary">Nahrať obrázok…</button>
-              <button type="button" id="bgRemove" class="ghost">Odstrániť pozadie</button>
-              <input type="file" id="bgFile" accept="image/*" hidden>
+        <p class="sub">Vlastný obrázok ako pozadie stránky, zvlášť pre svetlý a tmavý režim. Zobrazí sa len tebe. AIS+ skontroluje kontrast a keď by text na obrázku nebol čitateľný, prepne farby na opačnú paletu témy.</p>
+        <div class="bg-slots">
+          <section class="bg-slot" data-slot="light">
+            <h3>Svetlý režim</h3>
+            <div class="avatar">
+              <img id="bgPreview-light" class="avatar-preview bg-preview" alt="Náhľad pozadia pre svetlý režim" hidden>
+              <div>
+                <div class="inline">
+                  <button type="button" id="bgUpload-light" class="primary">Nahrať obrázok…</button>
+                  <button type="button" id="bgRemove-light" class="ghost">Odstrániť</button>
+                  <input type="file" id="bgFile-light" accept="image/*" hidden>
+                </div>
+              </div>
             </div>
-            <label class="field">Sýtosť prekrývajúcej farby <input type="range" id="bgDim" min="0" max="90" step="1" value="55"></label>
-            <div class="grid2" id="bgExtras" hidden>
+            <div id="bgExtras-light" hidden>
+              <label class="field">Sýtosť prekrývajúcej farby <input type="range" id="bgDim-light" min="0" max="90" step="1" value="55"></label>
               <label class="field">Prekrývajúca farba
                 <span class="inline">
-                  <input type="color" id="bgTint">
-                  <button type="button" id="bgTintReset" class="ghost small">Farba témy</button>
+                  <input type="color" id="bgTint-light">
+                  <button type="button" id="bgTintReset-light" class="ghost small">Farba témy</button>
                 </span>
               </label>
-              <div class="row wide">
-                <div class="info"><strong>Priehľadné karty a panely</strong><small>Pozadie presvitá cez karty, panely a rozvrh.</small></div>
-                <label class="switch"><input type="checkbox" id="bgGlass"><span>Zapnúť</span></label>
+            </div>
+            <p class="note" id="bgStatus-light" aria-live="polite"></p>
+          </section>
+          <section class="bg-slot" data-slot="dark">
+            <h3>Tmavý režim</h3>
+            <div class="avatar">
+              <img id="bgPreview-dark" class="avatar-preview bg-preview" alt="Náhľad pozadia pre tmavý režim" hidden>
+              <div>
+                <div class="inline">
+                  <button type="button" id="bgUpload-dark" class="primary">Nahrať obrázok…</button>
+                  <button type="button" id="bgRemove-dark" class="ghost">Odstrániť</button>
+                  <input type="file" id="bgFile-dark" accept="image/*" hidden>
+                </div>
               </div>
-              <label class="field wide" id="bgQualityRow">Náročnosť na výkon
-                <select id="bgGlassQuality">
-                  <option value="auto">Automaticky podľa zariadenia</option>
-                  <option value="low">Nízka, bez rozostrenia</option>
-                  <option value="medium">Stredná</option>
-                  <option value="high">Vysoká</option>
-                </select>
-                <small class="note">Rozostrenie za kartami je to drahé. Na staršom počítači zvoľ Nízku, vtedy ostane len priehľadnosť.</small>
+            </div>
+            <div id="bgExtras-dark" hidden>
+              <label class="field">Sýtosť prekrývajúcej farby <input type="range" id="bgDim-dark" min="0" max="90" step="1" value="55"></label>
+              <label class="field">Prekrývajúca farba
+                <span class="inline">
+                  <input type="color" id="bgTint-dark">
+                  <button type="button" id="bgTintReset-dark" class="ghost small">Farba témy</button>
+                </span>
               </label>
             </div>
-            <p class="note" id="bgStatus"></p>
+            <p class="note" id="bgStatus-dark" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="grid2" id="bgGlassBox" hidden>
+          <div class="row wide">
+            <div class="info"><strong>Priehľadné karty a panely</strong><small>Pozadie presvitá cez karty, panely a rozvrh.</small></div>
+            <label class="switch"><input type="checkbox" id="bgGlass"><span>Zapnúť</span></label>
           </div>
+          <label class="field wide" id="bgQualityRow">Náročnosť na výkon
+            <select id="bgGlassQuality">
+              <option value="auto">Automaticky podľa zariadenia</option>
+              <option value="low">Nízka, bez rozostrenia</option>
+              <option value="medium">Stredná</option>
+              <option value="high">Vysoká</option>
+            </select>
+            <small class="note">Rozostrenie za kartami je to drahé. Na staršom počítači zvoľ Nízku, vtedy ostane len priehľadnosť.</small>
+          </label>
         </div>
       </div>
     </section>

@@ -65,6 +65,8 @@
     else if (r.skipped.length) { banner.textContent = 'Niektoré položky sú príliš veľké na synchronizáciu a ostanú len v tomto prehliadači: ' + r.skipped.join(', ') + '.'; banner.hidden = false; }
     else banner.hidden = true;
     paintSelf();
+    // The contrast verdict depends on the theme, its colours and the mode.
+    renderBackground();
     if (o.render) o.render();
     if (!o.quiet) toast(r.ok ? 'Uložené' : 'Uloženie zlyhalo');
   }
@@ -459,6 +461,7 @@
   function renderAppearance() {
     renderMode();
     renderStore();
+    renderBackground();
     renderTweaks();
     renderComponentChoices();
     renderComponents();
@@ -569,30 +572,66 @@
   }
 
   /* ---------- custom page background ---------- */
-  function renderBackground() {
-    const bg = P.background;
-    const img = $('bgPreview');
-    const on = bg.mode === 'custom' && !!bg.dataUrl;
-    $('bgDim').value = bg.dim;
-    $('bgGlass').checked = bg.glass;
-    $('bgGlassQuality').value = bg.glassQuality;
-    $('bgQualityRow').hidden = !bg.glass;
-    // The colour input has no empty state, so with no tint picked it shows the theme's own page
-    // colour, which is what the wallpaper is actually tinted with.
-    $('bgTint').value = bg.tint || AP.compute(S).vars['--page-bg'] || '#ffffff';
-    $('bgTintReset').disabled = !bg.tint;
-    $('bgExtras').hidden = !on;
-    if (on) {
-      img.src = bg.dataUrl;
-      img.hidden = false;
-      $('bgStatus').textContent = 'Vlastný obrázok. Vo fun témach a pri "Bez vzhľadu"/Nostalgii sa nepoužije.';
-    } else {
-      img.hidden = true;
-      $('bgStatus').textContent = 'Žiadne vlastné pozadie.';
+  const BG_MODES = ['light', 'dark'];
+  const fmtRatio = (r) => r.toFixed(1).replace('.', ',') + ':1';
+
+  /** What the page will do with this slot's picture, in words. */
+  function bgVerdict(mode) {
+    const c = AP.computeWithWallpaper(Object.assign({}, S, { mode }), (m) => P.background[m]);
+    const r = c.wallpaperContrast;
+    if (r == null) return { text: 'Kontrast sa vyhodnotí po načítaní obrázka.', warn: false };
+    if (c.wallpaperFlipped) {
+      const to = c.mode === 'dark' ? 'svetlý text a tmavé karty' : 'tmavý text a svetlé karty';
+      return r >= AP.WALLPAPER_MIN
+        ? { text: 'Obrázok je na tento režim príliš ' + (c.mode === 'dark' ? 'tmavý' : 'svetlý') + ', použije sa ' + to + ' (kontrast ' + fmtRatio(r) + ').', warn: false }
+        : { text: 'Použije sa ' + to + ', ale text môže byť aj tak horšie čitateľný (kontrast ' + fmtRatio(r) + '). Zvýš sýtosť prekrývajúcej farby.', warn: true };
     }
+    return r >= AP.WALLPAPER_MIN
+      ? { text: 'Text je na tomto pozadí dobre čitateľný (kontrast ' + fmtRatio(r) + ').', warn: false }
+      : { text: 'Text môže byť horšie čitateľný (kontrast ' + fmtRatio(r) + '). Zvýš sýtosť prekrývajúcej farby.', warn: true };
+  }
+
+  function renderBackground() {
+    const c = AP.compute(S);
+    // Fun themes paint their own background and skinless ones leave AIS's page alone, so the
+    // option only exists for the general themes.
+    $('bgCard').hidden = c.fun || c.skinless;
+    let any = false;
+    for (const mode of BG_MODES) {
+      const bg = P.background[mode];
+      const on = !!bg.dataUrl;
+      any = any || on;
+      const img = $('bgPreview-' + mode);
+      $('bgDim-' + mode).value = bg.dim;
+      // The colour input has no empty state, so with no tint picked it shows the theme's own page
+      // colour, which is what the wallpaper is actually tinted with (after any palette switch).
+      $('bgTint-' + mode).value = bg.tint || AP.computeWithWallpaper(Object.assign({}, S, { mode }), (m) => P.background[m]).vars['--bg'] || '#ffffff';
+      $('bgTintReset-' + mode).disabled = !bg.tint;
+      $('bgRemove-' + mode).disabled = !on;
+      $('bgExtras-' + mode).hidden = !on;
+      const status = $('bgStatus-' + mode);
+      if (on) {
+        img.src = bg.dataUrl;
+        img.hidden = false;
+        const v = bgVerdict(mode);
+        status.textContent = v.text;
+        status.classList.toggle('warn', v.warn);
+      } else {
+        img.hidden = true;
+        status.textContent = 'Žiadne vlastné pozadie.';
+        status.classList.remove('warn');
+      }
+    }
+    $('bgGlass').checked = P.background.glass;
+    $('bgGlassQuality').value = P.background.glassQuality;
+    $('bgQualityRow').hidden = !P.background.glass;
+    $('bgGlassBox').hidden = !any;
   }
   function setBackground(patch) {
     return commitProfile({ background: Object.assign({}, P.background, patch) });
+  }
+  function setBackgroundSlot(mode, patch) {
+    return setBackground({ [mode]: Object.assign({}, P.background[mode], patch) });
   }
   /** Downscales to a sane wallpaper size before storing, same reasoning as the avatar crop:
       a full-resolution photo would bloat chrome.storage.local for no visible benefit. */
@@ -955,24 +994,27 @@
     $('avOriginal').addEventListener('click', () => commitProfile({ avatar: { mode: 'original' } }));
     bindCropper();
 
-    $('bgUpload').addEventListener('click', () => $('bgFile').click());
-    $('bgFile').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      if (!/^image\//.test(file.type)) { toast('Vyber obrázok'); return; }
-      if (file.size > 20 * 1024 * 1024) { toast('Obrázok je príliš veľký'); return; }
-      try {
-        const dataUrl = await encodeBackground(file);
-        await commitProfile({ background: { mode: 'custom', dataUrl, dim: P.background.dim } });
-      } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
-    });
-    // Removing the picture keeps the dim, tint and glass choices, so putting another one in
-    // doesn't mean setting all of it up again.
-    $('bgRemove').addEventListener('click', () => setBackground({ mode: 'off', dataUrl: '' }));
-    $('bgDim').addEventListener('input', debounce(() => setBackground({ dim: Number($('bgDim').value) }), 200));
-    $('bgTint').addEventListener('input', debounce(() => setBackground({ tint: $('bgTint').value }), 200));
-    $('bgTintReset').addEventListener('click', () => setBackground({ tint: '' }));
+    for (const mode of BG_MODES) {
+      $('bgUpload-' + mode).addEventListener('click', () => $('bgFile-' + mode).click());
+      $('bgFile-' + mode).addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { toast('Vyber obrázok'); return; }
+        if (file.size > 20 * 1024 * 1024) { toast('Obrázok je príliš veľký'); return; }
+        try {
+          const dataUrl = await encodeBackground(file);
+          const stats = await AP.imageStats(dataUrl);
+          await setBackgroundSlot(mode, { dataUrl, stats });
+        } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
+      });
+      // Removing the picture keeps the dim and tint, so putting another one in doesn't mean
+      // setting it all up again.
+      $('bgRemove-' + mode).addEventListener('click', () => setBackgroundSlot(mode, { dataUrl: '', stats: null }));
+      $('bgDim-' + mode).addEventListener('input', debounce(() => setBackgroundSlot(mode, { dim: Number($('bgDim-' + mode).value) }), 200));
+      $('bgTint-' + mode).addEventListener('input', debounce(() => setBackgroundSlot(mode, { tint: $('bgTint-' + mode).value }), 200));
+      $('bgTintReset-' + mode).addEventListener('click', () => setBackgroundSlot(mode, { tint: '' }));
+    }
     $('bgGlass').addEventListener('change', () => setBackground({ glass: $('bgGlass').checked }));
     $('bgGlassQuality').addEventListener('change', () => setBackground({ glassQuality: $('bgGlassQuality').value }));
 

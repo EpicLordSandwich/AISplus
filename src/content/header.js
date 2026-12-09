@@ -194,7 +194,8 @@
     }
     const mode = box.querySelector('[data-action="mode"]');
     mode.hidden = !page.restyle || page.computed.fun;
-    const dark = page.computed.mode === 'dark';
+    // The mode the user picked, not the palette: a wallpaper can switch the palette to the other one.
+    const dark = (page.computed.baseMode || page.computed.mode) === 'dark';
     const label = dark ? AP.t('modeLight') : AP.t('modeDark');
     if (mode.title !== label) {
       mode.title = label;

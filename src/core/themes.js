@@ -247,9 +247,68 @@
     };
   }
 
+  /* ---------- custom wallpaper ---------- */
+  const WALLPAPER_MIN = 4.5;
+
+  /** Text contrast of computed vars on a wallpaper slot: the tint laid over the darkest and the
+      brightest parts of the picture, whichever reads worse. Null when the picture is unmeasured. */
+  function wallpaperContrast(c, slot) {
+    if (!slot || !slot.dataUrl || !slot.stats) return null;
+    const tint = slot.tint || c.vars['--bg'];
+    const k = slot.dim / 100;
+    const text = c.vars['--text'];
+    return Math.min(contrastRatio(text, blend(slot.stats.lo, tint, k)), contrastRatio(text, blend(slot.stats.hi, tint, k)));
+  }
+
+  /**
+   * Which palette a wallpaper page should use. The slot belongs to the mode the user picked, and
+   * that mode's palette stays unless its text would not read on the picture: then the other mode's
+   * palette is used if it reads better, so a dark photo in light mode gets light text (and the
+   * theme's dark surfaces, since AIS tables sit right on the wallpaper and fields, buttons and
+   * menus all derive their colours from the same text tokens). Returns the computed theme.
+   */
+  function computeWithWallpaper(s, slotFor) {
+    const base = compute(s);
+    const slot = slotFor(base.mode);
+    base.baseMode = base.mode;
+    base.wallpaper = slot && slot.dataUrl ? slot : null;
+    const own = wallpaperContrast(base, slot);
+    base.wallpaperContrast = own;
+    if (own == null || own >= WALLPAPER_MIN || base.fun || base.skinless) return base;
+    const other = compute(Object.assign({}, s, { mode: base.mode === 'dark' ? 'light' : 'dark' }));
+    if (other.mode === base.mode) return base;   // a theme with a fixed mode has nothing to switch to
+    const flipped = wallpaperContrast(other, slot);
+    if (flipped <= own) return base;
+    return Object.assign(other, { baseMode: base.mode, wallpaper: slot, wallpaperContrast: flipped, wallpaperFlipped: true });
+  }
+
+  /** Measures a picture for wallpaperContrast(). Browser only (needs a canvas). */
+  async function imageStats(src) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const n = 48;
+    const canvas = document.createElement('canvas');
+    canvas.width = n;
+    canvas.height = n;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, n, n);
+    const d = ctx.getImageData(0, 0, n, n).data;
+    const px = [];
+    for (let i = 0; i < d.length; i += 4) {
+      const hex = rgbHex([d[i], d[i + 1], d[i + 2]]);
+      px.push({ rgb: [d[i], d[i + 1], d[i + 2]], l: luminance(hex) });
+    }
+    px.sort((a, b) => a.l - b.l);
+    const tenth = Math.max(1, Math.round(px.length / 10));
+    const avg = (list) => rgbHex([0, 1, 2].map((ch) => list.reduce((sum, p) => sum + p.rgb[ch], 0) / list.length));
+    return { lo: avg(px.slice(0, tenth)), hi: avg(px.slice(-tenth)) };
+  }
+
   Object.assign(AP, {
     P, PALETTE_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
     luminance, contrastRatio, onColor, blend, readable, pastelPalette,
     getTheme, resolveMode, compute,
+    WALLPAPER_MIN, wallpaperContrast, computeWithWallpaper, imageStats,
   });
 })(self);

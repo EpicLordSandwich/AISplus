@@ -3,7 +3,8 @@
 //   data-ap          restyle AIS (absent = AIS keeps its own look)
 //   data-ap-ui       AIS+ features and their own UI are active
 //   data-ap-theme, data-ap-mode, data-ap-skin, data-ap-skip, data-ap-v-<component>, …
-//   data-ap-bg        a custom background image is active (non-fun, non-skinless themes only)
+//   data-ap-bg        a custom background image is active (non-fun, non-skinless themes only;
+//                     one picture per mode, the palette follows the picture's contrast)
 //   data-ap-bg-glass  with that background, cards and panels let it show through
 (function () {
   'use strict';
@@ -84,12 +85,14 @@
     // A custom wallpaper only makes sense where AIS+ owns the page background: fun themes already
     // paint their own (Cloud City's sky, OS Y's stripes, …) and skinless/retro themes leave AIS's
     // own page alone on purpose.
-    if (restyle && !computed.fun && profile.background.mode === 'custom' && profile.background.dataUrl) {
+    // computed.wallpaper is the slot of the mode the user picked (see AP.computeWithWallpaper).
+    const wall = computed.wallpaper;
+    if (restyle && !computed.fun && wall && wall.dataUrl) {
       attrs['data-ap-bg'] = '';
-      vars['--ap-bg-image'] = `url("${profile.background.dataUrl}")`;
-      vars['--ap-bg-dim'] = profile.background.dim + '%';
+      vars['--ap-bg-image'] = `url("${wall.dataUrl}")`;
+      vars['--ap-bg-dim'] = wall.dim + '%';
       // An empty tint means the theme's own page colour, so the default still reads as the theme.
-      vars['--ap-bg-tint'] = profile.background.tint || 'var(--page-bg)';
+      vars['--ap-bg-tint'] = wall.tint || 'var(--page-bg)';
       if (profile.background.glass) attrs['data-ap-bg-glass'] = glassLevel(profile.background.glassQuality);
     }
     return { attrs, vars, css: state.css };   // user CSS applies even without the AIS+ look
@@ -196,7 +199,7 @@
     page.path = pagePath();
     const demoChanged = lastDemo !== null && lastDemo !== page.demo;
     lastDemo = page.demo;
-    page.computed = AP.compute(page.S);
+    page.computed = AP.computeWithWallpaper(page.S, (mode) => page.profile.background[mode]);
     const d = describe(page.S, page.profile, page.computed, page.path);
     paint(d);
     try { localStorage.setItem(BOOT_KEY, JSON.stringify(d)); } catch (e) { AP.debug('boot cache write', e); }

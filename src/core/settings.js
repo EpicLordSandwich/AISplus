@@ -303,7 +303,23 @@
     const crop = isObj(av.crop) ? { zoom: num(av.crop.zoom, 1, 4, 1), x: num(av.crop.x, -1, 1, 0), y: num(av.crop.y, -1, 1, 0) } : null;
     const isImage = (v) => typeof v === 'string' && /^data:image\//.test(v);
     const bgRaw = isObj(p.background) ? p.background : {};
-    const bgMode = oneOf(bgRaw.mode, ['off', 'custom'], 'off');
+    const isHex = (v) => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+    // One wallpaper per mode.
+    const bgSlot = (raw) => {
+      const r = isObj(raw) ? raw : {};
+      const dataUrl = isImage(r.dataUrl) ? r.dataUrl : '';
+      const st = isObj(r.stats) ? r.stats : null;
+      return {
+        dataUrl,
+        // null and '' would read as 0 through Number() and clamp instead of falling to the default.
+        dim: num(r.dim == null || r.dim === '' ? undefined : r.dim, 0, 90, 55),
+        // Empty means the theme's own page colour, which is what keeps text readable by default.
+        tint: isHex(r.tint) ? String(r.tint).toLowerCase() : '',
+        // Average colours of the darkest and the brightest tenth of the picture, measured when it
+        // is uploaded; the page picks its text colours against them.
+        stats: dataUrl && st && isHex(st.lo) && isHex(st.hi) ? { lo: st.lo.toLowerCase(), hi: st.hi.toLowerCase() } : null,
+      };
+    };
     return {
       nick: str(p.nick, 40).trim(),
       avatar: {
@@ -314,11 +330,8 @@
         crop: mode === 'custom' ? crop : null,
       },
       background: {
-        mode: bgMode,
-        dataUrl: bgMode === 'custom' && isImage(bgRaw.dataUrl) ? bgRaw.dataUrl : '',
-        dim: num(bgRaw.dim, 0, 90, 55),
-        // Empty means the theme's own page colour, which is what keeps text readable by default.
-        tint: /^#[0-9a-f]{6}$/i.test(String(bgRaw.tint || '')) ? String(bgRaw.tint).toLowerCase() : '',
+        light: bgSlot(bgRaw.light),
+        dark: bgSlot(bgRaw.dark),
         glass: bool(bgRaw.glass, false),
         // How hard the translucency is allowed to work the machine. The blur behind a surface is
         // repainted constantly and is what costs; 'low' drops it and keeps the transparency.
