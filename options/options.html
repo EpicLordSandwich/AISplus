@@ -63,7 +63,7 @@
 
       <div class="card" id="bgCard">
         <h2>Vlastné pozadie</h2>
-        <p class="sub">Vlastný obrázok ako pozadie stránky, zvlášť pre svetlý a tmavý režim. Zobrazí sa len tebe, vo všeobecných témach a v Cloud City a Frosted Glass. AIS+ skontroluje kontrast a keď by text na obrázku nebol čitateľný, prepne farby na opačnú paletu témy.</p>
+        <p class="sub">Vlastný obrázok ako pozadie stránky, zvlášť pre svetlý a tmavý režim. Zobrazí sa len tebe, vo všeobecných témach a v Cloud City a Frosted Glass. Pri každom obrázku uvidíš, ako dobre sa na ňom bude čítať text.</p>
         <div class="bg-slots">
           <section class="bg-slot" data-slot="light">
             <h3>Svetlý režim</h3>
@@ -87,6 +87,7 @@
               </label>
             </div>
             <p class="note" id="bgStatus-light" aria-live="polite"></p>
+            <button type="button" id="bgFix-light" class="ghost small" hidden></button>
           </section>
           <section class="bg-slot" data-slot="dark">
             <h3>Tmavý režim</h3>
@@ -110,6 +111,7 @@
               </label>
             </div>
             <p class="note" id="bgStatus-dark" aria-live="polite"></p>
+            <button type="button" id="bgFix-dark" class="ghost small" hidden></button>
           </section>
         </div>
         <div class="grid2" id="bgGlassBox" hidden>

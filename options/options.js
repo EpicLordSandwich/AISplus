@@ -668,20 +668,22 @@
   const BG_MODES = ['light', 'dark'];
   const fmtRatio = (r) => r.toFixed(1).replace('.', ',') + ':1';
 
-  /** What the page will do with this slot's picture, in words. */
+  /** How the text will read on this slot's picture, with the one change that would help. */
   function bgVerdict(mode) {
-    const c = AP.computeWithWallpaper(Object.assign({}, S, { mode }), (m) => P.background[m]);
-    const r = c.wallpaperContrast;
-    if (r == null) return { text: 'Kontrast sa vyhodnotí po načítaní obrázka.', warn: false };
-    if (c.wallpaperFlipped) {
-      const to = c.mode === 'dark' ? 'svetlý text a tmavé karty' : 'tmavý text a svetlé karty';
-      return r >= AP.WALLPAPER_MIN
-        ? { text: 'Obrázok je na tento režim príliš ' + (c.mode === 'dark' ? 'tmavý' : 'svetlý') + ', použije sa ' + to + ' (kontrast ' + fmtRatio(r) + ').', warn: false }
-        : { text: 'Použije sa ' + to + ', ale text môže byť aj tak horšie čitateľný (kontrast ' + fmtRatio(r) + '). Zvýš sýtosť prekrývajúcej farby.', warn: true };
+    const c = AP.compute(Object.assign({}, S, { mode }));
+    const a = AP.wallpaperAdvice(c, P.background[mode]);
+    if (!a) return { text: 'Kontrast sa vyhodnotí po načítaní obrázka.', fix: null };
+    if (a.ok) return { text: 'Text je na tomto pozadí dobre čitateľný (kontrast ' + fmtRatio(a.contrast) + ').', fix: null };
+    if (a.needDim != null) {
+      return {
+        text: 'Text bude dobre čitateľný od sýtosti ' + a.needDim + ' % (teraz kontrast ' + fmtRatio(a.contrast) + ').',
+        fix: { label: 'Nastaviť ' + a.needDim + ' %', patch: { dim: a.needDim } },
+      };
     }
-    return r >= AP.WALLPAPER_MIN
-      ? { text: 'Text je na tomto pozadí dobre čitateľný (kontrast ' + fmtRatio(r) + ').', warn: false }
-      : { text: 'Text môže byť horšie čitateľný (kontrast ' + fmtRatio(r) + '). Zvýš sýtosť prekrývajúcej farby.', warn: true };
+    return {
+      text: 'S touto prekrývajúcou farbou nebude text v tomto režime dobre čitateľný (kontrast ' + fmtRatio(a.contrast) + ').',
+      fix: a.tintOk ? null : { label: 'Použiť farbu témy', patch: { tint: '' } },
+    };
   }
 
   function renderBackground() {
@@ -697,22 +699,27 @@
       const img = $('bgPreview-' + mode);
       $('bgDim-' + mode).value = bg.dim;
       // The colour input has no empty state, so with no tint picked it shows the theme's own page
-      // colour, which is what the wallpaper is actually tinted with (after any palette switch).
-      $('bgTint-' + mode).value = bg.tint || AP.computeWithWallpaper(Object.assign({}, S, { mode }), (m) => P.background[m]).vars['--bg'] || '#ffffff';
+      // colour, which is what the wallpaper is actually tinted with.
+      $('bgTint-' + mode).value = bg.tint || AP.compute(Object.assign({}, S, { mode })).vars['--bg'] || '#ffffff';
       $('bgTintReset-' + mode).disabled = !bg.tint;
       $('bgRemove-' + mode).disabled = !on;
       $('bgExtras-' + mode).hidden = !on;
       const status = $('bgStatus-' + mode);
+      const fix = $('bgFix-' + mode);
       if (on) {
         img.src = bg.dataUrl;
         img.hidden = false;
         const v = bgVerdict(mode);
         status.textContent = v.text;
-        status.classList.toggle('warn', v.warn);
+        fix.hidden = !v.fix;
+        if (v.fix) {
+          fix.textContent = v.fix.label;
+          fix.onclick = () => setBackgroundSlot(mode, v.fix.patch);
+        }
       } else {
         img.hidden = true;
         status.textContent = 'Žiadne vlastné pozadie.';
-        status.classList.remove('warn');
+        fix.hidden = true;
       }
     }
     $('bgGlass').checked = P.background.glass;

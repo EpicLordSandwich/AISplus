@@ -315,9 +315,11 @@
         dim: num(r.dim == null || r.dim === '' ? undefined : r.dim, 0, 90, 55),
         // Empty means the theme's own page colour, which is what keeps text readable by default.
         tint: isHex(r.tint) ? String(r.tint).toLowerCase() : '',
-        // Average colours of the darkest and the brightest tenth of the picture, measured when it
-        // is uploaded; the page picks its text colours against them.
-        stats: dataUrl && st && isHex(st.lo) && isHex(st.hi) ? { lo: st.lo.toLowerCase(), hi: st.hi.toLowerCase() } : null,
+        // Average colour of the picture and of its darkest and brightest tenth, measured when it is
+        // uploaded; the settings page judges the text contrast against them.
+        stats: dataUrl && st && isHex(st.lo) && isHex(st.hi)
+          ? Object.assign({ lo: st.lo.toLowerCase(), hi: st.hi.toLowerCase() }, isHex(st.mean) ? { mean: st.mean.toLowerCase() } : {})
+          : null,
       };
     };
     return {

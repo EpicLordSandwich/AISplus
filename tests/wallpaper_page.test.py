@@ -1,4 +1,5 @@
-"""Content scripts on a fixture page: a wallpaper whose text would not read switches the palette.
+"""Content scripts on a fixture page: the wallpaper of the picked mode is shown with that mode's
+palette, and the settings page's advice holds: at the dim it names, the text reads.
 Usage: wallpaper_page.test.py [extension-root]  (defaults to the working copy)."""
 import base64, json, pathlib, sys
 from PIL import Image
@@ -23,6 +24,18 @@ def ratio(a, b):
     return (max(x, y) + .05) / (min(x, y) + .05)
 def hexrgb(h):
     h = h.strip().lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def average(png):
+    im = Image.open(png).convert('RGB').resize((48, 48))
+    px = list(im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata())
+    return tuple(sum(p[i] for p in px) / len(px) for i in range(3))
+def advised_dim(settings, slot):
+    import subprocess
+    js = ("const vm=require('vm'),fs=require('fs');const ctx={console};ctx.self=ctx;vm.createContext(ctx);"
+          "for(const f of ['src/core/ap.js','src/core/themes.js','src/core/components.js','src/core/settings.js'])vm.runInContext(fs.readFileSync(process.argv[1]+'/'+f,'utf8'),ctx);"
+          "const AP=ctx.AP;const a=AP.wallpaperAdvice(AP.compute(AP.normalize(JSON.parse(process.argv[2]))),JSON.parse(process.argv[3]));"
+          "console.log(JSON.stringify(a&&!a.ok?a.needDim:null));")
+    out = subprocess.run(['node', '-e', js, str(ROOT), json.dumps(settings), json.dumps(slot)], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
 def extremes(png):
     im = Image.open(png).convert('RGB').resize((48, 48))
     px = sorted(im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata(), key=lum)
@@ -32,10 +45,10 @@ def extremes(png):
 
 CASES = [
     # (name, settings, which picture, expected palette)
-    ('dark picture, light mode', {'theme': 'classic', 'mode': 'light'}, 'wall-dark', 'dark'),
-    ('light picture, dark mode', {'theme': 'classic', 'mode': 'dark'}, 'wall-light', 'light'),
+    ('dark picture, light mode', {'theme': 'classic', 'mode': 'light'}, 'wall-dark', 'light'),
+    ('light picture, dark mode', {'theme': 'classic', 'mode': 'dark'}, 'wall-light', 'dark'),
     ('light picture, light mode', {'theme': 'classic', 'mode': 'light'}, 'wall-light', 'light'),
-    ('Cloud City, dark picture, light mode', {'theme': 'cloudcity', 'mode': 'light'}, 'wall-dark', 'dark'),
+    ('Cloud City, dark picture, light mode', {'theme': 'cloudcity', 'mode': 'light'}, 'wall-dark', 'light'),
 ]
 fails = []
 with sync_playwright() as p:
@@ -45,8 +58,12 @@ with sync_playwright() as p:
         lo, hi = extremes(HERE / 'fixtures' / f'{pic}.png')
         hexc = lambda c: '#%02x%02x%02x' % tuple(round(v) for v in c)
         # The options page measures a picture on upload; the same measurement is stored here.
-        slot = {'dataUrl': data_url, 'dim': 20, 'stats': {'lo': hexc(lo), 'hi': hexc(hi)}}
+        mean = average(HERE / 'fixtures' / f'{pic}.png')
+        slot = {'dataUrl': data_url, 'dim': 20, 'stats': {'lo': hexc(lo), 'hi': hexc(hi), 'mean': hexc(mean)}}
         store = {'local': {'settings': settings, 'profile': {'background': {'light': slot, 'dark': slot}}}, 'sync': {}}
+        # The dim the settings page would offer for this picture.
+        need = advised_dim(settings, slot)
+        if need is not None: slot['dim'] = need
         tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
         html = f'''<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
@@ -67,7 +84,7 @@ with sync_playwright() as p:
         k = float(st['dim'].strip().rstrip('%') or 0) / 100
         tint = hexrgb(st['tint'])
         text = tuple(int(x) for x in st['text'][st['text'].index('(') + 1:-1].split(',')[:3])
-        worst = min(ratio(text, tuple(c + (t - c) * k for c, t in zip(px, tint))) for px in (lo, hi))
+        worst = ratio(text, tuple(c + (t - c) * k for c, t in zip(mean, tint)))
         why = []
         if not st['bg']: why.append('wallpaper not applied')
         if st['mode'] != want: why.append(f"palette {st['mode']}, expected {want}")

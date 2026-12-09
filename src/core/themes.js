@@ -253,42 +253,46 @@
     };
   }
 
-  /* ---------- custom wallpaper ---------- */
+  /* ---------- custom wallpaper ----------
+     The mode the user picked is always the mode the page shows; a wallpaper never swaps the
+     palette. Readability is advice for the settings page: how the theme's text reads on the
+     picture's average colour under the tint, and from which dim it reads well. */
   const WALLPAPER_MIN = 4.5;
+  const slotMean = (slot) => slot.stats.mean || blend(slot.stats.lo, slot.stats.hi, 0.5);
 
-  /** Text contrast of computed vars on a wallpaper slot: the tint laid over the darkest and the
-      brightest parts of the picture, whichever reads worse. Null when the picture is unmeasured. */
-  function wallpaperContrast(c, slot) {
+  /** Text contrast of computed vars on a wallpaper slot at the given dim (default: the slot's).
+      Null when the picture is unmeasured. */
+  function wallpaperContrast(c, slot, dim) {
     if (!slot || !slot.dataUrl || !slot.stats) return null;
     const tint = slot.tint || c.vars['--bg'];
-    const k = slot.dim / 100;
-    const text = c.vars['--text'];
-    return Math.min(contrastRatio(text, blend(slot.stats.lo, tint, k)), contrastRatio(text, blend(slot.stats.hi, tint, k)));
+    const k = (dim == null ? slot.dim : dim) / 100;
+    return contrastRatio(c.vars['--text'], blend(slotMean(slot), tint, k));
   }
 
-  /**
-   * Which palette a wallpaper page should use. The slot belongs to the mode the user picked, and
-   * that mode's palette stays unless its text would not read on the picture: then the other mode's
-   * palette is used if it reads better, so a dark photo in light mode gets light text (and the
-   * theme's dark surfaces, since AIS tables sit right on the wallpaper and fields, buttons and
-   * menus all derive their colours from the same text tokens). Returns the computed theme.
-   */
+  /** What the settings page tells the user about a slot: the contrast now, the lowest dim at
+      which the text reads well (null if no dim gets there with this tint), and whether the tint
+      itself suits the mode's text. */
+  function wallpaperAdvice(c, slot) {
+    const now = wallpaperContrast(c, slot);
+    if (now == null) return null;
+    let needDim = null;
+    for (let d = 0; d <= 90; d++) {
+      if (wallpaperContrast(c, slot, d) >= WALLPAPER_MIN) { needDim = d; break; }
+    }
+    const tintOk = contrastRatio(c.vars['--text'], slot.tint || c.vars['--bg']) >= WALLPAPER_MIN;
+    return { contrast: now, ok: now >= WALLPAPER_MIN, needDim, tintOk };
+  }
+
+  /** The computed theme with the wallpaper slot of its mode attached (null when there is none). */
   function computeWithWallpaper(s, slotFor) {
-    const base = compute(s);
-    const slot = slotFor(base.mode);
-    base.baseMode = base.mode;
-    base.wallpaper = slot && slot.dataUrl ? slot : null;
-    const own = wallpaperContrast(base, slot);
-    base.wallpaperContrast = own;
-    if (own == null || own >= WALLPAPER_MIN || !base.allowsWallpaper || base.fixedMode) return base;
-    const other = compute(Object.assign({}, s, { mode: base.mode === 'dark' ? 'light' : 'dark' }));
-    if (other.mode === base.mode) return base;   // a theme with a fixed mode has nothing to switch to
-    const flipped = wallpaperContrast(other, slot);
-    if (flipped <= own) return base;
-    return Object.assign(other, { baseMode: base.mode, wallpaper: slot, wallpaperContrast: flipped, wallpaperFlipped: true });
+    const c = compute(s);
+    const slot = slotFor(c.mode);
+    c.wallpaper = slot && slot.dataUrl ? slot : null;
+    return c;
   }
 
-  /** Measures a picture for wallpaperContrast(). Browser only (needs a canvas). */
+  /** Measures a picture for wallpaperContrast(): average colour and that of its darkest and
+      brightest tenth. Browser only (needs a canvas). */
   async function imageStats(src) {
     const img = new Image();
     img.src = src;
@@ -308,13 +312,13 @@
     px.sort((a, b) => a.l - b.l);
     const tenth = Math.max(1, Math.round(px.length / 10));
     const avg = (list) => rgbHex([0, 1, 2].map((ch) => list.reduce((sum, p) => sum + p.rgb[ch], 0) / list.length));
-    return { lo: avg(px.slice(0, tenth)), hi: avg(px.slice(-tenth)) };
+    return { lo: avg(px.slice(0, tenth)), hi: avg(px.slice(-tenth)), mean: avg(px) };
   }
 
   Object.assign(AP, {
     P, PALETTE_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
     luminance, contrastRatio, onColor, blend, readable, pastelPalette,
     getTheme, resolveMode, compute,
-    WALLPAPER_MIN, wallpaperContrast, computeWithWallpaper, imageStats,
+    WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats,
   });
 })(self);

@@ -23,27 +23,14 @@ test('slots are independent and null dim falls back to the default', () => {
 });
 
 const S = (theme, mode) => AP.normalize({ theme, mode });
-const slot = (lo, hi, dim = 20) => ({ dataUrl: IMG, dim, tint: '', stats: { lo, hi } });
+const slot = (lo, hi, dim = 20, tint = '') => ({ dataUrl: IMG, dim, tint, stats: { lo, hi } });
 
-test('a light picture in light mode keeps the light palette', () => {
-  const c = AP.computeWithWallpaper(S('classic', 'light'), () => slot('#d8d8d8', '#ffffff'));
-  assert.equal(c.mode, 'light');
-  assert.ok(!c.wallpaperFlipped);
-  assert.ok(c.wallpaperContrast >= AP.WALLPAPER_MIN);
-});
-
-test('a dark picture in light mode switches to the dark palette', () => {
-  const c = AP.computeWithWallpaper(S('classic', 'light'), () => slot('#050505', '#2a2a2a'));
-  assert.equal(c.mode, 'dark');
-  assert.equal(c.baseMode, 'light');
-  assert.equal(c.wallpaperFlipped, true);
-  assert.ok(c.wallpaperContrast >= AP.WALLPAPER_MIN, String(c.wallpaperContrast));
-});
-
-test('a bright picture in dark mode switches to the light palette', () => {
-  const c = AP.computeWithWallpaper(S('minimal', 'dark'), () => slot('#e0e0e0', '#ffffff'));
-  assert.equal(c.mode, 'light');
-  assert.equal(c.baseMode, 'dark');
+test('the picked mode is always the mode shown, whatever the picture', () => {
+  for (const [theme, mode, lo, hi] of [['classic', 'light', '#050505', '#2a2a2a'], ['minimal', 'dark', '#e0e0e0', '#ffffff'], ['cloudcity', 'light', '#000000', '#111111']]) {
+    const c = AP.computeWithWallpaper(S(theme, mode), () => slot(lo, hi));
+    assert.equal(c.mode, mode, theme);
+    assert.ok(c.wallpaper, theme);
+  }
 });
 
 test('each mode reads its own slot', () => {
@@ -52,17 +39,31 @@ test('each mode reads its own slot', () => {
   assert.deepEqual(seen, ['dark']);
 });
 
-test('fixed-mode and skinless themes never switch', () => {
-  for (const th of ['crt', 'console06', 'frosted', 'none']) {
-    const c = AP.computeWithWallpaper(S(th, 'light'), () => slot('#000000', '#ffffff'));
-    assert.ok(!c.wallpaperFlipped, th);
-  }
+test('advice: readable now, readable from some dim, or not with this tint', () => {
+  const light = AP.compute(S('classic', 'light'));
+  const bright = AP.wallpaperAdvice(light, slot('#d8d8d8', '#ffffff'));
+  assert.ok(bright.ok);
+  const dark = AP.wallpaperAdvice(light, slot('#050505', '#2a2a2a', 0));
+  assert.ok(!dark.ok);
+  assert.ok(dark.needDim > 0 && dark.needDim <= 90, String(dark.needDim));
+  assert.ok(AP.wallpaperContrast(light, slot('#050505', '#2a2a2a'), dark.needDim) >= AP.WALLPAPER_MIN);
+  assert.ok(AP.wallpaperContrast(light, slot('#050505', '#2a2a2a'), dark.needDim - 1) < AP.WALLPAPER_MIN);
+  // A white tint in dark mode: no dim helps, and the theme colour is the way out.
+  const white = AP.wallpaperAdvice(AP.compute(S('classic', 'dark')), slot('#d0c4dc', '#f8eefa', 40, '#ffffff'));
+  assert.equal(white.needDim, null);
+  assert.equal(white.tintOk, false);
 });
 
-test('no picture or no measurements leaves the theme alone', () => {
-  const c = AP.computeWithWallpaper(S('classic', 'light'), () => ({ dataUrl: IMG, dim: 0, tint: '', stats: null }));
-  assert.equal(c.mode, 'light');
-  assert.equal(c.wallpaperContrast, null);
+test('the average colour is used when it was measured', () => {
+  const c = AP.compute(S('classic', 'light'));
+  const s1 = slot('#000000', '#ffffff', 0);
+  const withMean = Object.assign({}, s1, { stats: { lo: '#000000', hi: '#ffffff', mean: '#f0f0f0' } });
+  assert.ok(AP.wallpaperContrast(c, withMean) > AP.wallpaperContrast(c, s1));
+});
+
+test('no picture or no measurements gives no advice', () => {
+  const c = AP.compute(S('classic', 'light'));
+  assert.equal(AP.wallpaperAdvice(c, { dataUrl: IMG, dim: 0, tint: '', stats: null }), null);
 });
 
 test('wallpapers go to general themes and the glass fun themes only', () => {
@@ -71,11 +72,8 @@ test('wallpapers go to general themes and the glass fun themes only', () => {
   for (const th of ['none', 'nostalgia', 'crt', 'console06', 'osy', 'retro95']) assert.ok(!allowed(th), th);
 });
 
-test('Cloud City has both modes and a dark picture switches it to Dark Aero', () => {
+test('Cloud City has both modes', () => {
   assert.equal(AP.compute(S('cloudcity', 'dark')).mode, 'dark');
   assert.equal(AP.compute(S('cloudcity', 'dark')).fixedMode, false);
   assert.equal(AP.compute(S('frosted', 'dark')).fixedMode, true);
-  const c = AP.computeWithWallpaper(S('cloudcity', 'light'), () => slot('#050505', '#2a2a2a'));
-  assert.equal(c.mode, 'dark');
-  assert.equal(c.wallpaperFlipped, true);
 });

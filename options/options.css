@@ -125,7 +125,7 @@ button.combo.recording { border-color: var(--accent); background: color-mix(in s
 .bg-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 12px; }
 .bg-slot { display: grid; gap: 10px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .bg-slot h3 { margin: 0; }
-.bg-slot .note.warn { color: var(--warn); }
+.bg-slot > button.small { justify-self: start; }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .icon-tile { display: grid; grid-template-columns: 48px 1fr; gap: 6px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .icon-tile img { width: 48px; height: 48px; object-fit: contain; grid-row: span 2; }
