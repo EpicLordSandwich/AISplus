@@ -1267,18 +1267,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1303,7 +1304,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -1393,18 +1398,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1429,7 +1435,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="frosted"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -1531,18 +1541,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1567,7 +1578,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -1663,18 +1678,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="crt"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="crt"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1699,7 +1715,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="crt"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -1779,18 +1799,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1815,7 +1836,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -1895,18 +1920,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -1931,7 +1957,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2005,18 +2035,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2041,7 +2072,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2128,18 +2163,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2164,7 +2200,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2254,18 +2294,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2290,7 +2331,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2369,18 +2414,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2405,7 +2451,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2519,18 +2569,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2555,7 +2606,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2659,18 +2714,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2695,7 +2751,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
@@ -2801,18 +2861,19 @@
   --ctl-border: var(--button-border);
   --ctl-radius: var(--button-radius);
   --sec-head-h: 30px;
-  --sec-icon: 22px;
+  --sec-icon: 24px;
 }
 
-/* Home-page sections get a window title bar. AIS writes the heading as an inline span and drops
-   the section icon on top of that row, absolutely placed in a left gutter the text is padded
-   clear of, so a bar can only span the card if the icon comes along: it is shrunk to title size
-   and parked inside the bar, which also frees the 70px gutter the text no longer needs. Each
-   theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head), from a gradient down to a single rule. */
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
   position: absolute !important;
-  inset: 0 0 auto 0;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
   display: flex !important;
   align-items: center;
   gap: 6px;
@@ -2837,7 +2898,11 @@
 /* The icon paints after the bar only if it wins the stacking order; both are positioned and the
    bar comes later in the DOM. */
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
-  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2) !important;
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
   left: 6px !important;
   width: var(--sec-icon) !important;
   height: var(--sec-icon) !important;
