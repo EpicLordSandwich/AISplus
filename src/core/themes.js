@@ -118,11 +118,6 @@
       name: 'Wave Menu', tagline: 'Svetelná vlna na pozadí, jej farba sa mení podľa mesiaca', group: 'fun', radius: 10, mode: 'dark', font: SYSTEM_FONT,
       dark: P('#000000', '#0a0f1e', '#121a2e', '#1b2540', '#33415f', '#f2f5ff', '#b4bfd9', '#9fd0ff', '#4da3ff', '#9fd0ff', '#ffd479', '#ff9a9a'),
     },
-    tiles: {
-      name: 'Dlaždice', tagline: 'Ploché farebné dlaždice a veľké biele písmo', group: 'fun', radius: 0, mode: 'dark',
-      font: '"Segoe UI", "Segoe UI Variable", system-ui, sans-serif',
-      dark: P('#111122', '#1b1b2f', '#26263f', '#30304d', '#45456a', '#ffffff', '#c5c5dc', '#9cc9ff', '#0a84ff', '#9cc9ff', '#ffc857', '#ff8a80'),
-    },
     blueprint: {
       name: 'Blueprint', tagline: 'Technický výkres: modrý milimetrový papier a biele čiary', group: 'fun', radius: 0, mode: 'dark', font: MONO,
       dark: P('#163d6d', '#1d4e89', '#215796', '#245a9a', '#9db8dc', '#ffffff', '#d3e2f5', '#ffe08a', '#ffd34d', '#cfe6ff', '#ffe08a', '#ffc4c4'),
