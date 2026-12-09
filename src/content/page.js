@@ -78,6 +78,8 @@
       'data-ap-layout': S.ui.layout,
       'data-ap-cb': computed.colorblind !== 'off' ? computed.colorblind : null,
       'data-ap-avatar': profile.demo ? 'custom' : profile.avatar.mode,
+      // Wave Menu takes its background colour from the month, like the console menu it comes from.
+      'data-ap-month': computed.theme === 'wavemenu' ? String(new Date().getMonth() + 1) : null,
     };
     for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
     const vars = Object.assign({}, computed.vars);

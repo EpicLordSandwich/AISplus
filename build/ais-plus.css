@@ -2940,3 +2940,575 @@
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="forms"]) fieldset { border: 1px solid var(--border) !important; border-top: 3px solid var(--border) !important; border-radius: 0 !important; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="tables"]) table:has(tr.zahlavi) td { border-left: 0 !important; border-right: 0 !important; }
 :root[data-ap][data-ap-theme="newspaper"] img.ap-avatar { border-radius: 0 !important; filter: grayscale(.85) contrast(1.05); }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="editor"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Editor – a code editor in either mode: cards are open files with a tab, their lists carry line
+   numbers and syntax colours, and a status bar runs along the bottom. */
+
+:root[data-ap][data-ap-theme="editor"] {
+  --ed-kw: #c586c0;
+  --ed-gutter: #858585;
+  --ed-status: #0066b8;
+  --card-radius: 0;
+  --card-shadow: none;
+  --card-border: var(--border);
+  --card-head-bg: var(--bg-0);
+  --card-head-fg: var(--text);
+  --header-border: var(--border);
+  --nav-bg: var(--bg-2);
+  --button-bg: var(--bg-3);
+  --button-fg: var(--text);
+  --button-border: var(--border);
+  --button-radius: 2px;
+  --field-radius: 2px;
+  --pressed-bg: var(--accent);
+  --pressed-fg: var(--on-accent);
+  --pressed-border: var(--accent);
+  --pressed-shadow: none;
+  --badge-bg: var(--accent);
+  --badge-fg: var(--on-accent);
+  --badge-radius: 10px;
+}
+:root[data-ap][data-ap-theme="editor"][data-ap-mode="light"] { --ed-kw: #af00db; --ed-gutter: #6e7781; }
+:root[data-ap][data-ap-theme="editor"] body { padding-bottom: 24px !important; }
+:root[data-ap][data-ap-theme="editor"] body::after {
+  content: "⎇ main   ✓ 0  ⚠ 0          AIS+   UTF-8   LF   Slovenčina";
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; pointer-events: none;
+  height: 22px; padding: 0 10px; overflow: hidden; white-space: pre;
+  font: 12px/22px var(--font-ui, system-ui), sans-serif;
+  background: var(--ed-status); color: #ffffff;
+}
+@media print { :root[data-ap][data-ap-theme="editor"] body::after { display: none; } }
+/* The card bar is a tab strip and the title its open tab. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { background: var(--bg-0) !important; border-bottom: 1px solid var(--border) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 0 1 auto !important; align-self: stretch; display: flex; align-items: center;
+  padding: 0 12px; background: var(--bg-2); border-top: 2px solid var(--accent); font-weight: 400 !important;
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b::after { content: ".ais"; color: var(--muted); }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) .ap-panel-head { box-shadow: inset 0 2px 0 var(--accent); }
+/* Lists read like source: a gutter with line numbers, monospace, bold entries as keywords. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul { counter-reset: ap-line; list-style: none !important; padding-left: 8px !important; font-family: var(--font-mono) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li { counter-increment: ap-line; list-style: none !important; position: relative; padding-left: 3.4ch; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li::before {
+  /* In a gutter of its own, so a long entry wraps under itself and not under the number; the
+     item's own display is left to AIS, which hides the extra items of a folded card. */
+  content: counter(ap-line); position: absolute; left: 0; width: 2ch; text-align: right; color: var(--ed-gutter);
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a b { color: var(--ed-kw) !important; font-weight: 400 !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background: var(--bg-0) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="editor"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background: var(--bg-3) !important; border: 1px solid var(--border) !important; border-radius: 2px !important; box-shadow: none !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="editor"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background: color-mix(in srgb, var(--accent) 18%, var(--bg-3)) !important; }
+/* The AIS+ button rule above carries an id through its :is(), so the primary button needs one too. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *), :root[data-ap][data-ap-theme="editor"] :is(.ap-ui .ap-btn-primary, #ap-ctl.ap-none) { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
+:root[data-ap][data-ap-theme="editor"] :is(a, button, input, select, textarea):focus-visible { outline: 1px solid var(--accent) !important; outline-offset: 0 !important; }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="wavemenu"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Wave Menu – the handheld console menu: a softly moving light ribbon over a background whose
+   colour follows the month (data-ap-month), glassy panels and glowing text. The ribbon only moves
+   when motion is welcome. */
+
+:root[data-ap][data-ap-theme="wavemenu"] {
+  --wv: #1a5592;
+  --page-bg: transparent;
+  --header-bg: transparent;
+  --header-fg: #ffffff;
+  --header-border: rgb(255 255 255 / .16);
+  --nav-bg: rgb(255 255 255 / .06);
+  --nav-fg: #f2f5ff;
+  --nav-border: rgb(255 255 255 / .12);
+  --card-bg: rgb(8 12 26 / .62);
+  --card-border: rgb(255 255 255 / .14);
+  --card-radius: 10px;
+  --card-shadow: 0 8px 30px rgb(0 0 0 / .35);
+  --card-head-bg: transparent;
+  --card-head-fg: #ffffff;
+  --popup-bg: rgb(12 18 36 / .97);
+  --popup-border: rgb(255 255 255 / .18);
+  --button-bg: rgb(255 255 255 / .08);
+  --button-fg: #f2f5ff;
+  --button-border: rgb(255 255 255 / .24);
+  --button-radius: 999px;
+  --field-bg: rgb(0 0 0 / .35);
+  --field-fg: #f2f5ff;
+  --field-border: rgb(255 255 255 / .28);
+  --field-radius: 6px;
+  --table-head-bg: rgb(255 255 255 / .08);
+  --pressed-bg: #ffffff;
+  --pressed-fg: #0a0f1e;
+  --pressed-border: #ffffff;
+  --pressed-shadow: 0 0 12px rgb(255 255 255 / .55);
+  --badge-bg: #ffffff;
+  --badge-fg: #0a0f1e;
+}
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="1"] { --wv: #4a5568; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="2"] { --wv: #7a5c14; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="3"] { --wv: #2f6b22; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="4"] { --wv: #86416a; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="5"] { --wv: #256b30; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="6"] { --wv: #5a3590; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="7"] { --wv: #156b6b; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="8"] { --wv: #1a5592; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="9"] { --wv: #22327a; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="10"] { --wv: #6e1b38; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="11"] { --wv: #5c3f22; }
+:root[data-ap][data-ap-theme="wavemenu"][data-ap-month="12"] { --wv: #7c1c1c; }
+:root[data-ap][data-ap-theme="wavemenu"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: radial-gradient(ellipse 130% 85% at 50% 115%, color-mix(in srgb, var(--wv) 80%, #ffffff) 0, var(--wv) 38%, color-mix(in srgb, var(--wv) 30%, #000000) 78%, #000000 100%);
+}
+:root[data-ap][data-ap-theme="wavemenu"]::after {
+  content: ""; position: fixed; top: 28%; left: 0; width: 200%; height: 52%; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 200 C 200 120 400 280 600 200 S 1000 120 1200 200 L 1200 250 C 1000 170 800 330 600 250 S 200 170 0 250 Z' fill='url(%23g)'/%3E%3Cpath d='M0 230 C 250 170 350 300 600 235 S 950 160 1200 230' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1.5'/%3E%3Cpath d='M0 215 C 220 150 420 290 600 212 S 980 140 1200 215' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 0 / 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ap][data-ap-theme="wavemenu"]::after { animation: ap-wave-drift 48s linear infinite; }
+}
+@keyframes ap-wave-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(8px); }
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-ap][data-ap-theme="wavemenu"] { --card-bg: #0e1529; --popup-bg: #0e1529; }
+  :root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
+}
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid rgb(255 255 255 / .12) !important; }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) :is(a, span, b, strong, h2),
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="header"]) :is(#header :is(a, span, div, b, strong, small)),
+:root[data-ap][data-ap-theme="wavemenu"] :is(#stranka :is(h1, h2, h3)) { text-shadow: 0 0 8px rgb(255 255 255 / .45), 0 1px 2px rgb(0 0 0 / .6); }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr { filter: drop-shadow(0 0 6px rgb(255 255 255 / .55)); }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="wavemenu"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { backdrop-filter: blur(6px); }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="wavemenu"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background: rgb(255 255 255 / .18) !important; box-shadow: 0 0 12px rgb(255 255 255 / .35) !important; }
+:root[data-ap][data-ap-theme="wavemenu"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { background: #ffffff !important; color: #0a0f1e !important; }
+:root[data-ap][data-ap-theme="wavemenu"] ::selection { background: rgb(255 255 255 / .85); color: #0a0f1e; }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="tiles"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Dlaždice – flat tiles on a dark start screen: every card is a solid colour tile with white text
+   and a white icon, panels get a coloured strip, and everything is square. */
+
+:root[data-ap][data-ap-theme="tiles"] {
+  --tile: #0063b1;
+  --header-bg: var(--bg);
+  --header-border: transparent;
+  --nav-bg: var(--bg);
+  --nav-border: transparent;
+  --card-radius: 0;
+  --card-shadow: none;
+  --card-border: transparent;
+  --card-head-bg: transparent;
+  --card-head-fg: #ffffff;
+  --popup-border: var(--border);
+  --button-bg: transparent;
+  --button-fg: #ffffff;
+  --button-border: rgb(255 255 255 / .65);
+  --button-radius: 0;
+  --field-bg: #ffffff;
+  --field-fg: #111111;
+  --field-border: #ffffff;
+  --field-radius: 0;
+  --table-head-bg: var(--bg-3);
+  --pressed-bg: #ffffff;
+  --pressed-fg: #1b1b2f;
+  --pressed-border: #ffffff;
+  --pressed-shadow: none;
+  --badge-bg: #ffffff;
+  --badge-fg: #1b1b2f;
+  --badge-radius: 0;
+}
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 1) { --tile: #0063b1; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 2) { --tile: #5c2d91; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 3) { --tile: #00703c; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 4) { --tile: #b91d47; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 5) { --tile: #b3401f; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 6) { --tile: #00788a; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 7) { --tile: #6b3fa0; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:nth-child(8n + 8) { --tile: #2d7d9a; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { background: var(--tile) !important; border: 0 !important; transition: outline-color .12s; outline: 2px solid transparent; outline-offset: -2px; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:is(:hover, :focus-within) { outline-color: rgb(255 255 255 / .7); }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { font-weight: 600 !important; letter-spacing: .01em; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky :is(.polozky ul li a, .polozky ul li a b, .polozky ul li) { color: #ffffff !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a:hover { background: rgb(255 255 255 / .16) !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li::marker { color: rgb(255 255 255 / .8); }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr svg:not(:has(image.ap-icon-img)) { filter: brightness(0) invert(1); }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) #vsechny-polozky :where(.menusectionsetup, .menusectionclose, .sekce-drive) svg { --uc-fill-inner: #ffffff !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) .ap-panel-head { background: #0063b1 !important; border-bottom: 0 !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) .ap-panel-head :is(a, b, strong, h2, .ap-panel-status) { color: #ffffff !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="cards"]) .ap-panel-head :is(.ap-icon-btn, .ap-btn) svg { stroke: #ffffff !important; }
+:root[data-ap][data-ap-theme="tiles"] :is(#stranka :is(h1, h2, h3)) { font-weight: 300 !important; letter-spacing: .01em; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="tiles"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background: rgb(255 255 255 / .14) !important; }
+:root[data-ap][data-ap-theme="tiles"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; }
+:root[data-ap][data-ap-theme="tiles"] :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #ffffff !important; outline-offset: 1px !important; }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="blueprint"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Blueprint – a technical drawing: blue grid paper, white line work, numbered drawing frames with
+   a double border, lettering in capitals and pencil-yellow links. */
+
+:root[data-ap][data-ap-theme="blueprint"] {
+  --bp: #1d4e89;
+  --bp-grid: rgb(255 255 255 / .07);
+  --bp-grid2: rgb(255 255 255 / .16);
+  --page-bg: transparent;
+  --header-bg: rgb(22 61 109 / .92);
+  --header-fg: #ffffff;
+  --header-border: #ffffff;
+  --nav-bg: transparent;
+  --nav-fg: #ffffff;
+  --nav-border: rgb(255 255 255 / .55);
+  --card-bg: rgb(29 78 137 / .86);
+  --card-border: #ffffff;
+  --card-radius: 0;
+  --card-shadow: none;
+  --card-head-bg: transparent;
+  --card-head-fg: #ffffff;
+  --popup-bg: var(--bp);
+  --popup-border: #ffffff;
+  --popup-shadow: none;
+  --button-bg: transparent;
+  --button-fg: #ffffff;
+  --button-border: #ffffff;
+  --button-radius: 0;
+  --field-bg: rgb(0 0 0 / .18);
+  --field-fg: #ffffff;
+  --field-border: rgb(255 255 255 / .75);
+  --field-radius: 0;
+  --table-head-bg: transparent;
+  --table-head-fg: #ffffff;
+  --table-border: rgb(255 255 255 / .45);
+  --pressed-bg: #ffffff;
+  --pressed-fg: #1d4e89;
+  --pressed-border: #ffffff;
+  --pressed-shadow: none;
+  --badge-bg: #ffd34d;
+  --badge-fg: #10294a;
+  --badge-radius: 0;
+}
+:root[data-ap][data-ap-theme="blueprint"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-color: var(--bp);
+  background-image:
+    linear-gradient(var(--bp-grid2) 1px, transparent 1px), linear-gradient(90deg, var(--bp-grid2) 1px, transparent 1px),
+    linear-gradient(var(--bp-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { border-bottom: 1px dashed rgb(255 255 255 / .6) !important; }
+/* Each card is a drawing sheet: a double frame and a numbered title block. */
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky { counter-reset: ap-sheet; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { counter-increment: ap-sheet; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border: 1px solid #ffffff !important; box-shadow: inset 0 0 0 3px var(--bp), inset 0 0 0 4px rgb(255 255 255 / .5) !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid #ffffff !important; text-transform: uppercase; letter-spacing: .08em; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b::before { content: counter(ap-sheet, decimal-leading-zero) " · "; opacity: .75; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr svg:not(:has(image.ap-icon-img)) { filter: brightness(0) invert(1); }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky :where(.menusectionsetup, .menusectionclose, .sekce-drive) svg { --uc-fill-inner: #ffffff !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a b { color: #ffffff !important; }
+:root[data-ap][data-ap-theme="blueprint"] :is(#stranka :is(h1, h2, h3)) { text-transform: uppercase; letter-spacing: .1em; font-weight: 600 !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border-bottom: 2px solid #ffffff !important; text-transform: uppercase; letter-spacing: .05em; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="blueprint"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background: rgb(255 255 255 / .14) !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { background: #ffffff !important; color: var(--bp) !important; }
+:root[data-ap][data-ap-theme="blueprint"] :is(a, button, input, select, textarea):focus-visible { outline: 1px dashed #ffffff !important; outline-offset: 2px !important; }
+:root[data-ap][data-ap-theme="blueprint"] ::selection { background: #ffd34d; color: #10294a; }

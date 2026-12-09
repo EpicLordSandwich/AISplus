@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 LAUNCH = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
 
 FIX = pathlib.Path(__file__).parent / 'fixtures' / 'home-cards.html'
-THEMES = ['console06', 'osy', 'crt', 'amber', 'green8', 'systemx', 'retro95',
+THEMES = ['console06', 'osy', 'crt', 'amber', 'green8', 'systemx', 'retro95', 'editor', 'wavemenu', 'tiles', 'blueprint',
           'bluepanel', 'cloudcity', 'bios', 'comic', 'newspaper']
 fails = []
 with sync_playwright() as p:
