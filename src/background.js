@@ -7,7 +7,7 @@ if (typeof importScripts === 'function') importScripts('core/ap.js', 'core/theme
   'use strict';
   const AP = self.AP;
 
-  const REPO = 'EpicLordSandwich/BetterAIS';
+  const REPO = 'EpicLordSandwich/AISplus';
   const UPDATE_KEY = 'update';
   const UPDATE_TTL = 6 * 60 * 60 * 1000;
 
