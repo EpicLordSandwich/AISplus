@@ -3139,6 +3139,21 @@
 :root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-pred .ap-sched-type { color: var(--syn-kw) !important; border-color: color-mix(in srgb, var(--syn-kw) 45%, transparent) !important; background: transparent !important; }
 :root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-cvic .ap-sched-type { color: var(--syn-type) !important; border-color: color-mix(in srgb, var(--syn-type) 45%, transparent) !important; background: transparent !important; }
 :root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-sched-dayname { color: var(--syn-kw) !important; }
+/* Ctrl+K is the editor's quick open: a narrow box at the top, a ">" before the query, matches in
+   the accent and the chosen row as the selection bar. */
+:root[data-ap][data-ap-theme="editor"] #ap-palette { top: 8px !important; width: min(600px, 92vw) !important; border-radius: 4px !important; background: var(--bg-2) !important; border: 1px solid var(--border) !important; box-shadow: 0 8px 24px rgb(0 0 0 / .35) !important; }
+:root[data-ap][data-ap-theme="editor"] #ap-palette > input { margin: 6px; width: calc(100% - 12px) !important; padding: 5px 8px 5px 22px !important; font-size: 13px !important; border: 1px solid var(--accent) !important; border-radius: 2px !important; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 1.5L6 5 2 8.5' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 8px 50% !important; }
+:root[data-ap][data-ap-theme="editor"] #ap-palette > ul { padding: 0 0 4px !important; }
+:root[data-ap][data-ap-theme="editor"] #ap-palette li[role="option"] { padding: 3px 10px !important; border-radius: 0 !important; font-size: 13px; }
+:root[data-ap][data-ap-theme="editor"] #ap-palette li[role="option"]:is([aria-selected="true"], :hover) { background: color-mix(in srgb, var(--accent) 28%, transparent) !important; outline: 1px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -1px; }
+:root[data-ap][data-ap-theme="editor"] #ap-palette .ap-pal-group { text-transform: none !important; letter-spacing: 0 !important; color: var(--accent) !important; border-top: 1px solid var(--border); padding-top: 6px !important; }
+/* Open files: only the one being worked in has the lit tab; the rest are dimmed, as inactive tabs. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { border-top-color: transparent !important; color: var(--muted) !important; transition: color .15s, border-color .15s; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal:is(:hover, :focus-within) .sekce-nadpis > b { border-top-color: var(--accent) !important; color: var(--text) !important; }
+/* A task past its date is an error in the code: the date gets the squiggle. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="apPanels"]) .ap-todo.overdue:not(.done) .ap-todo-due { text-decoration: underline wavy var(--crit); text-underline-offset: 3px; text-decoration-skip-ink: none; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { font-size: 12px; }
+:root[data-ap][data-ap-theme="editor"] { scrollbar-width: thin; }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
