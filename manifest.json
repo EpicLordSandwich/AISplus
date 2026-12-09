@@ -76,6 +76,7 @@
         "src/content/icons.js",
         "src/content/mail.js",
         "src/content/compose.js",
+        "src/content/preload.js",
         "src/content/todo.js",
         "src/content/pomodoro.js",
         "src/content/schedule-panel.js",

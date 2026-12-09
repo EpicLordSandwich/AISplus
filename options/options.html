@@ -333,7 +333,7 @@
       </div>
       <div class="card" id="iconsCard">
         <h2>Ikony kariet</h2>
-        <p class="sub">Vlastný obrázok namiesto ikony karty na domovskej stránke. Platí vo všetkých témach. PNG, JPEG alebo SVG, najviac 1 MB. Obrázok sa zmenší na 128 × 128 px.</p>
+        <p class="sub">Vlastný obrázok namiesto ikony karty na domovskej stránke. Platí vo všetkých témach. PNG, JPEG alebo SVG, najviac 1 MB. Obrázok sa zmenší na 128 × 128 px. Použi obrázok s priehľadným pozadím (PNG alebo SVG), inak bude okolo ikony viditeľný farebný štvorec.</p>
         <div id="iconGrid" class="icon-grid"></div>
         <p class="note" id="iconsEmpty" hidden>Karty sa tu zobrazia po návšteve domovskej stránky AIS.</p>
         <input type="file" id="iconFile" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" hidden>
@@ -511,6 +511,20 @@
         <details>
           <summary>Nekopíruje AIS, len ho prekresľuje</summary>
           <p>AIS+ nie je náhrada AIS a neobsahuje jeho kód ani obsah. Beží až v tvojom prehliadači, nad stránkou, ktorú ti AIS normálne pošle, a mení jej vzhľad. Všetko, čo vidíš, prichádza stále z <code>is.stuba.sk</code> a cez tvoje vlastné prihlásenie.</p>
+        </details>
+        <details>
+          <summary>Tvoje dáta zostávajú u teba</summary>
+          <p>Nastavenia, úlohy, fotky pozadia, ikony a profil sú uložené v tvojom prehliadači. AIS+ nemá vlastný server, nezbiera štatistiky ani nezobrazuje reklamy. Nič z toho neposielam nikam.</p>
+          <p>Mimo AIS komunikuje doplnok len v dvoch prípadoch: ak si zapneš kontrolu aktualizácií, opýta sa GitHubu, či vyšla nová verzia (bez akýchkoľvek údajov o tebe), a ak si profilovú fotku nastavil adresou, načíta sa z tej adresy, takže jej prevádzkovateľ vidí, že si ju otvoril. Ak máš zapnutú synchronizáciu Chromu, základné nastavenia sa prenášajú cez tvoj účet Google, fotky a ikony nie.</p>
+        </details>
+        <details>
+          <summary>Čo AIS+ robí na pozadí</summary>
+          <p>Na domovskej stránke AIS+ s tvojím prihlásením načíta tvoju poštu, rozvrh a úlohy, aby ti ukázal náhľad. Zostávajú len v tvojom prehliadači. Podobne si prehliadač vopred pripraví stránku dokumentového servera, aby sa po kliknutí otvorila hneď. Je to ako keby si ju otvoril sám, len bez čakania, a nič sa tým nikam neposiela.</p>
+        </details>
+        <details>
+          <summary>Vlastné témy, CSS a obrázky</summary>
+          <p>Téma alebo CSS môže meniť len vzhľad stránky, a AIS+ ho na to aj zúži. Aj tak importuj len to, čo si vytvoril sám alebo čomu veríš, a prečítaj si, čo vkladáš.</p>
+          <p>Obrázky, ktoré si nahráš (pozadie, ikony, profilovka), si vyberáš ty a zodpovedáš za ne ty. Použi vlastné alebo také, ktoré môžeš voľne používať. Postavy, loga a diela iných autorov bez ich súhlasu do vlastných tém ani do zdieľaných súborov nevkladaj.</p>
         </details>
         <details>
           <summary>Logá a názvy</summary>

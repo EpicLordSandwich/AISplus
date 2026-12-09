@@ -12,12 +12,12 @@
 
   /* ---------- helpers ---------- */
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = $('toast');
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms || 1800);
   }
   function debounce(fn, ms) {
     let timer = 0;
@@ -676,6 +676,7 @@
     if (dataUrl) icons[id] = dataUrl; else delete icons[id];
     return commitProfile({ icons });
   }
+  let opaqueIcon = false;   // set by encodeIcon: all four corners of the last icon were opaque
   async function encodeIcon(file) {
     let src = '';
     let blobUrl = '';
@@ -704,6 +705,9 @@
       const ctx = c.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, (ICON_SIZE - iw * k) / 2, (ICON_SIZE - ih * k) / 2, iw * k, ih * k);
+      // Corner pixels tell whether the picture brings its own background.
+      const px = [[0, 0], [ICON_SIZE - 1, 0], [0, ICON_SIZE - 1], [ICON_SIZE - 1, ICON_SIZE - 1]].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3]);
+      opaqueIcon = px.every((a) => a > 250);
       return c.toDataURL('image/png');
     } finally {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
@@ -718,7 +722,10 @@
     const svgByName = /\.svg$/i.test(file.name);
     if (!ICON_TYPES.test(file.type) && !svgByName) { toast('Ikona musí byť PNG, JPEG alebo SVG'); return; }
     if (file.size > ICON_MAX) { toast('Ikona môže mať najviac 1 MB'); return; }
-    try { await setIcon(id, await encodeIcon(file)); } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
+    try {
+      await setIcon(id, await encodeIcon(file));
+      if (opaqueIcon) toast('Ikona nemá priehľadné pozadie, preto okolo nej bude viditeľný štvorec. Lepšie je PNG alebo SVG s priehľadným pozadím.', 6000);
+    } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
   }
 
   /* ---------- custom page background ---------- */
