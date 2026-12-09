@@ -478,8 +478,21 @@
     $('scheduleDay').value = S.ui.scheduleDay;
     $('scheduleFormat').value = S.ui.scheduleFormat;
     $('scheduleGroups').value = S.ui.scheduleGroups;
+    renderCompose();
     renderLinks();
   }
+  function renderCompose() {
+    // An input being typed in keeps its own value; re-rendering it would move the caret.
+    if (document.activeElement !== $('composeGreeting')) $('composeGreeting').value = S.compose.greeting;
+    if (document.activeElement !== $('composeSignature')) $('composeSignature').value = S.compose.signature;
+    $('composeOnNew').checked = S.compose.onNew;
+    $('composeOnReply').checked = S.compose.onReply;
+  }
+  // The whole card is saved as one state, so quick edits in two fields cannot overwrite each other.
+  const saveCompose = debounce(() => commit({ compose: {
+    greeting: $('composeGreeting').value, signature: $('composeSignature').value,
+    onNew: $('composeOnNew').checked, onReply: $('composeOnReply').checked,
+  } }, { quiet: true }), 300);
 
   function setLinks(links, render) {
     return commit({ links }, { render: render === false ? null : renderLinks });
@@ -1169,6 +1182,8 @@
       $('bgTintReset-' + mode).addEventListener('click', () => setBackgroundSlot(mode, { tint: '' }));
     }
     $('iconFile').addEventListener('change', onIconFile);
+    for (const id of ['composeGreeting', 'composeSignature']) $(id).addEventListener('input', saveCompose);
+    for (const id of ['composeOnNew', 'composeOnReply']) $(id).addEventListener('change', saveCompose);
     $('bgGlass').addEventListener('change', () => setBackground({ glass: $('bgGlass').checked }));
     $('bgGlassQuality').addEventListener('change', () => setBackground({ glassQuality: $('bgGlassQuality').value }));
 

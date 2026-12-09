@@ -265,6 +265,25 @@
         </label>
       </div>
 
+      <div class="card" id="composeCard">
+        <h2>Hlavička a pätička správy</h2>
+        <p class="sub">Napíš si začiatok a koniec svojich e-mailov v AIS. Vložia sa do novej správy a pri odpovedi alebo preposlaní nad citovanú správu, kurzor ostane medzi nimi. Do rozpísanej správy, ktorá už nejaký text má, sa nevloží nič.</p>
+        <label class="field wide">Hlavička <small>napríklad oslovenie</small>
+          <textarea id="composeGreeting" rows="2" maxlength="600" placeholder="Dobrý deň,"></textarea>
+        </label>
+        <label class="field wide">Pätička <small>napríklad pozdrav a podpis</small>
+          <textarea id="composeSignature" rows="3" maxlength="600" placeholder="S pozdravom&#10;Jakub Bystrý"></textarea>
+        </label>
+        <div class="row">
+          <div class="info"><strong>Pri novej správe</strong></div>
+          <label class="switch"><input type="checkbox" id="composeOnNew"><span>Vložiť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Pri odpovedi a preposlaní</strong></div>
+          <label class="switch"><input type="checkbox" id="composeOnReply"><span>Vložiť</span></label>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Rozvrh</h2>
         <div class="grid2">

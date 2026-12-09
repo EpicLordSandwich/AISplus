@@ -153,6 +153,8 @@
     },
     // Minutes. Kept out of ui because they are the widget's own numbers, not its placement.
     pomodoro: { work: 25, brk: 5 },
+    // Greeting and signature put into an AIS mail being written; empty means nothing is added.
+    compose: { greeting: '', signature: '', onNew: true, onReply: true },
     links: PRESETS,
     keybinds: [
       { id: 'kb-palette', combo: 'Mod+K', action: 'palette' },
@@ -288,6 +290,11 @@
         work: num(isObj(s.pomodoro) ? s.pomodoro.work : undefined, 1, 120, DEFAULTS.pomodoro.work),
         brk: num(isObj(s.pomodoro) ? s.pomodoro.brk : undefined, 1, 60, DEFAULTS.pomodoro.brk),
       },
+      compose: (() => {
+        const c = isObj(s.compose) ? s.compose : {};
+        const text = (v) => str(v, 600).replace(/\r\n?/g, '\n');
+        return { greeting: text(c.greeting), signature: text(c.signature), onNew: bool(c.onNew, true), onReply: bool(c.onReply, true) };
+      })(),
       links,
       keybinds,
       disabledPages: Array.isArray(s.disabledPages)
