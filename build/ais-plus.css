@@ -3775,6 +3775,58 @@
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a { text-decoration: underline; text-underline-offset: 3px; }
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-title a { text-decoration: none; }
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li::marker { color: #8a939b; }
+/* Skeuo at night: the same hardware in graphite. The LED stays red; the main action turns into a
+   light aluminium key so it is still the one that stands out. */
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] {
+  --sk-key: linear-gradient(180deg, #3c4248 0, #2f3439 100%);
+  --sk-key-hover: linear-gradient(180deg, #454c53 0, #353a40 100%);
+  --sk-key-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 1px 1px rgb(0 0 0 / .45), 0 3px 6px rgb(0 0 0 / .35);
+  --sk-key-down: inset 0 2px 4px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(0 0 0 / .2);
+  --sk-dark: linear-gradient(180deg, #f4f6f7 0, #d7dbdf 100%);
+  --sk-led: #ff5a3c;
+  --sk-recess: inset 0 2px 4px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(0 0 0 / .25);
+  --header-fg: #e8eaec;
+  --header-border: #15181b;
+  --nav-bg: #25292d;
+  --nav-border: #15181b;
+  --card-bg: #2b2f34;
+  --card-border: #3b4147;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .45), 0 10px 24px rgb(0 0 0 / .35);
+  --card-head-fg: #e8eaec;
+  --popup-bg: #2b2f34;
+  --popup-border: #41474e;
+  --popup-shadow: 0 2px 4px rgb(0 0 0 / .4), 0 18px 40px rgb(0 0 0 / .5);
+  --button-bg: #33383e;
+  --button-fg: #e8eaec;
+  --button-border: #4a5057;
+  --field-bg: #24282c;
+  --field-border: #4a5057;
+  --table-head-bg: #30353a;
+  --pressed-bg: #262a2e;
+  --pressed-fg: #e8eaec;
+  --pressed-border: #15181b;
+  --badge-bg: #e8eaec;
+  --badge-fg: #1b1f23;
+  scrollbar-color: #4a5057 #1e2125;
+}
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]::before { background: radial-gradient(ellipse 90% 60% at 50% 0, #2a2e33 0, #1e2125 55%, #17191c 100%); }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="header"]) #header { background: linear-gradient(180deg, #33383d 0, #26292e 100%) !important; border-bottom-color: #15181b !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 8px rgb(0 0 0 / .4) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), 0 1px 0 rgb(255 255 255 / .04) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #31363b 0, #2a2e33 100%) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom-color: #1a1d20 !important; box-shadow: 0 1px 0 rgb(255 255 255 / .05); }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr { background: #24282c !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { border-color: #4a5057 !important; color: #e8eaec !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) svg { stroke: #e8eaec !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *), :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] :is(.ap-ui .ap-btn-primary, #ap-ctl.ap-none), :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], button) {
+  border-color: #aeb4ba !important; color: #1b1f23 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgb(0 0 0 / .4), 0 3px 6px rgb(0 0 0 / .35) !important;
+}
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { box-shadow: inset 0 -1px 0 #1a1d20, inset 0 1px 0 rgb(255 255 255 / .05) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a,
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a b,
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-title a { color: #e8eaec !important; text-decoration-color: rgb(255 90 60 / .7) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] ::selection { background: rgb(255 90 60 / .3); }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] img.ap-avatar { border-color: #2b2f34 !important; }
 :root[data-ap][data-ap-theme="skeuo"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
 :root[data-ap][data-ap-theme="skeuo"] img.ap-avatar { border: 3px solid #f7f8f9 !important; box-shadow: 0 1px 2px rgb(20 30 40 / .2), 0 4px 10px rgb(20 30 40 / .15); }
 @media (prefers-reduced-motion: reduce) { :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { transition: none; } }

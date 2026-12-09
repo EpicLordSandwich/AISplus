@@ -124,9 +124,11 @@
       light: P('#ff7a1a', '#f1f2f4', '#ffffff', '#f6f1ec', '#dcd6d0', '#241a12', '#6a5a4c', '#b84400', '#e65100', '#1d5fb8', '#8a5300', '#c0261c'),
     },
     skeuo: {
-      name: 'Skeuo', tagline: 'Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje', group: 'fun', radius: 10, mode: 'light',
+      // Both modes: white modules by day, graphite at night.
+      name: 'Skeuo', tagline: 'Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje', group: 'fun', radius: 10,
       font: '"SF Pro Text", "Segoe UI", "Helvetica Neue", system-ui, sans-serif',
       light: P('#e4e7ea', '#eceef0', '#f7f8f9', '#e2e5e8', '#c9ced3', '#23272b', '#555d65', '#b3311f', '#d9452b', '#1f5fa8', '#8a5300', '#b3261e'),
+      dark: P('#2a2e33', '#1e2125', '#2b2f34', '#33383e', '#41474e', '#e8eaec', '#a9b0b7', '#ff9a85', '#ff5a3c', '#86b6ff', '#ffc45c', '#ff8077'),
     },
     blueprint: {
       name: 'Blueprint', tagline: 'Technický výkres: modrý milimetrový papier a biele čiary', group: 'fun', radius: 0, mode: 'dark', font: MONO,
