@@ -123,6 +123,11 @@
       font: '"Frutiger", "Frutiger Linotype", "Segoe UI", "Myriad Pro", system-ui, sans-serif',
       light: P('#ff7a1a', '#f1f2f4', '#ffffff', '#f6f1ec', '#dcd6d0', '#241a12', '#6a5a4c', '#b84400', '#e65100', '#1d5fb8', '#8a5300', '#c0261c'),
     },
+    skeuo: {
+      name: 'Skeuo', tagline: 'Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje', group: 'fun', radius: 10, mode: 'light',
+      font: '"SF Pro Text", "Segoe UI", "Helvetica Neue", system-ui, sans-serif',
+      light: P('#e4e7ea', '#eceef0', '#f7f8f9', '#e2e5e8', '#c9ced3', '#23272b', '#555d65', '#b3311f', '#d9452b', '#1f5fa8', '#8a5300', '#b3261e'),
+    },
     blueprint: {
       name: 'Blueprint', tagline: 'Technický výkres: modrý milimetrový papier a biele čiary', group: 'fun', radius: 0, mode: 'dark', font: MONO,
       dark: P('#163d6d', '#1d4e89', '#215796', '#245a9a', '#9db8dc', '#ffffff', '#d3e2f5', '#ffe08a', '#ffd34d', '#cfe6ff', '#ffe08a', '#ffc4c4'),

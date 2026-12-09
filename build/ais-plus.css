@@ -3568,3 +3568,179 @@
 :root[data-ap][data-ap-theme="dorfic"] ::selection { background: #ffc08f; color: var(--do-ink); }
 :root[data-ap][data-ap-theme="dorfic"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
 :root[data-ap][data-ap-theme="dorfic"] img.ap-avatar { border: 2px solid #ffffff !important; box-shadow: 0 2px 6px rgb(150 60 0 / .35); }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="skeuo"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Skeuo – studio hardware: warm white modules on a light grey chassis, real shadows with an
+   offset and a soft blur, keys that rise and press in, recessed screens for fields, a lit LED on
+   whatever is switched on, and a dark anodised key for the main action. No leather, wood or
+   screws: the affordance is the point, not the costume. */
+
+:root[data-ap][data-ap-theme="skeuo"] {
+  --sk-key: linear-gradient(180deg, #ffffff 0, #f0f2f4 100%);
+  --sk-key-hover: linear-gradient(180deg, #ffffff 0, #e9ecef 100%);
+  --sk-key-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgb(20 30 40 / .10), 0 3px 6px rgb(20 30 40 / .12);
+  --sk-key-down: inset 0 2px 4px rgb(20 30 40 / .20), inset 0 0 0 1px rgb(20 30 40 / .04);
+  --sk-dark: linear-gradient(180deg, #424950 0, #262a2f 100%);
+  --sk-led: #d9452b;
+  --sk-recess: inset 0 2px 4px rgb(20 30 40 / .14), inset 0 0 0 1px rgb(20 30 40 / .03);
+  --header-fg: #23272b;
+  --header-border: #c9ced3;
+  --nav-bg: #e9ecef;
+  --nav-border: #d3d8dc;
+  --card-bg: #f7f8f9;
+  --card-border: #d5d9dd;
+  --card-radius: 16px;
+  --card-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgb(20 30 40 / .10), 0 10px 24px rgb(20 30 40 / .12);
+  --card-head-bg: transparent;
+  --card-head-fg: #23272b;
+  --popup-bg: #f7f8f9;
+  --popup-border: #cfd4d9;
+  --popup-shadow: 0 2px 4px rgb(20 30 40 / .10), 0 18px 40px rgb(20 30 40 / .22);
+  --button-bg: #f4f6f7;
+  --button-fg: #23272b;
+  --button-border: #c3c9cf;
+  --button-radius: 10px;
+  --field-bg: #eef0f2;
+  --field-border: #c3c9cf;
+  --field-radius: 8px;
+  --table-head-bg: #eef0f2;
+  --pressed-bg: #e6e9ec;
+  --pressed-fg: #23272b;
+  --pressed-border: #b9c0c7;
+  --pressed-shadow: var(--sk-key-down);
+  --badge-bg: #23272b;
+  --badge-fg: #ffffff;
+  scrollbar-color: #b9c0c7 #eceef0;
+  caret-color: var(--sk-led);
+  accent-color: var(--sk-led);
+}
+/* The chassis: a light grey that falls off a little toward the bottom, as under a desk lamp. */
+:root[data-ap][data-ap-theme="skeuo"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 90% 60% at 50% 0, #f4f5f6 0, #eceef0 55%, #e3e6e9 100%);
+}
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="header"]) #header {
+  background: linear-gradient(180deg, #f7f8f9 0, #e7eaed 100%) !important;
+  border-bottom: 1px solid #c9ced3 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgb(20 30 40 / .10) !important;
+}
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { box-shadow: inset 0 1px 2px rgb(20 30 40 / .08), 0 1px 0 #ffffff !important; }
+/* Modules: a lit top edge and a body shading down by a hair. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #fbfcfc 0, #f3f5f6 100%) !important; }
+/* The module's label strip, engraved: a dark line with a light line under it. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid #d5d9dd !important; box-shadow: 0 1px 0 #ffffff; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { font-weight: 600 !important; letter-spacing: .005em; }
+/* The icon sits in a round socket pressed into the module. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  box-sizing: border-box; padding: 3px; border-radius: 50%;
+  background: #e6e9ec !important; box-shadow: var(--sk-recess);
+}
+/* Keys. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background: var(--sk-key) !important; border: 1px solid #c3c9cf !important; color: #23272b !important; box-shadow: var(--sk-key-shadow) !important; transition: box-shadow .12s, transform .12s, background-color .12s; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background: var(--sk-key-hover) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):active, :root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):active { box-shadow: var(--sk-key-down) !important; transform: translateY(1px); }
+:root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) svg { stroke: #23272b !important; }
+/* A switched-on key stays pressed in, with its LED lit. */
+:root[data-ap][data-ap-theme="skeuo"] .ap-ui .ap-seg > button[aria-pressed="true"]::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; border-radius: 50%;
+  background: var(--sk-led); box-shadow: 0 0 0 1px rgb(120 20 10 / .35), 0 0 6px rgb(217 69 43 / .8);
+}
+/* The main action is the dark anodised key. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *), :root[data-ap][data-ap-theme="skeuo"] :is(.ap-ui .ap-btn-primary, #ap-ctl.ap-none), :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], button) {
+  background: var(--sk-dark) !important; border: 1px solid #1b1f23 !important; color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 1px 1px rgb(0 0 0 / .2), 0 3px 6px rgb(20 30 40 / .22) !important;
+}
+/* Fields and tables are screens set into the face. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)) { box-shadow: var(--sk-recess) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)):focus { border-color: var(--sk-led) !important; box-shadow: var(--sk-recess), 0 0 0 3px rgb(217 69 43 / .20) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { box-shadow: inset 0 -1px 0 #d5d9dd, inset 0 1px 0 #ffffff !important; }
+:root[data-ap][data-ap-theme="skeuo"] :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--sk-led) !important; outline-offset: 2px !important; }
+:root[data-ap][data-ap-theme="skeuo"] ::selection { background: rgb(217 69 43 / .22); color: inherit; }
+/* The signal red is kept for the LEDs, focus and selection: card links and panel titles are ink,
+   with the red only in the underline. */
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a,
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a b,
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-title a { color: #23272b !important; text-decoration-color: rgb(217 69 43 / .6) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a { text-decoration: underline; text-underline-offset: 3px; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-title a { text-decoration: none; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li::marker { color: #8a939b; }
+:root[data-ap][data-ap-theme="skeuo"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
+:root[data-ap][data-ap-theme="skeuo"] img.ap-avatar { border: 3px solid #f7f8f9 !important; box-shadow: 0 1px 2px rgb(20 30 40 / .2), 0 4px 10px rgb(20 30 40 / .15); }
+@media (prefers-reduced-motion: reduce) { :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="skeuo"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { transition: none; } }
