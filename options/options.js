@@ -760,21 +760,30 @@
   function setBackgroundSlot(mode, patch) {
     return setBackground({ [mode]: Object.assign({}, P.background[mode], patch) });
   }
-  /** Downscales to a sane wallpaper size before storing, same reasoning as the avatar crop:
-      a full-resolution photo would bloat chrome.storage.local for no visible benefit. */
+  /* A wallpaper is shown full screen, so it is kept at the sharpness of this screen: a picture that
+     already fits (and is not huge as a file) is stored exactly as it came, with no second
+     compression; a bigger one is scaled to the screen's real pixels, at least 1920 and at most
+     3840 on the long side, and encoded at high quality. */
+  const BG_KEEP_BYTES = 2.5 * 1024 * 1024;
   async function encodeBackground(file) {
     const raw = await readFile(file);
     const img = await loadImage(raw);
-    const max = 1920;
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const dpr = window.devicePixelRatio || 1;
+    const screenLong = Math.max(screen.width, screen.height) * dpr;
+    const target = Math.min(3840, Math.max(1920, Math.ceil(screenLong)));
+    const long = Math.max(img.naturalWidth, img.naturalHeight);
+    if (long <= target && file.size <= BG_KEEP_BYTES && /^data:image\/(jpeg|png|webp)/.test(raw)) return raw;
+    const k = Math.min(1, target / long);
     const c = el('canvas');
     c.width = Math.round(img.naturalWidth * k);
     c.height = Math.round(img.naturalHeight * k);
     const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    const webp = c.toDataURL('image/webp', 0.82);
-    return /^data:image\/webp/.test(webp) ? webp : c.toDataURL('image/jpeg', 0.85);
+    const webp = c.toDataURL('image/webp', 0.92);
+    return /^data:image\/webp/.test(webp) ? webp : c.toDataURL('image/jpeg', 0.92);
   }
+
 
   /* Crop editor. Static images are re-encoded to a 256 px square, so AIS shows exactly
      what the preview shows. Animated GIFs keep their bytes; only the focus point is stored. */

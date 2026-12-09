@@ -227,7 +227,11 @@
     page.computed = AP.computeWithWallpaper(page.S, (mode) => page.profile.background[mode]);
     const d = describe(page.S, page.profile, page.computed, page.path);
     paint(d);
-    try { localStorage.setItem(BOOT_KEY, JSON.stringify(d)); } catch (e) { AP.debug('boot cache write', e); }
+    // The boot cache lives in AIS's own localStorage (a few MB, shared with AIS), so the wallpaper
+    // stays out of it: the first paint shows the tint, the picture follows with the settings.
+    const boot = Object.assign({}, d, { vars: Object.assign({}, d.vars) });
+    delete boot.vars['--ap-bg-image'];
+    try { localStorage.setItem(BOOT_KEY, JSON.stringify(boot)); } catch (e) { AP.debug('boot cache write', e); }
     if (page.ready) { markSemantic(); runFeatures(demoChanged ? 'restart' : 'update'); }
   }
   page.apply = apply;

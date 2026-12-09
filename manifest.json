@@ -6,6 +6,7 @@
   "homepage_url": "https://github.com/EpicLordSandwich/AISplus",
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "activeTab"
   ],
   "action": {
