@@ -144,6 +144,7 @@
   // Elements with clearly colored inline backgrounds or text (status cells, warnings)
   // keep their AIS colors: the page reset skips .ap-keep.
   function markSemantic() {
+    syncSectionPadding();
     if (!page.restyle) return;
     for (const el of document.querySelectorAll('#stranka [bgcolor]:not(.ap-keep), #stranka [style*="color"]:not(.ap-keep), #stranka font[color]:not(.ap-keep)')) {
       const bg = el.style.backgroundColor || el.getAttribute('bgcolor') || '';
@@ -153,25 +154,40 @@
     if (AP.text.isGamePage(page.path)) {
       for (const el of document.querySelectorAll('#stranka main table, #stranka main table *')) el.classList.add('ap-keep');
     }
-    trimSectionPadding();
   }
 
-  /* AIS writes a literal "&nbsp;&nbsp;" between a section's heading and its list. While the
-     heading is an inline span that whitespace rides along on its line and never shows. A fun
-     theme lifts the heading into a title bar, taking it out of the flow, and the whitespace is
-     left behind as a line box of its own: a blank strip above every list, 36px of it.
-     Only whitespace-only nodes sitting directly between the heading and the list go, so any
-     real text AIS puts in a section is left alone. */
+  /* AIS writes a literal "&nbsp;&nbsp;" between a section's heading and its list. A fun theme
+     lifts the heading into a title bar, taking it out of the flow, and the whitespace is left
+     behind as a line box of its own: a blank strip above every list. So fun themes take it out.
+     Every other look needs it back: AIS's own layout uses that line to keep the list clear of
+     the heading, and the nodes would otherwise stay gone until a reload when the theme is
+     switched live. Removed nodes are kept with their heading and put back in order.
+     Only whitespace-only nodes sitting directly after the heading are touched, so any real text
+     AIS puts in a section is left alone. */
+  const trimmed = [];   // { head, nodes: [Text] }
+  function syncSectionPadding() {
+    if (page.restyle && page.computed && page.computed.fun) trimSectionPadding();
+    else restoreSectionPadding();
+  }
   function trimSectionPadding() {
     for (const box of document.querySelectorAll('#vsechny-polozky .polozky')) {
       const head = box.querySelector(':scope > .sekce-nadpis');
       if (!head) continue;
+      const nodes = [];
       let node = head.nextSibling;
       while (node && node.nodeType === 3 && !node.nodeValue.trim()) {
         const next = node.nextSibling;
         node.remove();
+        nodes.push(node);
         node = next;
       }
+      if (nodes.length) trimmed.push({ head, nodes });
+    }
+  }
+  function restoreSectionPadding() {
+    for (const { head, nodes } of trimmed.splice(0)) {
+      if (!head.isConnected) continue;
+      head.after(...nodes);
     }
   }
 
