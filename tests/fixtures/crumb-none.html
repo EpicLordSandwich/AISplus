@@ -1,0 +1,30 @@
+<!doctype html>
+<html data-ap-ui="" data-ap-theme="none" data-ap-mode="light" data-ap-skin="none">
+<head><meta charset="utf-8">
+<style>
+/* AIS's own breadcrumb bar (theme "Bez vzhľadu" leaves it alone). */
+body { margin: 0; font: 14px Arial, sans-serif; }
+nav[aria-label="breadcrumb"] { background: #831135; padding: 6px 12px; }
+nav[aria-label="breadcrumb"] ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+nav[aria-label="breadcrumb"] a, nav[aria-label="breadcrumb"] li { color: #ffffff; }
+</style>
+<link rel="stylesheet" href="../../build/ais-plus.css">
+<script src="../../src/core/ap.js"></script>
+<script src="../../src/core/themes.js"></script>
+<script src="../../src/core/components.js"></script>
+<script src="../../src/core/settings.js"></script>
+</head>
+<body>
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="#">⌂</a></li>
+  <li class="breadcrumb-item active"><span>Osobná administratíva</span></li>
+  <li class="breadcrumb-item ap-links ap-ui">
+    <a class="ap-link" href="#"><span class="ap-link-icon"><svg width="15" height="15"></svg></span><span>Pošta</span><span class="ap-count">18</span></a>
+    <a class="ap-link" href="#"><span class="ap-link-icon"><svg width="15" height="15"></svg></span><span>Dokumenty</span><span class="ap-count">33</span></a>
+  </li>
+</ol></nav>
+<script>
+  const vars = AP.compute(AP.normalize({ theme: 'none' })).vars;
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+</script>
+</body></html>

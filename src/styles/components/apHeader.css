@@ -30,3 +30,13 @@ $ li.ap-links a.ap-link .ap-count {
   border-radius: var(--badge-radius); background: var(--badge-bg) !important; color: var(--badge-fg) !important; font-size: 11px; font-weight: 700;
 }
 $ .ap-hidden-original { display: none !important; }
+
+/* With "Bez vzhľadu" the breadcrumb bar keeps AIS's own colour (a dark faculty colour), which the
+   chips know nothing about: the theme's link colour is the same burgundy as the bar and the soft
+   accent behind it all but vanishes. The chips bring their own light surface instead, so they
+   read on whatever colour the bar has; hover and the current page keep the accent fill. */
+$[data-ap-skin="none"] li.ap-links a.ap-link {
+  --link-chip-bg: #ffffff;
+  --link-chip-fg: var(--link);
+  --link-chip-border: rgb(0 0 0 / .18);
+}

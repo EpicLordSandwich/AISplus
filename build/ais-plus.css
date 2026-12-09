@@ -1080,6 +1080,16 @@
 }
 :root[data-ap-ui]:not([data-ap-skip~="apHeader"]) .ap-hidden-original { display: none !important; }
 
+/* With "Bez vzhľadu" the breadcrumb bar keeps AIS's own colour (a dark faculty colour), which the
+   chips know nothing about: the theme's link colour is the same burgundy as the bar and the soft
+   accent behind it all but vanishes. The chips bring their own light surface instead, so they
+   read on whatever colour the bar has; hover and the current page keep the accent fill. */
+:root[data-ap-ui][data-ap-skin="none"]:not([data-ap-skip~="apHeader"]) li.ap-links a.ap-link {
+  --link-chip-bg: #ffffff;
+  --link-chip-fg: var(--link);
+  --link-chip-border: rgb(0 0 0 / .18);
+}
+
 /* apOverlays – AIS+ command palette, prompt dialog, toast and element picker. */
 
 /* Command palette */
