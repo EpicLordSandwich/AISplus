@@ -1,0 +1,7 @@
+/* consents – .souhlasy_table on the user consents page. Pasted Word markup inside stays untouched. */
+
+$ .souhlasy_table { border-collapse: separate !important; border-spacing: 0 var(--space-2) !important; }
+$ .souhlasy_table .souhlas_nazev { color: var(--heading) !important; font-weight: 600; }
+$ .souhlasy_table .bunka_zelena { box-shadow: inset 4px 0 0 var(--ok); }
+$ .souhlasy_table .bunka_seda { box-shadow: inset 4px 0 0 var(--border-strong); }
+$ .souhlasy_table .souhlas_status_text { color: var(--muted) !important; }

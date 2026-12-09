@@ -1,0 +1,6 @@
+/* title – #titulek: page heading, subtitle (inline 11px) and separator. */
+
+$ #titulek h1 { color: var(--heading) !important; font-size: 1.5em; margin-bottom: var(--space-1); }
+$ #titulek > div[style*="font-size"] { color: var(--muted) !important; font-size: var(--text-sm) !important; }
+$ #titulek > div[style*="font-size"] b { color: var(--text) !important; }
+$ #titulek hr.uisseparator { margin-top: var(--space-3); }

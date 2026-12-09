@@ -1,0 +1,16 @@
+/* faculty – faculty picker (.vyber-fakult uses --fak-clr per faculty) and masonry boxes. */
+
+$ .vyber-fakult :where(a, div)[style*="--fak-clr"] {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-left: 4px solid var(--fak-clr, var(--accent)) !important;
+  border-radius: var(--radius) !important;
+}
+$ .uis-masonry-box {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--card-shadow);
+}
+$ .uis-masonry-box-title { color: var(--heading) !important; font-weight: 600; }
+$ .uis-masonry-box-issue { border-left: 4px solid var(--crit) !important; }

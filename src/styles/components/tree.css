@@ -1,0 +1,15 @@
+/* tree – folder trees (mail, document server), collapsible table rows, contact centre folders. */
+
+$ .tree .node-container { border-radius: var(--radius-sm); }
+$ .tree .node-container:hover { background: var(--surface-hover) !important; }
+$ tr.collapsible .collapsible_link_field { cursor: pointer; }
+$ tr.collapsible .uf-icon svg:not([style*="--uc-fill-inner"]) { --uc-fill-inner: var(--muted); }
+
+$ .kc-forms-selection { display: flex; gap: var(--space-4); }
+$ .kc-folders { min-width: 220px; }
+$ .kc-folder-name { padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; }
+$ .kc-folder-name:hover { background: var(--surface-hover) !important; }
+$ .kc-folder-name[data-selected="1"] { background: var(--accent-soft) !important; font-weight: 600; }
+$ .kc-divider { border-left: 1px solid var(--border) !important; }
+$ a.kc-form-name { display: flex; align-items: center; gap: var(--space-2); padding: 6px 10px; border-radius: var(--radius-sm); }
+$ a.kc-form-name:hover { background: var(--surface-hover) !important; text-decoration: none !important; }

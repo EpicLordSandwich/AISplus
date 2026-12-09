@@ -1,0 +1,4 @@
+/* checks – only the accent color changes. The browser keeps drawing the controls,
+   so custom switches built on checkboxes (label.switch > input + span.slider) keep working. */
+
+$ :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--accent); }

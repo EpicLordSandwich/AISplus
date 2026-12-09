@@ -1,0 +1,255 @@
+// AIS+ themes: palettes, color math and the computation of CSS variables.
+// A theme only supplies a palette (12 colors per mode) and a few metadata fields.
+// Everything visual is done by the shared component CSS; fun themes add a CSS
+// layer in src/styles/themes/<id>.css that overrides tokens and decoration.
+(function (g) {
+  'use strict';
+  const AP = g.AP;
+
+  // P(header, page, surface, raised, border, text, muted, link, accent, info, warn, crit)
+  const P = (bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit) =>
+    ({ bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit });
+  const PALETTE_KEYS = ['bg0', 'bg', 'bg2', 'bg3', 'border', 'text', 'muted', 'link', 'accent', 'info', 'warn', 'crit'];
+
+  const SYSTEM_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace';
+  const ROUND = 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", system-ui, sans-serif';
+
+  const THEMES = {
+    classic: {
+      name: 'Default', tagline: 'Teplé neutrálne tóny', group: 'general', radius: 12, font: '',
+      dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#3f74d9', '#5b9bf0', '#e0a73e', '#e8756c'),
+      light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1f5fbf', '#3f74d9', '#2e6ccb', '#966319', '#c53b30'),
+    },
+    minimal: {
+      name: 'Minimal (OLED)', tagline: 'Čiernobiela, OLED čierna, bez farebného akcentu', group: 'general', radius: 4, font: SYSTEM_FONT,
+      // warn was a muted gold (#d4a843/#8a6a20) that read as plain brown against an otherwise
+      // pure black/white, no-accent palette. A brighter, more saturated amber still reads as a
+      // warning color (and still clears contrast against #000/#fff) without looking muddy.
+      dark: P('#000000', '#000000', '#0a0a0a', '#141414', '#2a2a2a', '#f5f5f5', '#9a9a9a', '#cfcfcf', '#ffffff', '#b0b0b0', '#fbbf24', '#e83c43'),
+      light: P('#ffffff', '#f7f7f7', '#ffffff', '#efefef', '#dcdcdc', '#111111', '#666666', '#333333', '#111111', '#444444', '#b45309', '#c93a3a'),
+    },
+    highcontrast: {
+      name: 'Vysoký kontrast', tagline: 'Maximálny kontrast pre lepšiu čitateľnosť', group: 'general', radius: 4, font: SYSTEM_FONT,
+      dark: P('#000000', '#000000', '#0a0a0a', '#141414', '#ffffff', '#ffffff', '#ffffff', '#66ccff', '#66ccff', '#66ccff', '#ffcc00', '#ff6666'),
+      light: P('#ffffff', '#ffffff', '#f5f5f5', '#eaeaea', '#000000', '#000000', '#000000', '#0000cc', '#0000cc', '#0000cc', '#8a5a00', '#9d0006'),
+    },
+    pastel: {
+      name: 'Pastelová', tagline: 'Vyber farbu, zvyšok palety sa dopočíta', group: 'general', radius: 12, font: '',
+      dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#b596e2', '#b48ae8', '#5b9bf0', '#e0a73e', '#e8756c'),
+      light: P('#f5f0ff', '#f8f5ff', '#ffffff', '#e8e0ff', '#c4b0f0', '#1a103a', '#40306b', '#7050b0', '#8464c9', '#1d6fd0', '#8a5a00', '#b3261e'),
+    },
+    none: {
+      name: 'Bez vzhľadu', tagline: 'Pôvodný AIS, ostanú len funkcie AIS+', group: 'general', radius: 6, font: '', skinless: true,
+      light: P('#ffffff', '#ffffff', '#ffffff', '#f2f2f2', '#c8c8c8', '#222222', '#5e5e5e', '#831135', '#831135', '#1f5fbf', '#8a5a00', '#b3261e'),
+    },
+
+    nostalgia: {
+      // Replaces the AIS header with the old UIS one and leaves the rest of the page alone:
+      // skinless (no AIS+ look) + retro (no AIS+ panels either). Features keep running.
+      name: 'Nostalgia', tagline: 'Pôvodná hlavička starého UIS, zvyšok AIS bez zmien', group: 'fun', radius: 0, mode: 'light',
+      font: '', skinless: true, retro: true,
+      light: P('#831135', '#ffffff', '#ffffff', '#e4e4e4', '#b4b4b4', '#222222', '#5c5c5c', '#831135', '#831135', '#1f5fbf', '#8a5a00', '#b3261e'),
+    },
+    console06: {
+      name: "Console '06", tagline: 'Kanály s modrou žiarou a spodná lišta', group: 'fun', radius: 18, mode: 'light', font: ROUND,
+      light: P('#ffffff', '#e9f1f7', '#ffffff', '#dcebf5', '#b9d3e6', '#1c3347', '#4d687e', '#0a62a8', '#0e7fc0', '#0a62a8', '#7a5200', '#b3261e'),
+    },
+    frosted: {
+      name: 'Frosted Glass', tagline: 'Priesvitné sklo nad farebným pozadím', group: 'fun', radius: 22, mode: 'light',
+      font: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif',
+      light: P('#eaeffa', '#eef2fb', '#ffffff', '#e2e8f6', '#c4cde6', '#141a33', '#4a5373', '#0a56c8', '#0a7aff', '#0a62b0', '#7a5200', '#b3261e'),
+    },
+    osy: {
+      name: 'OS Y', tagline: 'Pásikové pozadie a lesklé pilulky', group: 'fun', radius: 6, mode: 'light',
+      font: '"Lucida Grande", "Lucida Sans Unicode", system-ui, sans-serif',
+      light: P('#dedede', '#ececec', '#ffffff', '#dcdcdc', '#a5a5a5', '#111111', '#555555', '#0a3fc0', '#2f7be0', '#0a5fb0', '#7a5200', '#b3261e'),
+    },
+    crt: {
+      name: 'CRT', tagline: 'Zelený fosforový terminál a jemné riadkovanie', group: 'fun', radius: 0, mode: 'dark', font: MONO,
+      dark: P('#000a00', '#000f00', '#001700', '#002200', '#00a000', '#33ff66', '#00d090', '#66ff99', '#00ff66', '#66ffaa', '#aaff88', '#ff7043'),
+    },
+    amber: {
+      name: 'Jantárový terminál', tagline: 'Jantár na čiernej a jemné riadkovanie', group: 'fun', radius: 0, mode: 'dark', font: MONO,
+      dark: P('#0a0700', '#0f0a00', '#171000', '#221800', '#6b4a00', '#ffb000', '#d09000', '#ffd24d', '#ffb000', '#ffcc66', '#ffdd88', '#ff7043'),
+    },
+    green8: {
+      name: '8-Bit Green', tagline: 'Štyri odtiene zelenej a pixelové tiene', group: 'fun', radius: 0, mode: 'light', font: MONO,
+      light: P('#8bac0f', '#9bbc0f', '#a8c716', '#8bac0f', '#0f380f', '#0f380f', '#173f17', '#0f380f', '#306230', '#0f380f', '#173f17', '#3a1a0f'),
+    },
+    systemx: {
+      name: 'System X', tagline: 'Modré okná a béžové tlačidlá', group: 'fun', radius: 4, mode: 'light',
+      font: 'Tahoma, "Segoe UI", Verdana, sans-serif',
+      light: P('#ece9d8', '#f5f4ea', '#ffffff', '#ece9d8', '#aca899', '#111111', '#4d4a3c', '#0033cc', '#316ac5', '#0a5bc4', '#8a5a00', '#b3261e'),
+    },
+    retro95: {
+      name: 'Retro 95', tagline: 'Sivé skosené okná a tmavomodrý titulok', group: 'fun', radius: 0, mode: 'light',
+      font: 'Tahoma, "Microsoft Sans Serif", Arial, sans-serif',
+      light: P('#c0c0c0', '#c0c0c0', '#d4d4d4', '#b4b4b4', '#808080', '#000000', '#2b2b2b', '#0000a8', '#000080', '#00508a', '#674700', '#a00000'),
+    },
+    bluepanel: {
+      name: 'Blue Panel', tagline: 'Modrý panel, tyrkysová lišta a dvojité rámy', group: 'fun', radius: 0, mode: 'dark', font: MONO,
+      dark: P('#00007a', '#0000aa', '#0000b4', '#2c2cc8', '#55ffff', '#ffffff', '#d0d0ff', '#ffff55', '#55ffff', '#55ffff', '#ffff55', '#ff7777'),
+    },
+    cloudcity: {
+      name: 'Cloud City', tagline: 'Slnečné nebo, bubliny a lesklé sklo', group: 'fun', radius: 14, mode: 'light',
+      font: '"Segoe UI", Frutiger, "Frutiger Linotype", "Myriad Pro", Calibri, system-ui, sans-serif',
+      light: P('#bfe6fb', '#e8f6ff', '#ffffff', '#d6edfb', '#7fb6dc', '#0b2b44', '#3d5f7a', '#0a56b0', '#1a78c8', '#0a62a8', '#7a5000', '#b3261e'),
+    },
+    bios: {
+      name: 'BIOS', tagline: 'Lesklé čierne GUI s farebným podsvietením', group: 'fun', radius: 2, mode: 'dark',
+      font: '"Segoe UI", Tahoma, Arial, sans-serif',
+      dark: P('#1a0609', '#08080a', '#101014', '#1b1b21', '#3a3a44', '#f2f2f4', '#a8a8b2', '#ff6b7a', '#e11d35', '#5ab0ff', '#ffb547', '#ff4d5e'),
+    },
+    comic: {
+      name: 'Comic Pop', tagline: 'Rastrové bodky, hrubé čierne linky a pestré farby', group: 'fun', radius: 0, mode: 'light',
+      font: '"Segoe UI", Tahoma, Arial, sans-serif',
+      light: P('#ffd23f', '#fff8e6', '#ffffff', '#ffe27a', '#141414', '#141414', '#4a4a4a', '#0b5fd6', '#d11a26', '#0b5fd6', '#9a6600', '#b8131d'),
+    },
+    newspaper: {
+      name: 'Noviny', tagline: 'Pätkové písmo, dvojité linky a krémový papier', group: 'fun', radius: 0, mode: 'light',
+      font: 'Georgia, "Times New Roman", serif',
+      light: P('#f1ead7', '#f7f1e1', '#fbf7ea', '#ebe3cb', '#3b3226', '#1b1710', '#544a3a', '#6b1a1a', '#8b1a1a', '#1d4e7a', '#7a4a00', '#9b1c1c'),
+    },
+  };
+  // Fun themes have a fixed mode; mirror the palette so lookups by either mode work.
+  for (const th of Object.values(THEMES)) {
+    if (th.mode) th[th.mode === 'light' ? 'dark' : 'light'] = th[th.mode];
+    if (th.skinless) th.dark = th.light;
+  }
+  const FUN_THEME_IDS = Object.keys(THEMES).filter((id) => THEMES[id].group === 'fun');
+
+  const FONTS = [
+    { label: 'Podľa témy', value: '' },
+    { label: 'Systémové', value: SYSTEM_FONT },
+    { label: 'Pätkové', value: 'Georgia, "Times New Roman", serif' },
+    { label: 'Neproporcionálne', value: MONO },
+  ];
+
+  /* ---------- color math ---------- */
+  const HEX = /^#[0-9a-f]{6}$/i;
+  function luminance(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    const [r, gr, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+  }
+  function contrastRatio(a, b) {
+    const x = luminance(a), y = luminance(b);
+    if (x == null || y == null) return null;
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  /** Black or white, whichever reads better on the given background. */
+  function onColor(hex) {
+    const l = luminance(hex);
+    if (l == null) return '#ffffff';
+    return contrastRatio('#000000', hex) >= contrastRatio('#ffffff', hex) ? '#000000' : '#ffffff';
+  }
+  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const rgbHex = (c) => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
+  const blend = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  /** Shifts fg toward black or white until it reaches the target contrast on bg. */
+  function readable(fg, bg, target) {
+    const towards = luminance(bg) > 0.18 ? '#000000' : '#ffffff';
+    for (let i = 0; i <= 20; i++) {
+      const candidate = blend(fg, towards, i / 20);
+      if (contrastRatio(candidate, bg) >= target) return candidate;
+    }
+    return towards;
+  }
+
+  function pastelPalette(hex, dark) {
+    const base = HEX.test(hex) ? String(hex).toLowerCase() : '#be185d';
+    // Text colors are checked against bg3, the surface with the least contrast.
+    if (dark) {
+      const bg = blend(base, '#000000', 0.90), bg3 = blend(base, '#000000', 0.80);
+      return P(blend(base, '#000000', 0.93), bg, blend(base, '#000000', 0.85), bg3, blend(base, '#ffffff', 0.22),
+        readable(blend(base, '#ffffff', 0.72), bg3, 4.5), readable(blend(base, '#ffffff', 0.42), bg3, 4.5),
+        readable(blend(base, '#ffffff', 0.85), bg3, 4.5), readable(base, bg, 3),
+        readable('#5b9bf0', bg, 4.5), readable('#e0a73e', bg, 4.5), readable('#e8756c', bg, 4.5));
+    }
+    const bg = blend(base, '#ffffff', 0.95), bg3 = blend(base, '#ffffff', 0.86);
+    return P(blend(base, '#ffffff', 0.90), bg, '#ffffff', bg3, blend(base, '#ffffff', 0.70),
+      readable(blend(base, '#000000', 0.55), bg3, 4.5), readable(blend(base, '#000000', 0.35), bg3, 4.5),
+      readable(blend(base, '#000000', 0.75), bg3, 4.5), readable(base, bg, 3),
+      readable('#1d6fd0', bg, 4.5), readable('#8a5a00', bg, 4.5), readable('#b3261e', bg, 4.5));
+  }
+
+  // Okabe-Ito based substitutes. Hues are pushed to 4.5:1 against the page in compute().
+  const COLORBLIND = {
+    deuteranopia: { accent: '#0072b2', link: '#0072b2', info: '#56b4e9', warn: '#e69f00', crit: '#d55e00' },
+    protanopia: { accent: '#0072b2', link: '#0072b2', info: '#56b4e9', warn: '#e69f00', crit: '#d55e00' },
+    tritanopia: { accent: '#cc3311', link: '#cc3311', info: '#009988', warn: '#ee7733', crit: '#cc3311' },
+    achromatopsia: { accent: '#555555', link: '#333333', info: '#555555', warn: '#555555', crit: '#222222' },
+  };
+
+  function getTheme(id, customThemes) {
+    if (id && String(id).startsWith('c-')) return (customThemes && customThemes[id]) || null;
+    return THEMES[id] || null;
+  }
+  function resolveMode(mode) {
+    if (mode === 'auto') {
+      return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return mode === 'dark' ? 'dark' : 'light';
+  }
+
+  /**
+   * Computes everything the page needs from normalized settings:
+   * palette variables, mode, font and which component variants apply.
+   */
+  function compute(s) {
+    const theme = getTheme(s.theme, s.customThemes) || THEMES.classic;
+    const mode = theme.mode || resolveMode(s.mode);
+    const dark = mode === 'dark';
+    const p = s.theme === 'pastel' ? pastelPalette(s.pastel, dark) : Object.assign({}, theme[mode] || theme.light || theme.dark);
+
+    if (s.theme === 'bios' && HEX.test(s.biosColor)) {
+      p.accent = s.biosColor.toLowerCase();
+      p.link = readable(p.accent, p.bg, 4.5);
+    }
+    if (!theme.skinless) {
+      if (HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
+      if (HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();
+    }
+    const cb = COLORBLIND[s.ui.colorblind];
+    if (cb) {
+      for (const k of ['link', 'info', 'warn', 'crit']) p[k] = readable(cb[k], p.bg, 4.5);
+      p.accent = readable(cb.accent, p.bg, 3);
+    }
+    const onAccent = onColor(p.accent);
+    const radius = s.custom.radius === '' || theme.skinless ? theme.radius : s.custom.radius;
+    const badge = s.ui.badgeColor !== 'off' ? p[s.ui.badgeColor] || p.warn : p.warn;
+    const locked = theme.group === 'fun' && !s.funUnlocked;
+
+    return {
+      theme: s.theme,
+      mode,
+      skinless: !!theme.skinless,
+      retro: !!theme.retro,
+      fun: theme.group === 'fun',
+      locked,
+      font: (theme.skinless ? '' : s.custom.font) || theme.font || '',
+      colorblind: s.ui.colorblind,
+      vars: {
+        '--bg-0': p.bg0, '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3,
+        '--border': p.border, '--text': p.text, '--muted': p.muted,
+        '--link': p.link, '--accent': p.accent, '--on-accent': onAccent,
+        '--on-header': onColor(p.bg0),
+        '--info': p.info, '--warn': p.warn, '--crit': p.crit,
+        '--badge': badge, '--on-badge': onColor(badge),
+        '--radius': radius + 'px', '--radius-sm': Math.max(2, Math.round(radius / 2)) + 'px',
+      },
+    };
+  }
+
+  Object.assign(AP, {
+    P, PALETTE_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
+    luminance, contrastRatio, onColor, blend, readable, pastelPalette,
+    getTheme, resolveMode, compute,
+  });
+})(self);

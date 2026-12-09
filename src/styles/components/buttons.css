@@ -1,0 +1,21 @@
+/* buttons – form buttons of AIS. AIS+ controls (.ap-ui) are styled separately. */
+
+$ :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: var(--button-radius) !important;
+  padding: 5px 14px;
+  min-height: 30px;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color .12s, border-color .12s;
+}
+$ :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *):hover {
+  border-color: var(--button-hover-border) !important;
+}
+$ :where(input[type="submit"], input[type="button"], button):not(.ap-ui *):disabled { opacity: .55; cursor: default; }
+
+$[data-ap-v-buttons="solid"] { --button-bg: var(--accent); --button-fg: var(--on-accent); --button-border: var(--accent); --button-hover-border: var(--text); }
+$[data-ap-v-buttons="outline"] { --button-bg: transparent; --button-border: var(--accent); --button-fg: var(--link); }
+$[data-ap-v-buttons="pill"] { --button-radius: 999px; }

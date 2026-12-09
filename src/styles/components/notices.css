@@ -1,0 +1,21 @@
+/* notices – .zasadky-container: critical and warning notices on the home page.
+   AIS uses div.toast inside these; AIS+ never uses that class name. */
+
+$ .zasadky-container :where(table.zasadky-crit, table.zasadky-warning, table.zasadky-info) {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-left: 4px solid var(--info) !important;
+  border-radius: var(--radius) !important;
+  border-collapse: separate !important;
+  box-shadow: var(--shadow-1);
+}
+$ .zasadky-container table.zasadky-crit { border-left-color: var(--crit) !important; }
+$ .zasadky-container table.zasadky-warning { border-left-color: var(--warn) !important; }
+$ .zasadky-container svg { width: 2.5rem !important; color: var(--warn); fill: currentColor; }
+$ .zasadky-container table.zasadky-crit svg { color: var(--crit); }
+$ .zasadky-container :where(td) { border: 0 !important; }
+$ .zasadky-container .toast a b { color: var(--text) !important; }
+$ .zasadky-container .toast_hide_item { opacity: .7; }
+
+$[data-ap-v-notices="soft"] .zasadky-container table.zasadky-crit { background: color-mix(in srgb, var(--crit) 10%, var(--surface)) !important; border-color: color-mix(in srgb, var(--crit) 35%, var(--border)) !important; }
+$[data-ap-v-notices="soft"] .zasadky-container table.zasadky-warning { background: color-mix(in srgb, var(--warn) 10%, var(--surface)) !important; border-color: color-mix(in srgb, var(--warn) 35%, var(--border)) !important; }

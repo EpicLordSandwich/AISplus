@@ -1,0 +1,21 @@
+/* tableTools – AIS table manager toolbox (.jstm-toolbox, tm.js) and column toggles (.clm_main). */
+
+$ .jstm-toolbox .jstm-toolbox-inside {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-1);
+}
+$ .jstm-toolbox .jstm-toolbox-actions a { border-radius: var(--radius-sm); }
+$ .jstm-toolbox .jstm-toolbox-actions a:hover { background: var(--surface-hover) !important; }
+$ .jstm-toolbox .jstm-toolbox-actions a[data-enabled="true"] { background: var(--accent-soft) !important; }
+$ .jstm-toolbox .uf-icon svg:not([style*="--uc-fill-inner"]) { --uc-fill-inner: var(--text); }
+
+$ .clm_main { color: var(--muted) !important; font-size: var(--text-sm); margin: var(--space-1) 0; }
+$ .clm_main .clm_toggle {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 1px 8px 1px 2px; margin-left: var(--space-1);
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px;
+}

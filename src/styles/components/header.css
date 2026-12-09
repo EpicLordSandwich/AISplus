@@ -1,0 +1,30 @@
+/* header – #header: logo, date, name day, user name and photo. */
+
+$ #header {
+  background: var(--header-bg) !important;
+  background-image: none !important;
+  color: var(--header-fg) !important;
+  border-bottom: 1px solid var(--header-border) !important;
+  box-shadow: none !important;
+}
+$ #header :where(a, span, div, b, strong, small) { color: var(--header-fg) !important; }
+$ #header .right { display: flex; align-items: center; gap: var(--space-2); }
+$ #header .info .dvdr { background: color-mix(in srgb, var(--header-fg) 30%, transparent) !important; }
+$ #header .lang-switcher img { border-radius: 2px; }
+$ #header #pfp img { border-radius: 50%; }
+
+/* The AIS logo is replaced only when the AIS+ logo is enabled; clicking ours opens the AIS "about" dialog. */
+$[data-ap-logo] #header #uis-logo { display: none !important; }
+$ #header img.ap-logo { display: block; height: 40px; width: auto; max-width: 180px; object-fit: contain; cursor: pointer; }
+$[data-ap-logo-invert] #header img.ap-logo { filter: invert(1) brightness(1.15); }
+
+$[data-ap-v-header="accent"] {
+  --header-bg: var(--accent);
+  --header-fg: var(--on-accent);
+  --header-border: transparent;
+}
+$[data-ap-v-header="line"] #header {
+  background: transparent !important;
+  border-bottom: 2px solid var(--accent) !important;
+}
+$[data-ap-v-header="line"] { --header-fg: var(--text); }

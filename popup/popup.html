@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <title>AIS+</title>
+  <link rel="stylesheet" href="../options/options.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <p class="banner" id="demoBanner" hidden>Demo režim je zapnutý</p>
+  <div class="row">
+    <strong>AIS+</strong>
+    <label class="switch"><input type="checkbox" id="enabled"><span>Zapnuté</span></label>
+  </div>
+  <label class="field">Téma <select id="theme"></select></label>
+  <div class="field" id="modeField">
+    <span>Režim</span>
+    <div class="seg" id="mode" role="group" aria-label="Režim">
+      <button type="button" data-value="light">Svetlý</button>
+      <button type="button" data-value="dark">Tmavý</button>
+      <button type="button" data-value="auto">Auto</button>
+    </div>
+  </div>
+  <div class="field">
+    <span>Táto stránka</span>
+    <button type="button" id="pageToggle"></button>
+    <small class="note" id="pagePath"></small>
+  </div>
+  <p class="note">Hľadanie: <kbd>Ctrl+K</kbd></p>
+  <button type="button" id="settings" class="primary">Všetky nastavenia</button>
+  <script src="../src/core/ap.js"></script>
+  <script src="../src/core/themes.js"></script>
+  <script src="../src/core/components.js"></script>
+  <script src="../src/core/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* messages – .uis_msg.info | .tip | .ok | .ko */
+
+$ .uis_msg {
+  --msg: var(--info);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3) !important;
+  background: color-mix(in srgb, var(--msg) 10%, var(--surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--msg) 35%, var(--border)) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text) !important;
+}
+$ .uis_msg.tip { --msg: var(--warn); }
+$ .uis_msg.ok { --msg: var(--ok); }
+$ .uis_msg.ko { --msg: var(--crit); }
+$ .uis_msg .text { color: var(--text) !important; }
+$ .uis_msg .uf-icon { flex: none; }
+
+$[data-ap-v-messages="outline"] .uis_msg { background: transparent !important; }
+$[data-ap-v-messages="bar"] .uis_msg { background: var(--surface) !important; border-color: var(--border) !important; border-left: 4px solid var(--msg) !important; }

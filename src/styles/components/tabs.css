@@ -1,0 +1,30 @@
+/* tabs – table.portal_menu (one or two levels, optional .portal_menu_wrapper). */
+
+$ table.portal_menu { border-collapse: separate !important; border-spacing: 0 !important; }
+$ table.portal_menu td.portal_menu_hole { display: none; }
+$ table.portal_menu td.odsazena { padding: 0 !important; border: 0 !important; }
+$ table.portal_menu td.odsazena a {
+  display: inline-block;
+  padding: 6px 12px;
+  color: var(--tab-fg) !important;
+  text-decoration: none !important;
+  border-bottom: 2px solid transparent;
+  transition: color .12s, border-color .12s, background-color .12s;
+}
+$ table.portal_menu td.odsazena a:hover { color: var(--text) !important; }
+$ table.portal_menu td.odsazena.active a { color: var(--tab-active) !important; border-bottom-color: var(--accent); }
+$ table.portal_menu td.odsazena.active b { font-weight: 600; }
+$ :where(.portal_menu_wrapper) { border-bottom: 1px solid var(--border); }
+$ .portal_menu_order div { color: var(--muted) !important; font-size: var(--text-xs); }
+$ p.portal_menu_sep { border-top: 1px solid var(--border); margin-top: 0; }
+
+$[data-ap-v-tabs="pills"] table.portal_menu td.odsazena a { border: 0; border-radius: 999px; margin: 2px; }
+$[data-ap-v-tabs="pills"] table.portal_menu td.odsazena.active a { background: var(--accent) !important; color: var(--on-accent) !important; }
+$[data-ap-v-tabs="pills"] :where(.portal_menu_wrapper), $[data-ap-v-tabs="pills"] p.portal_menu_sep { border: 0; }
+
+$[data-ap-v-tabs="boxed"] table.portal_menu td.odsazena a {
+  border: 1px solid var(--border); border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0; margin-right: 2px;
+  background: var(--surface-raised) !important;
+}
+$[data-ap-v-tabs="boxed"] table.portal_menu td.odsazena.active a { background: var(--surface) !important; border-color: var(--border-strong); }

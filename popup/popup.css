@@ -1,0 +1,5 @@
+body { width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.row { padding: 0; border: 0; }
+.field { font-weight: 600; }
+#pageToggle, #settings { width: 100%; }
+.note { word-break: break-all; }

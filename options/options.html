@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIS+: nastavenia</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="../icons/ais-logo.png" alt="AIS+" width="86" height="32">
+    <h1><small>nastavenia</small></h1>
+    <span class="ver" id="version"></span>
+  </header>
+  <div class="banner support" id="supportBanner" hidden>
+    <p>Baví ťa AIS+? Hviezda na GitHube je zadarmo a pomôže projektu najviac.</p>
+    <a class="support-go" href="https://github.com/EpicLordSandwich/BetterAIS" target="_blank" rel="noopener">Dať hviezdu</a>
+    <button type="button" class="icon ghost" id="supportClose" aria-label="Skryť výzvu na podporu" title="Skryť">✕</button>
+  </div>
+  <p class="banner" id="demoBanner" hidden>Demo režim je zapnutý. Na stránkach AIS sa zobrazuje fiktívny profil.</p>
+  <p class="banner warn" id="syncBanner" hidden></p>
+
+  <nav class="nav" aria-label="Sekcie nastavení">
+    <a href="#vzhlad">Vzhľad</a>
+    <a href="#upravy" class="sub">Úpravy</a>
+    <a href="#sucasti" class="sub">Vzhľad častí</a>
+    <a href="#domov">Domovská stránka</a>
+    <a href="#profil">Profil</a>
+    <a href="#pristupnost">Prístupnosť</a>
+    <a href="#skratky">Skratky</a>
+    <a href="#zaloha">Záloha</a>
+    <a href="#vyvojar">Vývojár</a>
+    <a href="#pomocnik">Pomocník</a>
+    <a href="#legal">Právne informácie</a>
+    <a href="#obnovit" class="danger">Obnoviť všetko</a>
+  </nav>
+
+  <main class="panels">
+    <!-- ===================== Vzhľad ===================== -->
+    <section class="panel" id="vzhlad">
+      <div class="card">
+        <h2>Režim</h2>
+        <div class="row">
+          <div class="info"><strong>AIS+ zapnuté</strong><small>Vypnutím sa AIS zobrazí úplne bez zmien.</small></div>
+          <label class="switch"><input type="checkbox" id="enabled"><span>Zapnuté</span></label>
+        </div>
+        <div class="row" id="modeRow">
+          <div class="info"><strong>Svetlý alebo tmavý</strong><small id="modeNote">Auto sa riadi nastavením systému.</small></div>
+          <div class="seg" id="mode" role="group" aria-label="Režim">
+            <button type="button" data-value="light">Svetlý</button>
+            <button type="button" data-value="dark">Tmavý</button>
+            <button type="button" data-value="auto">Auto</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Témy</h2>
+        <p class="sub">Všeobecné témy menia iba farby a písmo, zábavné témy majú vlastný štýl a pevný režim.</p>
+        <div id="store"></div>
+      </div>
+
+      <div class="card">
+        <h2>Vlastné pozadie</h2>
+        <p class="sub">Vlastný obrázok ako pozadie stránky, prekrytý farbou, aby zostal text čitateľný. Zobrazí sa len tebe. Pri fun témach a pri "Bez vzhľadu"/Nostalgii sa nepoužije, tam má pozadie na starosti téma samotná.</p>
+        <div class="avatar">
+          <img id="bgPreview" class="avatar-preview bg-preview" alt="Náhľad vlastného pozadia" hidden>
+          <div>
+            <div class="inline">
+              <button type="button" id="bgUpload" class="primary">Nahrať obrázok…</button>
+              <button type="button" id="bgRemove" class="ghost">Odstrániť pozadie</button>
+              <input type="file" id="bgFile" accept="image/*" hidden>
+            </div>
+            <label class="field">Sýtosť prekrývajúcej farby <input type="range" id="bgDim" min="0" max="90" step="1" value="55"></label>
+            <div class="grid2" id="bgExtras" hidden>
+              <label class="field">Prekrývajúca farba
+                <span class="inline">
+                  <input type="color" id="bgTint">
+                  <button type="button" id="bgTintReset" class="ghost small">Farba témy</button>
+                </span>
+              </label>
+              <div class="row wide">
+                <div class="info"><strong>Priehľadné karty a panely</strong><small>Pozadie presvitá cez karty, panely a rozvrh.</small></div>
+                <label class="switch"><input type="checkbox" id="bgGlass"><span>Zapnúť</span></label>
+              </div>
+              <label class="field wide" id="bgQualityRow">Náročnosť na výkon
+                <select id="bgGlassQuality">
+                  <option value="auto">Automaticky podľa zariadenia</option>
+                  <option value="low">Nízka, bez rozostrenia</option>
+                  <option value="medium">Stredná</option>
+                  <option value="high">Vysoká</option>
+                </select>
+                <small class="note">Rozostrenie za kartami je to drahé. Na staršom počítači zvoľ Nízku, vtedy ostane len priehľadnosť.</small>
+              </label>
+            </div>
+            <p class="note" id="bgStatus"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="upravy">
+      <div class="card">
+        <h2>Úpravy</h2>
+        <p class="sub">Platia pre všetky témy okrem „Bez vzhľadu“.</p>
+        <div class="grid2">
+          <label class="field">Farba akcentu
+            <span class="inline"><input type="color" id="accent"><button type="button" class="ghost" data-reset="accent">Podľa témy</button></span>
+          </label>
+          <label class="field">Farba odkazov
+            <span class="inline"><input type="color" id="link"><button type="button" class="ghost" data-reset="link">Podľa témy</button></span>
+          </label>
+          <label class="field">Zaoblenie rohov <b id="radiusValue"></b>
+            <span class="inline"><input type="range" id="radius" min="0" max="28" step="1"><button type="button" class="ghost" data-reset="radius">Podľa témy</button></span>
+          </label>
+          <label class="field">Písmo
+            <select id="font"></select>
+            <input type="text" id="fontCustom" placeholder='vlastné, napr. Inter, "Fira Sans"' maxlength="160">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Prvky AIS</h2>
+        <div class="row">
+          <div class="info"><strong>Logo v hlavičke</strong><small>Logo AIS+ alebo vlastné logo vľavo v hlavičke.</small></div>
+          <label class="switch"><input type="checkbox" id="aisLogo"><span>Zobraziť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Vlastné logo</strong><small>PNG, WebP, JPEG alebo SVG do 40 kB. Uloží sa len v tomto prehliadači.</small></div>
+          <span class="inline">
+            <img id="logoPreview" alt="Náhľad loga" width="32" height="32" hidden>
+            <button type="button" id="logoPick">Vybrať…</button>
+            <button type="button" class="ghost" id="logoClear">Odstrániť</button>
+            <input type="file" id="logoFile" accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden>
+          </span>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Prevádzkové informácie</strong><small>Skryje lištu s prevádzkovými oznamami nad obsahom.</small></div>
+          <label class="switch"><input type="checkbox" id="hideOperinfo"><span>Skryť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Lupa a otáznik v navigácii</strong><small>Hľadanie aplikácií a pomocník od AIS. To isté nájdeš cez Ctrl+K.</small></div>
+          <label class="switch"><input type="checkbox" id="hideCrumbButtons"><span>Skryť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Počítadlá v lište</strong><small>Farba čísla neprečítaných správ pri odkazoch.</small></div>
+          <select id="badgeColor">
+            <option value="off">Podľa témy</option>
+            <option value="accent">Akcent</option>
+            <option value="crit">Červená</option>
+            <option value="warn">Oranžová</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="sucasti">
+      <div class="card">
+        <h2>Vzhľad častí AIS</h2>
+        <p class="sub">Nemusíš tu nič nastavovať. Príď sem, až keď ti na AIS niečo konkrétne prekáža.</p>
+        <div class="lock" id="lock" hidden>
+          <p><strong>Zábavná téma má pevný vzhľad</strong>, takže zmeny sú zamknuté. Tvoje nastavenia sa nestratia, vrátia sa po prepnutí témy.</p>
+          <button type="button" id="unlock" class="ghost">Odomknúť na vlastné riziko</button>
+        </div>
+        <p class="note" id="unlocked" hidden>Zmeny sú odomknuté aj pre zábavné témy. <button type="button" class="link" id="relock">Zamknúť</button></p>
+        <div id="compChoices"></div>
+      </div>
+
+      <div class="card">
+        <details id="compAdvanced">
+          <summary><h2>Pre vývojárov: vypnutie a vlastné CSS</h2></summary>
+          <p class="sub">Tu je každá časť AIS, aj tie bez výberu tvaru. Môžeš jej vypnúť štýl AIS+ alebo jej dopísať vlastné CSS.
+            V editore znamená <code>&amp;</code> danú časť a pravidlo začínajúce <code>:root</code> celú stránku.
+            Pravidlá bez <code>&amp;</code> platia pre prvky vnútri nej. Každá deklarácia dostane automaticky <code>!important</code>.</p>
+          <div class="toolbar">
+            <input type="search" id="compFilter" placeholder="Hľadať časť…" aria-label="Hľadať časť">
+            <label class="switch small"><input type="checkbox" id="compChanged"><span>Len zmenené</span></label>
+          </div>
+          <div id="components"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== Domov ===================== -->
+    <section class="panel" id="domov">
+      <div class="card">
+        <h2>Widgety</h2>
+        <p class="sub">Panely nad kartami na domovskej stránke. Každý sa dá schovať šípkou v jeho hlavičke, aj keď ho tu necháš zapnutý.</p>
+        <div class="row">
+          <div class="info"><strong>Pošta</strong><small>Posledné správy a počet neprečítaných.</small></div>
+          <label class="switch"><input type="checkbox" id="mail"><span>Zobraziť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Rozvrh</strong><small>Hodiny na dnes, zajtra alebo celý týždeň.</small></div>
+          <label class="switch"><input type="checkbox" id="schedule"><span>Zobraziť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Úlohy</strong><small>Lokálny zoznam úloh, zápočtov a skúšok.</small></div>
+          <label class="switch"><input type="checkbox" id="todo"><span>Zobraziť</span></label>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Pomodoro</strong><small>Odpočet sústredenia a prestávok. Beží ďalej aj keď prejdeš na inú stránku AIS.</small></div>
+          <label class="switch"><input type="checkbox" id="pomodoro"><span>Zobraziť</span></label>
+        </div>
+        <div class="grid2" id="pomodoroTimes" hidden>
+          <label class="field">Sústredenie <small>minúty</small>
+            <input type="number" id="pomodoroWork" min="1" max="120" step="1">
+          </label>
+          <label class="field">Prestávka <small>minúty</small>
+            <input type="number" id="pomodoroBreak" min="1" max="60" step="1">
+          </label>
+        </div>
+        <label class="field wide">Rozloženie
+          <select id="layout">
+            <option value="wide">Dva vedľa seba, rozvrh na celú šírku pod nimi</option>
+            <option value="two">Dva vedľa seba</option>
+            <option value="quad">Mriežka 2 × 2</option>
+            <option value="stack">Pod sebou, každý na celú šírku</option>
+          </select>
+          <small class="note">Na úzkej obrazovke sa panely vždy poskladajú pod seba, nech je tu čokoľvek.</small>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Rozvrh</h2>
+        <div class="grid2">
+          <label class="field">Predvolený deň
+            <select id="scheduleDay"><option value="today">Dnes</option><option value="tomorrow">Zajtra</option><option value="week">Týždeň</option></select>
+          </label>
+          <label class="field">Zobrazenie
+            <select id="scheduleFormat"><option value="compact">Prehľad</option><option value="grid">Týždenná mriežka</option></select>
+          </label>
+          <label class="field wide">Moje skupiny <small>oddelené čiarkou; hodiny pre iné skupiny sa skryjú alebo stlmia</small>
+            <input type="text" id="scheduleGroups" placeholder="napr. A2, 1B-RK4" maxlength="200">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Odkazy v hornej lište</h2>
+        <p class="sub">Adresa môže byť cesta v AIS (<code>/auth/…</code>) alebo celá adresa http(s).</p>
+        <div id="links"></div>
+        <div class="inline">
+          <button type="button" id="addLink" class="primary">Pridať odkaz</button>
+          <span id="presets" class="inline"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Profil ===================== -->
+    <section class="panel" id="profil">
+      <div class="card">
+        <h2>Prezývka</h2>
+        <p class="sub">Zobrazí sa v hlavičke namiesto mena. Ukladá sa len v tomto prehliadači.</p>
+        <input type="text" id="nick" maxlength="40" placeholder="napr. Oliver">
+      </div>
+      <div class="card">
+        <h2>Profilová fotka</h2>
+        <p class="sub">Vlastná fotka sa zobrazí len tebe, v AIS sa nič nemení. Pri fun témach sa nepoužije, tam zostáva fotka z AIS, aby téma vyzerala celistvo.</p>
+        <div class="avatar">
+          <img id="avatarPreview" class="avatar-preview" alt="Aktuálna profilová fotka">
+          <div>
+            <div class="inline">
+              <button type="button" id="avUpload" class="primary">Nahrať obrázok…</button>
+              <button type="button" id="avUrl">Z adresy…</button>
+              <button type="button" id="avEdit" hidden>Upraviť orez</button>
+              <button type="button" id="avOriginal" class="ghost">Pôvodná fotka</button>
+              <input type="file" id="avFile" accept="image/*" hidden>
+            </div>
+            <p class="note" id="avStatus"></p>
+          </div>
+        </div>
+        <div class="cropper" id="cropper" hidden>
+          <div class="crop-stage" id="cropStage" tabindex="0" aria-label="Posúvaj obrázok myšou alebo šípkami, koliesko mení priblíženie">
+            <canvas id="cropCanvas" width="320" height="320"></canvas>
+          </div>
+          <div class="crop-side">
+            <canvas id="cropPreview" class="crop-preview" width="96" height="96" aria-label="Náhľad"></canvas>
+            <label class="field">Priblíženie <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1"></label>
+            <p class="note" id="cropNote">Ťahaj obrázok myšou, koliesko alebo posuvník mení priblíženie.</p>
+            <div class="inline">
+              <button type="button" id="cropSave" class="primary">Uložiť</button>
+              <button type="button" id="cropCancel" class="ghost">Zrušiť</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Prístupnosť ===================== -->
+    <section class="panel" id="pristupnost">
+      <div class="card">
+        <h2>Farby pre farboslepých</h2>
+        <p class="sub">Nahradí farby, ktoré sa pri danom type farbosleposti zlievajú. Kontrast textu sa zachová.</p>
+        <select id="colorblind">
+          <option value="off">Vypnuté</option>
+          <option value="protanopia">Protanopia (červená)</option>
+          <option value="deuteranopia">Deuteranopia (zelená)</option>
+          <option value="tritanopia">Tritanopia (modrá)</option>
+          <option value="achromatopsia">Achromatopsia (bez farieb)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ===================== Skratky ===================== -->
+    <section class="panel" id="skratky">
+      <div class="card">
+        <h2>Klávesové skratky</h2>
+        <p class="sub">Klikni na skratku a stlač novú kombináciu. Esc zruší, Backspace skratku odstráni. <kbd>Mod</kbd> je Ctrl, na Macu Cmd.</p>
+        <p class="note">Bežné skratky prehliadača (nová karta, história, lupa a podobne) odmietneme rovno pri nahrávaní. Ten zoznam ale nie je úplný. Ak si vyberieš kombináciu, ktorú si inak už zabral prehliadač, operačný systém alebo iné rozšírenie, skratka sa uloží, no stlačenie sa k AIS+ vôbec nedostane. Keď niečo nezafunguje, skús najprv inú kombináciu.</p>
+        <div id="keybinds"></div>
+        <div class="inline">
+          <button type="button" id="addKeybind" class="primary">Pridať skratku</button>
+          <button type="button" id="resetKeybinds" class="ghost">Obnoviť predvolené</button>
+        </div>
+        <p class="note" id="keybindStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===================== Záloha ===================== -->
+    <section class="panel" id="zaloha">
+      <div class="card">
+        <h2>Záloha a zdieľanie</h2>
+        <p class="sub">Export obsahuje všetky nastavenia okrem prezývky, fotky a demo režimu.</p>
+        <div class="inline">
+          <button type="button" id="exportSettings">Exportovať nastavenia</button>
+          <button type="button" id="importSettings">Importovať nastavenia…</button>
+          <button type="button" id="importTheme" class="ghost">Importovať tému…</button>
+          <button type="button" id="copyPrompt" class="ghost">Skopírovať AI prompt pre vlastnú tému</button>
+          <input type="file" id="settingsFile" accept="application/json,.json" hidden>
+          <input type="file" id="themeFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Vývojár ===================== -->
+    <section class="panel" id="vyvojar">
+      <div class="card">
+        <h2>Demo profil</h2>
+        <p class="sub">Na snímky obrazovky: meno, fotka, štúdium, pošta, rozvrh a úlohy sa nahradia fiktívnymi. Ostatný obsah AIS zostáva skutočný, pred zdieľaním ho skontroluj.</p>
+        <div class="row">
+          <div class="demo">
+            <img id="demoAvatar" alt="" width="40" height="40">
+            <div class="info"><strong id="demoName"></strong><small id="demoStudy"></small></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="demo"><span>Zapnuté</span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Diagnostika</h2>
+        <p class="sub">Na stránke AIS: <kbd>Ctrl+Shift+U</kbd> skopíruje štruktúru stránky, <kbd>Ctrl+Shift+Y</kbd> vybraný prvok. Výstup neobsahuje texty ani identifikátory.</p>
+        <div class="inline">
+          <button type="button" id="copyDiag" class="ghost">Skopírovať údaje o nastaveniach</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Aktualizácie</h2>
+        <div class="row">
+          <div class="info"><strong>Kontrolovať nové verzie</strong><small>Ak je zapnuté, AIS+ sa občas opýta GitHubu na najnovšiu verziu. Inak nekontaktuje žiadny server.</small></div>
+          <label class="switch"><input type="checkbox" id="updateCheck"><span>Zapnuté</span></label>
+        </div>
+        <div class="inline">
+          <button type="button" id="checkNow">Skontrolovať teraz</button>
+          <span class="note" id="updateStatus"></span>
+          <a id="updateLink" href="#" target="_blank" rel="noopener" hidden>Stiahnuť</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Pomocník ===================== -->
+    <section class="panel" id="pomocnik">
+      <div class="card help">
+        <h2>Pomocník</h2>
+        <details>
+          <summary>Čo AIS+ robí</summary>
+          <p>Mení vzhľad stránok <code>is.stuba.sk</code> a pridáva funkcie: náhľad pošty, rozvrhu a úloh na domovskej stránke, odkazy v hlavičke, hľadanie Ctrl+K a klávesové skratky. Obsah AIS nemení a nič neodosiela.</p>
+        </details>
+        <details>
+          <summary>Témy</summary>
+          <p>Všeobecné témy menia farby, písmo a zaoblenie. „Bez vzhľadu“ ponechá AIS v pôvodnej podobe a zachová iba funkcie AIS+. Zábavné témy majú vlastný štýl a pevný svetlý alebo tmavý režim.</p>
+        </details>
+        <details>
+          <summary>Súčasti a vlastné CSS</summary>
+          <p>V časti Súčasti má každá časť AIS (hlavička, tabuľky, tlačidlá…) vlastný variant, režim a editor CSS.</p>
+          <ul>
+            <li><b>Predvolené</b>: štýl AIS+.</li>
+            <li><b>Doplniť</b>: štýl AIS+ a tvoje CSS navrch.</li>
+            <li><b>Nahradiť</b>: štýl AIS+ sa vypne, platí iba tvoje CSS nad pôvodným AIS.</li>
+            <li><b>Pôvodné AIS</b>: súčasť zostane ako v AIS a tvoje CSS sa nepoužije.</li>
+          </ul>
+          <p>„Kopírovať predvolené“ skopíruje CSS, ktoré AIS+ pre súčasť používa, ako východisko pre vlastné úpravy. Vlastné CSS platí pre všetky témy; prepínačom „len pre aktuálnu tému“ ho viažeš na jednu tému. Vzdialené <code>url()</code> a <code>@import</code> sa odstránia.</p>
+        </details>
+        <details>
+          <summary>Hľadanie (Ctrl+K)</summary>
+          <p><kbd>Ctrl+K</kbd> otvorí vyhľadávanie v odkazoch a kartách AIS. Diakritika nevadí, „skusky“ nájde „Skúšky“. Šípky vyberajú, Enter otvorí, Esc zavrie.</p>
+        </details>
+        <details>
+          <summary>Synchronizácia a súkromie</summary>
+          <p>Nastavenia sa ukladajú v prehliadači a synchronizujú cez tvoj účet prehliadača. Prezývka, fotka a demo režim zostávajú len v tomto zariadení. Pošta a rozvrh sa čítajú z AIS s tvojím prihlásením a ostávajú v prehliadači. Podrobnosti sú v súbore PRIVACY.md.</p>
+        </details>
+        <details>
+          <summary>Pomocník samotného AIS</summary>
+          <p>AIS má vlastnú dokumentáciu ku každej stránke, tú píše a spravuje jeho dodávateľ. Otvára sa otáznikom v drobčekovej navigácii, prípadne cez <a href="https://is.stuba.sk/auth/dok/help.pl" target="_blank" rel="noopener">Dokumentáciu UIS</a>.</p>
+          <p>Ak si ten otáznik skryl v časti Domovská stránka, nastav si na akciu „Otvoriť pomocníka AIS“ skratku, alebo ju vyvolaj cez <kbd>Ctrl+K</kbd>. Otvorí pomocníka k stránke, na ktorej práve si.</p>
+        </details>
+        <details>
+          <summary>Keď niečo nefunguje</summary>
+          <p>Obnov stránku AIS. Ak sa niektorá časť zobrazuje zle, nastav jej v Súčastiach režim „Pôvodné AIS“ a nahlás chybu s výstupom <kbd>Ctrl+Shift+U</kbd>. AIS+ na konkrétnej stránke vypneš v okne rozšírenia.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="legal">
+      <div class="card help">
+        <h2>Právne informácie</h2>
+        <p class="sub">Krátko a po ľudsky, čo AIS+ je a čo nie je.</p>
+        <details open>
+          <summary>AIS+ nie je oficiálny produkt</summary>
+          <p>AIS+ je doplnok do prehliadača, ktorý som spravil ako študent vo voľnom čase. <b>Nemá nič spoločné so Slovenskou technickou univerzitou ani s firmou, ktorá informačný systém vyvíja.</b> Nikto z nich ho neschválil, nekontroloval ani zaň neručí. Ak ti v AIS niečo nefunguje, najprv skús AIS+ vypnúť, a až potom píš na školu.</p>
+        </details>
+        <details>
+          <summary>Nekopíruje AIS, len ho prekresľuje</summary>
+          <p>AIS+ nie je náhrada AIS a neobsahuje jeho kód ani obsah. Beží až v tvojom prehliadači, nad stránkou, ktorú ti AIS normálne pošle, a mení jej vzhľad. Všetko, čo vidíš, prichádza stále z <code>is.stuba.sk</code> a cez tvoje vlastné prihlásenie.</p>
+        </details>
+        <details>
+          <summary>Logá a názvy</summary>
+          <p>Názvy AIS, UIS a STU patria ich majiteľom. Používam ich iba na to, aby bolo jasné, k čomu je doplnok určený.</p>
+          <p>Znak univerzity v téme Nostalgia nie je súčasťou doplnku. Načíta sa priamo zo stránok AIS, takže sa tu len zobrazuje, nešíri sa. Ak ho tam škola prestane mať, z lišty jednoducho zmizne.</p>
+        </details>
+        <details>
+          <summary>Zodpovednosť</summary>
+          <p>Doplnok dostávaš tak, ako je, bez záruky. Používaš ho na vlastné riziko. Keď nájdeš chybu, nahlás ju a opravím ju, ale nemôžem ručiť za škody spôsobené jeho používaním.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel" id="obnovit">
+      <div class="card danger">
+        <h2>Obnoviť všetko</h2>
+        <p class="sub">Vráti všetky nastavenia, odkazy, skratky a vlastné CSS na predvolené hodnoty. Profil a úlohy zostanú.</p>
+        <button type="button" id="resetAll" class="danger">Obnoviť na predvolené</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../src/core/ap.js"></script>
+<script src="../src/core/themes.js"></script>
+<script src="../src/core/components.js"></script>
+<script src="../src/core/settings.js"></script>
+<script src="../src/core/text.js"></script>
+<script src="../src/core/demo.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

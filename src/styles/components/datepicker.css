@@ -1,0 +1,42 @@
+/* datepicker – jQuery UI datepicker with the timepicker addon (#ui-datepicker-div). */
+
+$ #ui-datepicker-div {
+  background: var(--popup-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--popup-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--popup-shadow) !important;
+  padding: var(--space-2) !important;
+  font-family: var(--font-ui) !important;
+}
+$ #ui-datepicker-div .ui-datepicker-header {
+  background: var(--surface-raised) !important;
+  color: var(--text) !important;
+  border: 0 !important;
+  border-radius: var(--radius-sm) !important;
+}
+$ #ui-datepicker-div :where(.ui-datepicker-prev, .ui-datepicker-next) { cursor: pointer; border-radius: var(--radius-sm); }
+$ #ui-datepicker-div :where(.ui-datepicker-prev, .ui-datepicker-next):hover { background: var(--surface-hover) !important; border: 0 !important; }
+$[data-ap-mode="dark"] #ui-datepicker-div .ui-icon { filter: invert(1); }
+$ #ui-datepicker-div .ui-datepicker-calendar th { color: var(--muted) !important; font-weight: 600; }
+$ #ui-datepicker-div .ui-datepicker-calendar :where(a, span).ui-state-default {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--radius-sm) !important;
+  text-align: center;
+}
+$ #ui-datepicker-div .ui-datepicker-calendar a.ui-state-default:hover { background: var(--surface-hover) !important; }
+$ #ui-datepicker-div .ui-datepicker-calendar .ui-state-highlight { border-color: var(--accent) !important; }
+$ #ui-datepicker-div .ui-datepicker-calendar .ui-state-active { background: var(--accent) !important; color: var(--on-accent) !important; }
+$ #ui-datepicker-div .ui-datepicker-unselectable span { color: var(--muted) !important; opacity: .6; }
+$ #ui-datepicker-div .ui-timepicker-div dt { color: var(--muted) !important; }
+$ #ui-datepicker-div .ui-slider { background: var(--surface-raised) !important; border: 1px solid var(--border) !important; }
+$ #ui-datepicker-div .ui-slider-handle { background: var(--accent) !important; border: 0 !important; border-radius: 50% !important; }
+$ #ui-datepicker-div .ui-datepicker-buttonpane { border-top: 1px solid var(--border) !important; }
+$ #ui-datepicker-div .ui-datepicker-buttonpane button {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: var(--button-radius) !important;
+}

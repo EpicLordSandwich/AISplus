@@ -1,0 +1,41 @@
+/* apOverlays – AIS+ command palette, prompt dialog, toast and element picker. */
+
+/* Command palette */
+$ #ap-palette {
+  position: fixed; left: 50%; top: 14vh; transform: translateX(-50%); z-index: 2147483000;
+  width: min(580px, 92vw); overflow: hidden;
+  background: var(--popup-bg); border: 1px solid var(--popup-border); border-radius: calc(var(--radius) + 2px);
+  box-shadow: var(--popup-shadow);
+}
+$ #ap-palette > input { width: 100%; padding: 13px 16px; font: inherit; font-size: var(--text-lg); color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); outline: none; }
+$ #ap-palette > ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+$ #ap-palette li[role="option"] { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer; }
+$ #ap-palette li[role="option"][aria-selected="true"], $ #ap-palette li[role="option"]:hover { background: var(--accent-soft); }
+$ #ap-palette li mark { background: transparent; color: var(--accent); font-weight: 600; }
+$ #ap-palette .ap-pal-kind { margin-left: auto; color: var(--muted); font-size: var(--text-xs); }
+$ #ap-palette .ap-pal-group { padding: 8px 12px 4px; color: var(--muted); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+$ #ap-palette .ap-pal-empty { padding: 14px 16px; color: var(--muted); }
+$ #ap-palette .ap-pal-hint { padding: 8px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-xs); }
+
+/* Prompt dialog */
+$ #ap-dialog { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: var(--overlay); }
+$ #ap-dialog .ap-dialog-card { width: min(420px, 90vw); padding: 18px 20px; background: var(--popup-bg); border: 1px solid var(--popup-border); border-radius: var(--radius); box-shadow: var(--popup-shadow); }
+$ #ap-dialog label { display: block; margin-bottom: 8px; color: var(--muted); font-size: var(--text-sm); }
+$ #ap-dialog .ap-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+/* Toast */
+$ #ap-toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 2147483001; transform: translate(-50%, 12px);
+  max-width: 80vw; padding: 9px 16px; border-radius: 999px;
+  background: var(--text); color: var(--page-bg, #ffffff); box-shadow: var(--shadow-3);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+$ #ap-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Element picker (developer tools) */
+$ #ap-pick { position: fixed; z-index: 2147483002; pointer-events: none; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); border-radius: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  $ #ap-palette, $ #ap-dialog .ap-dialog-card { animation: ap-pop-in .16s ease-out; }
+}
+@keyframes ap-pop-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }

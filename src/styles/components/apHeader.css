@@ -1,0 +1,32 @@
+/* apHeader – AIS+ buttons in the header (#ap-ctl) and custom links in the breadcrumb bar. */
+
+$ #ap-ctl { display: inline-flex; align-items: center; gap: 6px; margin: 0 var(--space-2); }
+$ #ap-ctl .ap-ctl-btn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  color: var(--ctl-fg); background: var(--ctl-bg);
+  border: 1px solid var(--ctl-border); border-radius: var(--ctl-radius);
+  cursor: pointer; transition: border-color .12s, background-color .12s;
+}
+$ #ap-ctl .ap-ctl-btn:hover { border-color: currentColor; }
+$ #ap-ctl .ap-ctl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+$ #ap-ctl .ap-ctl-btn svg { width: 17px; height: 17px; }
+$ #ap-ctl .ap-ctl-btn[hidden] { display: none; }
+
+$ nav[aria-label="breadcrumb"] li.ap-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: 12px; padding: 0; }
+$ nav[aria-label="breadcrumb"] li.ap-links::before { content: none !important; display: none !important; }
+$ li.ap-links a.ap-link {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px;
+  font-size: var(--text-sm); line-height: 1; white-space: nowrap; text-decoration: none !important;
+  color: var(--link-chip-fg) !important; background: var(--link-chip-bg) !important;
+  border: 1px solid var(--link-chip-border); border-radius: var(--link-chip-radius);
+  transition: background-color .12s, color .12s, border-color .12s;
+}
+$ li.ap-links a.ap-link:is(:hover, [aria-current="page"]) { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent); }
+$ li.ap-links a.ap-link * { color: inherit !important; }
+$ li.ap-links .ap-link-icon { display: inline-flex; }
+$ li.ap-links .ap-link-icon svg { width: 15px; height: 15px; }
+$ li.ap-links a.ap-link .ap-count {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--badge-radius); background: var(--badge-bg) !important; color: var(--badge-fg) !important; font-size: 11px; font-weight: 700;
+}
+$ .ap-hidden-original { display: none !important; }

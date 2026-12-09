@@ -1,0 +1,10 @@
+/* cookies – #cookieconsent bar. The toggles (label.switch > input + span.slider) are left alone. */
+
+$ #cookieconsent {
+  background: var(--popup-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--popup-border) !important;
+  box-shadow: var(--popup-shadow) !important;
+}
+$ #cookieconsent :where(p, div, span:not(.slider), label, h1, h2, h3) { color: var(--text) !important; }
+$ #cookieconsent a { color: var(--link) !important; }

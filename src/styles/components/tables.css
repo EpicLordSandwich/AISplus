@@ -1,0 +1,30 @@
+/* tables – data tables with a header row (tr.zahlavi). AIS zebra rows use tr.sudy. */
+
+$ :where(#stranka, #uisFixedBox) table:has(tr.zahlavi) {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+}
+$ table:has(tr.zahlavi) :where(th.zahlavi, tr.zahlavi > td, tr.zahlavi > th) {
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-fg) !important;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 8px !important;
+  border-bottom: 1px solid var(--table-border) !important;
+  white-space: nowrap;
+}
+$ table:has(tr.zahlavi) > tbody > tr > td {
+  padding: 6px 8px !important;
+  border-bottom: 1px solid var(--table-border) !important;
+}
+$ table:has(tr.zahlavi) > tbody > tr:last-child > td { border-bottom-color: transparent !important; }
+$ table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep) { background-color: var(--table-hover) !important; }
+$ table:has(tr.zahlavi) > tbody > tr.sudy > td:not(.ap-keep) { background-color: var(--table-stripe) !important; }
+$ table:has(tr.zahlavi) > tbody > tr > td[colspan] > i:only-child { color: var(--muted) !important; }
+$ table:has(tr.zahlavi) .UISTMNumberCell small { color: var(--muted) !important; }
+
+$[data-ap-v-tables="zebra"] table:has(tr.zahlavi) > tbody > tr > td { border-bottom-color: transparent !important; }
+$[data-ap-v-tables="zebra"] table:has(tr.zahlavi) > tbody > tr:nth-child(even) > td:not(.ap-keep) { background-color: var(--table-stripe) !important; }
+$[data-ap-v-tables="grid"] table:has(tr.zahlavi) :where(td, th) { border: 1px solid var(--table-border) !important; }
+$[data-ap-v-tables="compact"] table:has(tr.zahlavi) :where(td, th) { padding: 2px 6px !important; }

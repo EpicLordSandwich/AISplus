@@ -1,0 +1,13 @@
+/* timetable – the weekly grid on rozvrhy_view.pl (td.rozvrh-pred lectures, td.rozvrh-cvic seminars). */
+
+$ table:has(td.rozvrh-pred, td.rozvrh-cvic) { border-collapse: separate !important; border-spacing: 1px !important; }
+$ table:has(td.rozvrh-pred, td.rozvrh-cvic) td.zahlavi { color: var(--muted) !important; font-weight: 600; }
+$ td:where(.rozvrh-pred, .rozvrh-cvic) {
+  border-radius: var(--radius-sm) !important;
+  font-size: var(--text-xs);
+  vertical-align: top;
+}
+$ td.rozvrh-pred { background: color-mix(in srgb, var(--lecture) 16%, var(--surface)) !important; border-left: 3px solid var(--lecture) !important; }
+$ td.rozvrh-cvic { background: color-mix(in srgb, var(--seminar) 16%, var(--surface)) !important; border-left: 3px dashed var(--seminar) !important; }
+$ td:where(.rozvrh-pred, .rozvrh-cvic) a { color: var(--text) !important; }
+$ td:where(.rozvrh-pred, .rozvrh-cvic) i a { color: var(--muted) !important; }

@@ -1,0 +1,45 @@
+/* help – the documentation page behind the question mark in the breadcrumb (/auth/help.pl).
+   It is a normal AIS page inside #stranka, so the page component already strips the wrappers it
+   paints. That also flattens the callouts AIS writes as div.note and div.hint, which carry their
+   colour and nothing else: without it they read as plain paragraphs with a stray icon. They are
+   given a surface of their own here, info for a note and warn for a hint, matching how the home
+   page notices are built. */
+
+$ .help .documentation { max-width: 70ch; }
+$ .help .documentation :where(h3) { margin-top: var(--space-6); color: var(--heading) !important; }
+$ .help .documentation :where(p, li) { line-height: 1.55; }
+$ .help .documentation :where(.quote) { font-style: italic; color: var(--muted) !important; }
+
+$ .help .documentation :where(.note, .hint) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, var(--info) 10%, var(--surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--info) 35%, var(--border)) !important;
+  border-left: 4px solid var(--info) !important;
+  border-radius: var(--radius) !important;
+}
+$ .help .documentation :where(.hint) {
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border)) !important;
+  border-left-color: var(--warn) !important;
+}
+/* The callout icon is an inline svg with no size of its own once AIS's own rules are off. */
+$ .help .documentation :where(.note, .hint) > svg { flex: 0 0 auto; width: 1.5rem; height: 1.5rem; color: var(--info); fill: currentColor; }
+$ .help .documentation :where(.hint) > svg { color: var(--warn); }
+$ .help .documentation :where(.note, .hint) > div { min-width: 0; }
+
+/* Icons quoted inside the running text keep the stacked-glyph shape the breadcrumb buttons have,
+   so they get the same treatment: the disc in the text colour, the symbol in the page colour. */
+$ .help .documentation .uf-icon svg { --uc-fill-inner: var(--text) !important; }
+$ .help .documentation .uf-icon svg[style*="#FFFFFF"] { --uc-fill-inner: var(--page-bg) !important; }
+
+$[data-ap-v-help="flat"] .help .documentation :where(.note, .hint) {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 3px solid var(--info) !important;
+  border-radius: 0 !important;
+}
+$[data-ap-v-help="flat"] .help .documentation :where(.hint) { border-left-color: var(--warn) !important; }

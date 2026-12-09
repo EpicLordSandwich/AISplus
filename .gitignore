@@ -1,5 +1,6 @@
 dist/
 node_modules/
 tools/shots/
-*.zipdocs/og-uis-reference.png
+*.zip
+docs/og-uis-reference.png
 docs/og-preview.png

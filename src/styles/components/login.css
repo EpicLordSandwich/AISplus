@@ -1,0 +1,17 @@
+/* login – #loginform on /system/login.pl. Only the look changes; no AIS+ script runs here. */
+
+$ #loginform.highlightbox {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-2) !important;
+  padding: var(--space-6) !important;
+}
+$ #loginform .login-input-label { color: var(--muted) !important; font-size: var(--text-sm); }
+$ #loginform #login-btn {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent) !important;
+  font-weight: 600;
+}
+$ .loginform_infobox a { color: var(--link) !important; }

@@ -1,0 +1,17 @@
+/* usermenu – #menu-popup (opened with data-active="true"). */
+
+$ #menu-popup {
+  background: var(--popup-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--popup-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--popup-shadow) !important;
+}
+$ #menu-popup :where(.menu-pages, .items) { background: transparent !important; }
+$ #menu-popup .user-info a { color: var(--link) !important; font-weight: 600; }
+$ #menu-popup .user-info .ident { color: var(--muted) !important; }
+$ #menu-popup a.item { color: var(--text) !important; border-radius: var(--radius-sm); }
+$ #menu-popup a.item:hover { background: var(--surface-hover) !important; text-decoration: none !important; }
+$ #menu-popup a.item .uf-icon svg:not([style*="--uc-fill-inner"]) { --uc-fill-inner: var(--text); }
+$ #menu-popup .badge { background: var(--badge-bg) !important; color: var(--badge-fg) !important; border-radius: var(--badge-radius) !important; }
+$ #menu-popup .dvdr { background: var(--border) !important; }

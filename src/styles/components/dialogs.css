@@ -1,0 +1,24 @@
+/* dialogs – #uisFixedBox (overlay + .obsah), #uisFloatingBox and jQuery UI dialogs. */
+
+$ #uisFixedBox { background: var(--overlay) !important; }
+$ :where(#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog) {
+  background: var(--popup-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--popup-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--popup-shadow) !important;
+}
+$ #uisFixedBox .obsah { padding: var(--space-6) !important; }
+$ #uisFixedBox .obsah img { background: #ffffff; padding: var(--space-2); border-radius: var(--radius-sm); }
+$ #uisFixedBox .obsah div[style*="lightgray"] { background: var(--border) !important; }
+$[data-ap-mode="dark"] #uisFixedBox .cross { filter: invert(1); }
+$ .ui-dialog .ui-dialog-titlebar { background: var(--surface-raised) !important; color: var(--text) !important; border: 0 !important; }
+$ .ui-widget-overlay { background: var(--overlay) !important; opacity: 1 !important; }
+
+$[data-ap-v-dialogs="glass"] :where(#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog) {
+  background: color-mix(in srgb, var(--popup-bg) 78%, transparent) !important;
+  backdrop-filter: blur(10px);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  $[data-ap-v-dialogs="glass"] :where(#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog) { background: var(--popup-bg) !important; }
+}

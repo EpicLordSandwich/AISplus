@@ -1,0 +1,6 @@
+/* forms – label/field tables (table.form-edit, settings forms without a header row). */
+
+$ table.form-edit td.odsazena:first-child { color: var(--muted) !important; padding-right: var(--space-3) !important; }
+$ :where(#stranka) form > table:not(:has(tr.zahlavi)) td.odsazena { padding-block: 3px !important; }
+$ :where(#stranka) form > table:not(:has(tr.zahlavi)) td.odsazena > b { color: var(--text) !important; font-weight: 600; }
+$ :where(#stranka) .reqfields { border-color: color-mix(in srgb, var(--warn) 55%, var(--field-border)) !important; }

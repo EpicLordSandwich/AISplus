@@ -1,0 +1,6 @@
+/* details – collapsible blocks (.hider) and shortened texts (.uisShortenText). */
+
+$ .hider { border-radius: var(--radius-sm); }
+$ .hider-nazev-skryti { color: var(--link) !important; cursor: pointer; }
+$ :where(.hiding_place, .uisShortElement) { border-left: 2px solid var(--border); padding-left: var(--space-2); }
+$ .uisShortenText a { color: var(--link) !important; }

@@ -1,0 +1,252 @@
+// AIS+ content script, part 1: page state, settings application and the feature registry.
+// Runs at document_start in every frame. Attributes on <html> drive all CSS:
+//   data-ap          restyle AIS (absent = AIS keeps its own look)
+//   data-ap-ui       AIS+ features and their own UI are active
+//   data-ap-theme, data-ap-mode, data-ap-skin, data-ap-skip, data-ap-v-<component>, …
+//   data-ap-bg        a custom background image is active (non-fun, non-skinless themes only)
+//   data-ap-bg-glass  with that background, cards and panels let it show through
+(function () {
+  'use strict';
+  const AP = self.AP;
+  const root = document.documentElement;
+  const isTop = window.top === window;
+  const BOOT_KEY = 'ap:boot';
+
+  function pagePath() {
+    try { if (!isTop && window.top.location.origin === location.origin) return window.top.location.pathname; } catch (_) { /* cross-origin parent */ }
+    return location.pathname;
+  }
+
+  const page = {
+    isTop,
+    path: pagePath(),
+    S: AP.normalize(null),
+    profile: AP.normalizeProfile(null),
+    computed: null,
+    ready: false,
+    get demo() { return !!this.profile.demo; },
+    /** AIS+ is switched off for this page (main switch or per-page). */
+    get disabled() { return !this.S.enabled || this.S.disabledPages.includes(this.path); },
+    get login() { return AP.text.isLoginPage(this.path); },
+    get restyle() { return !this.disabled && !(this.computed && this.computed.skinless); },
+    get features() { return !this.disabled && !this.login; },
+    /** Retro themes replace the AIS header and want no AIS+ UI of our own on the page. */
+    get bare() { return !!(this.computed && this.computed.retro); },
+  };
+  AP.page = page;
+
+  /* ---------- applying settings to <html> ---------- */
+  let userStyle = null;
+  const VAR_NAMES = new Set();
+
+  function setAttr(name, value) {
+    if (value === null || value === undefined || value === false) { if (root.hasAttribute(name)) root.removeAttribute(name); }
+    else if (root.getAttribute(name) !== String(value)) root.setAttribute(name, String(value));
+  }
+
+  function setUserCss(css) {
+    if (!css) { if (userStyle) userStyle.textContent = ''; return; }
+    if (!userStyle || !userStyle.isConnected) {
+      userStyle = document.createElement('style');
+      userStyle.id = 'ap-user-css';
+      (document.head || root).appendChild(userStyle);
+    }
+    if (userStyle.textContent !== css) userStyle.textContent = css;
+  }
+
+  /** Pure description of the <html> state for the given settings, cached for the next page load. */
+  function describe(S, profile, computed, path) {
+    const disabled = !S.enabled || S.disabledPages.includes(path);
+    if (disabled) return { attrs: {}, vars: {}, css: '' };
+    const restyle = !computed.skinless;
+    const state = AP.pageState(S, computed);
+    const v = computed.vars;
+    const headerBg = state.variants.header === 'accent' ? v['--accent'] : state.variants.header === 'line' ? v['--bg'] : v['--bg-0'];
+    const attrs = {
+      'data-ap': restyle ? '' : null,
+      'data-ap-ui': AP.text.isLoginPage(path) ? null : '',
+      'data-ap-theme': computed.theme,
+      'data-ap-mode': computed.mode,
+      'data-ap-skin': computed.skinless ? 'none' : null,
+      'data-ap-retro': computed.retro ? '' : null,
+      'data-ap-skip': state.skip.length ? state.skip.join(' ') : null,
+      'data-ap-logo': restyle && S.ui.aisLogo ? '' : null,
+      'data-ap-logo-invert': restyle && S.ui.aisLogo && !S.logo && AP.luminance(headerBg) < 0.3 ? '' : null,
+      'data-ap-hide-operinfo': S.ui.hideOperinfo ? '' : null,
+      'data-ap-hide-crumb-buttons': S.ui.hideCrumbButtons ? '' : null,
+      'data-ap-layout': S.ui.layout,
+      'data-ap-cb': computed.colorblind !== 'off' ? computed.colorblind : null,
+      'data-ap-avatar': profile.demo ? 'custom' : profile.avatar.mode,
+    };
+    for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
+    const vars = Object.assign({}, computed.vars);
+    if (computed.font) vars['--font'] = computed.font;
+    // A custom wallpaper only makes sense where AIS+ owns the page background: fun themes already
+    // paint their own (Cloud City's sky, OS Y's stripes, …) and skinless/retro themes leave AIS's
+    // own page alone on purpose.
+    if (restyle && !computed.fun && profile.background.mode === 'custom' && profile.background.dataUrl) {
+      attrs['data-ap-bg'] = '';
+      vars['--ap-bg-image'] = `url("${profile.background.dataUrl}")`;
+      vars['--ap-bg-dim'] = profile.background.dim + '%';
+      // An empty tint means the theme's own page colour, so the default still reads as the theme.
+      vars['--ap-bg-tint'] = profile.background.tint || 'var(--page-bg)';
+      if (profile.background.glass) attrs['data-ap-bg-glass'] = glassLevel(profile.background.glassQuality);
+    }
+    return { attrs, vars, css: state.css };   // user CSS applies even without the AIS+ look
+  }
+
+  function paint(d) {
+    for (const [name, value] of Object.entries(d.attrs)) setAttr(name, value);
+    for (const name of [...root.attributes].map((a) => a.name)) {
+      if (name.startsWith('data-ap') && !(name in d.attrs)) root.removeAttribute(name);
+    }
+    for (const name of VAR_NAMES) if (!(name in d.vars)) root.style.removeProperty(name);
+    for (const [name, value] of Object.entries(d.vars)) { root.style.setProperty(name, value); VAR_NAMES.add(name); }
+    root.style.colorScheme = d.attrs['data-ap-mode'] && d.attrs['data-ap'] !== null ? d.attrs['data-ap-mode'] : '';
+    setUserCss(d.css);
+  }
+
+  // First paint from the previous visit, before settings are read (no flash of the AIS look).
+  try {
+    const cached = JSON.parse(localStorage.getItem(BOOT_KEY) || 'null');
+    if (cached && cached.attrs) {
+      for (const v of Object.keys(cached.vars || {})) VAR_NAMES.add(v);
+      paint(cached);
+    }
+  } catch (e) { AP.debug('boot cache', e); }
+
+  /* ---------- features ---------- */
+  const features = [];
+  const running = new Set();
+  AP.features = {
+    /** feature: { id, top (main frame only), start(page), update(page), stop(page) } */
+    register(feature) { features.push(feature); },
+  };
+  function runFeatures(kind) {
+    if (kind === 'restart') {
+      for (const f of features) if (running.has(f.id)) { running.delete(f.id); try { if (f.stop) f.stop(page); } catch (e) { AP.warn('feature ' + f.id, e); } }
+    }
+    for (const f of features) {
+      // f.chrome: the feature injects lasting UI into the page, which a retro theme leaves out.
+      const wanted = page.features && !(f.chrome && page.bare) && (!f.top || isTop) && (!f.enabled || f.enabled(page));
+      try {
+        if (wanted && !running.has(f.id)) { running.add(f.id); if (f.start) f.start(page); }
+        else if (wanted && kind === 'update' && f.update) f.update(page);
+        else if (!wanted && running.has(f.id)) { running.delete(f.id); if (f.stop) f.stop(page); }
+      } catch (e) { AP.warn('feature ' + f.id, e); }
+    }
+  }
+
+  /* ---------- semantic colors and protected areas ---------- */
+  // Elements with clearly colored inline backgrounds or text (status cells, warnings)
+  // keep their AIS colors: the page reset skips .ap-keep.
+  function markSemantic() {
+    if (!page.restyle) return;
+    for (const el of document.querySelectorAll('#stranka [bgcolor]:not(.ap-keep), #stranka [style*="color"]:not(.ap-keep), #stranka font[color]:not(.ap-keep)')) {
+      const bg = el.style.backgroundColor || el.getAttribute('bgcolor') || '';
+      const fg = el.style.color || el.getAttribute('color') || '';
+      if (AP.text.isSaturated(bg) || AP.text.isSaturated(fg)) el.classList.add('ap-keep');
+    }
+    if (AP.text.isGamePage(page.path)) {
+      for (const el of document.querySelectorAll('#stranka main table, #stranka main table *')) el.classList.add('ap-keep');
+    }
+    trimSectionPadding();
+  }
+
+  /* AIS writes a literal "&nbsp;&nbsp;" between a section's heading and its list. While the
+     heading is an inline span that whitespace rides along on its line and never shows. A fun
+     theme lifts the heading into a title bar, taking it out of the flow, and the whitespace is
+     left behind as a line box of its own: a blank strip above every list, 36px of it.
+     Only whitespace-only nodes sitting directly between the heading and the list go, so any
+     real text AIS puts in a section is left alone. */
+  function trimSectionPadding() {
+    for (const box of document.querySelectorAll('#vsechny-polozky .polozky')) {
+      const head = box.querySelector(':scope > .sekce-nadpis');
+      if (!head) continue;
+      let node = head.nextSibling;
+      while (node && node.nodeType === 3 && !node.nodeValue.trim()) {
+        const next = node.nextSibling;
+        node.remove();
+        node = next;
+      }
+    }
+  }
+
+  /* What the translucency is allowed to cost. The transparency itself is free; the blur behind
+     each surface is not, because the browser repaints what shows through on every scroll frame,
+     and on an older machine that is where the frames go. 'low' keeps the look and drops the blur.
+     Picking automatically is a guess, so it is a careful one: a machine that asks for less
+     transparency gets none of the blur, and only a clearly capable one gets the full radius.
+     navigator.deviceMemory is Chromium-only and absent in Firefox, hence the separate check. */
+  function glassLevel(quality) {
+    if (quality !== 'auto') return quality;
+    const reduced = matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    if (reduced) return 'low';
+    const cores = navigator.hardwareConcurrency || 0;
+    const memory = navigator.deviceMemory || 0;
+    if (cores && cores <= 4) return 'low';
+    if (memory && memory <= 4) return 'low';
+    if (cores >= 8 && (!memory || memory >= 8)) return 'high';
+    return 'medium';
+  }
+
+  /* ---------- lifecycle ---------- */
+  let lastDemo = null;
+  function apply() {
+    page.path = pagePath();
+    const demoChanged = lastDemo !== null && lastDemo !== page.demo;
+    lastDemo = page.demo;
+    page.computed = AP.compute(page.S);
+    const d = describe(page.S, page.profile, page.computed, page.path);
+    paint(d);
+    try { localStorage.setItem(BOOT_KEY, JSON.stringify(d)); } catch (e) { AP.debug('boot cache write', e); }
+    if (page.ready) { markSemantic(); runFeatures(demoChanged ? 'restart' : 'update'); }
+  }
+  page.apply = apply;
+
+  /** Saves settings changed on the page (mode toggle, page switch) and re-applies them. */
+  page.saveSettings = async (patch) => {
+    const fresh = await AP.load();
+    page.S = AP.normalize(Object.assign({}, fresh, patch));
+    apply();
+    await AP.save(page.S);
+  };
+
+  let pending = 0;
+  function onMutations(records) {
+    for (const r of records) {
+      const t = r.target;
+      if (t.nodeType === 1 && t.closest && t.closest('.ap-ui')) continue;
+      clearTimeout(pending);
+      pending = setTimeout(() => { markSemantic(); runFeatures('update'); }, 200);
+      return;
+    }
+  }
+
+  function start() {
+    page.ready = true;
+    markSemantic();
+    runFeatures('update');
+    new MutationObserver(onMutations).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  page.start = start;
+
+  Promise.all([AP.load(), AP.loadProfile()]).then(([S, profile]) => {
+    page.S = S;
+    page.profile = profile;
+    apply();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    let changed = false;
+    if (changes[AP.KEY] && changes[AP.KEY].newValue) { page.S = AP.normalize(changes[AP.KEY].newValue); changed = true; }
+    if (changes[AP.PROFILE_KEY]) { page.profile = AP.normalizeProfile(changes[AP.PROFILE_KEY].newValue); changed = true; }
+    if (changed) apply();
+  });
+  if (typeof matchMedia === 'function') {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (page.S.mode === 'auto') apply(); });
+  }
+})();

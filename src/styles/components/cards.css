@@ -1,0 +1,52 @@
+/* cards – home page sections (#vsechny-polozky .polozky-obal).
+   Collapsing, expanding, closing and dragging stay with AIS (menitka.js):
+     collapsed  – .polozky has a fixed height and extra items are li.polozka-hidden
+     expanded   – .polozky gets style="height: auto" and .sekce-drive is removed
+     dragging   – .menu-drzak is the jQuery UI handle
+   This file only changes surfaces, spacing and icon colors. */
+
+$ #vsechny-polozky .polozky-obal {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+$ #vsechny-polozky .polozky-obal:hover { border-color: var(--border-strong) !important; }
+$ #vsechny-polozky .polozky-obal.ui-sortable-helper,
+$ #vsechny-polozky .polozky-obal.ui-draggable-dragging { box-shadow: var(--shadow-3) !important; }
+
+$ #vsechny-polozky .menu-drzak { background: transparent !important; cursor: grab; }
+$ #vsechny-polozky .menu-drzak:active { cursor: grabbing; }
+
+$ #vsechny-polozky .ramecek-boky { background: transparent !important; border: 0 !important; }
+$ #vsechny-polozky .polozky-obr svg { color: var(--accent); fill: currentColor; opacity: .9; }
+
+/* The heading keeps the layout AIS gives it: an inline span, with the gear and the close box
+   floated right, sharing the row with the icon that sits in the card's left gutter. It used to be
+   turned into a flex title bar with its own background, which never had room: the icon is placed
+   absolutely over that row and the text is padded clear of it, so the bar started inset, past the
+   icon, or ran under it. Only the colour is ours. */
+$ #vsechny-polozky .sekce-nadpis b { color: var(--heading) !important; font-weight: 600; }
+$ #vsechny-polozky :where(.menusectionsetup, .menusectionclose) { opacity: .65; transition: opacity .12s; }
+$ #vsechny-polozky :where(.menusectionsetup, .menusectionclose):hover { opacity: 1; }
+$ #vsechny-polozky :where(.menusectionsetup, .menusectionclose, .sekce-drive) svg { --uc-fill-inner: var(--muted) !important; }
+
+$ #vsechny-polozky .polozky ul li a {
+  display: inline-block;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  color: var(--link) !important;
+}
+$ #vsechny-polozky .polozky ul li a:hover { background: var(--accent-soft) !important; text-decoration: none !important; }
+$ #vsechny-polozky .polozky ul li a b { color: inherit !important; }
+$ #vsechny-polozky .sekce-drive { background: transparent !important; }
+$ #vsechny-polozky .sekce-drive :where(a, div):hover { background: var(--surface-hover) !important; border-radius: var(--radius-sm); }
+
+$[data-ap-v-cards="outline"] { --card-shadow: none; --card-border: var(--border-strong); }
+$[data-ap-v-cards="outline"] #vsechny-polozky .polozky-obal { background: transparent !important; }
+$[data-ap-v-cards="raised"] { --card-shadow: var(--shadow-2); --card-border: transparent; }
+$[data-ap-v-cards="compact"] #vsechny-polozky .polozky ul li { line-height: 1.25; }
+$[data-ap-v-cards="compact"] #vsechny-polozky .polozky ul li a { padding-block: 0; }

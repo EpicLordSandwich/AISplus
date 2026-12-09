@@ -1,0 +1,11 @@
+/* suggest – UISSuggestPanel and jQuery UI autocomplete. */
+
+$ :where(.UISSuggestPanel, .ui-autocomplete) {
+  background: var(--popup-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--popup-border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--popup-shadow) !important;
+}
+$ :where(.UISSuggestPanel, .ui-autocomplete) * { color: inherit !important; background-color: transparent !important; }
+$ :where(.UISSuggestPanel, .ui-autocomplete) :where(.selected, .ui-state-active, li:hover, div:hover) { background-color: var(--accent-soft) !important; }

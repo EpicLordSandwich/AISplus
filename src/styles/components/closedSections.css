@@ -1,0 +1,12 @@
+/* closedSections – #closed-sections (icons of closed cards) and the open/close all links. */
+
+$ #closed-sections .closed-section {
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text) !important;
+  cursor: pointer;
+}
+$ #closed-sections .closed-section:hover { border-color: var(--accent) !important; }
+$ #closed-sections .closed-section svg { color: var(--accent); fill: currentColor; }
+$ .menitko-all a { color: var(--link) !important; font-size: var(--text-sm); }

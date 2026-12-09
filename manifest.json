@@ -1,60 +1,55 @@
 {
   "manifest_version": 3,
-  "name": "betterAIS",
-  "version": "1.5.1",
-  "description": "Vlastný vzhľad pre is.stuba.sk – témy, tmavý režim, CSS snippety, paleta príkazov Ctrl+K, table-tools, profilovka, odkazy, náhľad pošty a rozvrhu.",
-  "minimum_chrome_version": "120",
+  "name": "AIS+",
+  "version": "2.0.0",
+  "version_name": "2.0.0-beta.2",
+  "description": "Prehľadnejší AIS STU: témy, tmavý režim, náhľad pošty a rozvrhu, úlohy, vlastné odkazy a hľadanie Ctrl+K.",
+  "homepage_url": "https://github.com/EpicLordSandwich/BetterAIS",
   "permissions": [
     "storage",
     "activeTab"
   ],
-  "host_permissions": [
-    "https://api.github.com/*"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "betterAIS",
+    "default_popup": "popup/popup.html",
+    "default_title": "AIS+",
     "default_icon": {
-      "16": "icon16.png",
-      "32": "icon32.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   },
   "options_ui": {
-    "page": "options.html",
+    "page": "options/options.html",
     "open_in_tab": true
   },
   "icons": {
-    "16": "icon16.png",
-    "32": "icon32.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "commands": {
+    "toggle-mode": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+M",
+        "mac": "Command+Shift+M"
+      },
+      "description": "Prepnúť tmavý a svetlý režim"
+    },
     "dump": {
       "suggested_key": {
         "default": "Ctrl+Shift+U",
         "mac": "Command+Shift+U"
       },
-      "description": "betterAIS – diagnostika stránky (kopíruje štruktúru)"
+      "description": "Skopírovať štruktúru stránky (bez textov)"
     },
     "pick": {
       "suggested_key": {
         "default": "Ctrl+Shift+Y",
         "mac": "Command+Shift+Y"
       },
-      "description": "betterAIS – vybrať prvok na stránke"
-    },
-    "toggle-mode": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+M",
-        "mac": "Command+Shift+M"
-      },
-      "description": "betterAIS – prepnúť tmavý/svetlý režim"
+      "description": "Skopírovať vybraný prvok (bez textov)"
     }
   },
   "content_scripts": [
@@ -63,16 +58,27 @@
         "https://is.stuba.sk/*"
       ],
       "css": [
-        "base.css",
-        "parts.css"
+        "build/ais-plus.css"
       ],
       "js": [
-        "themes.js",
-        "fun-themes.js",
-        "text-utils.js",
-        "schedule.js",
-        "demo.js",
-        "content.js"
+        "src/core/ap.js",
+        "src/core/themes.js",
+        "src/core/components.js",
+        "src/core/settings.js",
+        "src/core/text.js",
+        "src/core/schedule.js",
+        "src/core/demo.js",
+        "src/content/page.js",
+        "src/content/ui.js",
+        "src/content/header.js",
+        "src/content/palette.js",
+        "src/content/home.js",
+        "src/content/mail.js",
+        "src/content/todo.js",
+        "src/content/pomodoro.js",
+        "src/content/schedule-panel.js",
+        "src/content/retro-header.js",
+        "src/content/devtools.js"
       ],
       "run_at": "document_start",
       "all_frames": true
@@ -81,11 +87,22 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "ais-logo.png"
+        "icons/ais-logo.png",
+        "icons/retro/clock.png",
+        "icons/retro/nameday.png",
+        "icons/retro/flag-sk.png",
+        "icons/retro/flag-en.png",
+        "icons/retro/flag-cz.png",
+        "icons/retro/logout.png",
+        "icons/retro/sep.png"
       ],
       "matches": [
         "https://is.stuba.sk/*"
       ]
     }
-  ]
+  ],
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "src/background.js"
+  }
 }

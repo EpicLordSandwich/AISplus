@@ -1,0 +1,10 @@
+/* appIcons – rows of large application icons (.rada-ikon > a.app-ikona). */
+
+$ .rada-ikon a.app-ikona {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text) !important;
+  transition: border-color .12s, box-shadow .12s;
+}
+$ .rada-ikon a.app-ikona:hover { border-color: var(--accent) !important; box-shadow: var(--shadow-2); text-decoration: none !important; }
