@@ -3399,3 +3399,172 @@
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { background: #ffffff !important; color: var(--bp) !important; }
 :root[data-ap][data-ap-theme="blueprint"] :is(a, button, input, select, textarea):focus-visible { outline: 1px dashed #ffffff !important; outline-offset: 2px !important; }
 :root[data-ap][data-ap-theme="blueprint"] ::selection { background: #ffd34d; color: #10294a; }
+
+/* Shared by every fun theme (included automatically by the build).
+   AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
+   switches, header buttons and link chips look like part of the theme. */
+:root[data-ap][data-ap-theme="dorfic"] {
+  --control-bg: var(--button-bg);
+  --control-fg: var(--button-fg);
+  --control-border: var(--button-border);
+  --control-radius: var(--button-radius);
+  --icon-btn-radius: var(--button-radius);
+  --seg-bg: transparent;
+  --seg-border: transparent;
+  --seg-pad: 0;
+  --seg-gap: 4px;
+  --seg-radius: 0;
+  --seg-item-bg: var(--button-bg);
+  --seg-item-fg: var(--button-fg);
+  --seg-item-border: var(--button-border);
+  --seg-item-radius: var(--button-radius);
+  --pressed-border: var(--accent);
+  --link-chip-bg: var(--button-bg);
+  --link-chip-fg: var(--button-fg);
+  --link-chip-border: var(--button-border);
+  --link-chip-radius: var(--button-radius);
+  --ctl-bg: var(--button-bg);
+  --ctl-fg: var(--button-fg);
+  --ctl-border: var(--button-border);
+  --ctl-radius: var(--button-radius);
+  --sec-head-h: 30px;
+  --sec-icon: 24px;
+}
+
+/* Home-page sections get a window title bar. The card gets a padding-top the height of the bar,
+   the heading is lifted into it and the icon, a static grid cell in AIS, is moved into the bar's
+   left end. Each theme paints the bar itself through :is(#vsechny-polozky .sekce-nadpis,
+   .ap-panel-head), from a gradient down to a single rule. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { position: relative; padding-top: var(--sec-head-h) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis {
+  position: absolute !important;
+  /* The bar is positioned against .ramecek-boky, which AIS makes position: relative and which
+     starts below the card's padding-top, so it is lifted back into that padding. */
+  inset: calc(-1 * var(--sec-head-h)) 0 auto 0 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: var(--sec-head-h);
+  padding: 0 6px 0 calc(var(--sec-icon) + 12px) !important;
+  margin: 0 !important;
+  /* A theme that names a head colour gets it here too, not only on the AIS+ panels. The ones
+     that paint a gradient through :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) layer it over this, and the rest stay transparent. */
+  background: var(--card-head-bg) !important;
+  color: var(--card-head-fg) !important;
+}
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--card-head-fg) !important;
+}
+/* Floats do nothing to a flex item, so the gear and the close box line up on their own. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) { flex: 0 0 auto; float: none !important; }
+/* The icon paints after the bar only if it wins the stacking order; both are positioned and the
+   bar comes later in the DOM. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  /* AIS lays the icon out as a static grid cell with an 8px margin, so top/left only take
+     effect once it is relative; from its cell's corner it is moved up into the bar. */
+  position: relative !important;
+  margin: 0 !important;
+  top: calc((var(--sec-head-h) - var(--sec-icon)) / 2 - var(--sec-head-h)) !important;
+  left: 6px !important;
+  width: var(--sec-icon) !important;
+  height: var(--sec-icon) !important;
+  z-index: 1;
+}
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr :is(svg, img) { width: 100% !important; height: 100% !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky.prostor-ikona { padding-left: 12px !important; }
+
+/* Dorfic – daylight, white and orange: the white & orange strand of Frutiger Aero. White furniture
+   in a daylit room, and one glossy orange wall with lit rings on it: the header. Orange is the
+   material of the active and primary things and nothing else; text on it is dark, white would
+   not read. */
+
+:root[data-ap][data-ap-theme="dorfic"] {
+  --do-orange: linear-gradient(180deg, #ffb066 0, #ff8a2a 46%, #ff6a00 54%, #ff7f1f 100%);
+  --do-gloss: linear-gradient(180deg, rgb(255 255 255 / .55) 0, rgb(255 255 255 / .12) 46%, rgb(255 255 255 / 0) 54%);
+  --do-white: linear-gradient(180deg, #ffffff 0, #ffffff 46%, #f3f1ef 54%, #faf9f8 100%);
+  --do-ink: #241a12;
+  --do-rim: #ffc79a;
+  --page-bg: transparent;
+  --header-fg: var(--do-ink);
+  --header-border: #d65500;
+  --nav-bg: rgb(255 255 255 / .88);
+  --nav-border: #ead9ca;
+  --card-bg: #ffffff;
+  --card-border: #e7e1dc;
+  --card-radius: 14px;
+  --card-shadow: 0 1px 2px rgb(90 45 10 / .08), 0 8px 22px rgb(90 45 10 / .10);
+  --card-head-bg: transparent;
+  --card-head-fg: var(--do-ink);
+  --popup-bg: #ffffff;
+  --popup-border: #e7e1dc;
+  --popup-shadow: 0 2px 4px rgb(90 45 10 / .10), 0 16px 36px rgb(90 45 10 / .18);
+  --button-bg: #ffffff;
+  --button-fg: var(--do-ink);
+  --button-border: var(--do-rim);
+  --button-radius: 999px;
+  --field-bg: #ffffff;
+  --field-border: #d9cfc6;
+  --field-radius: 8px;
+  --table-head-bg: #faf7f4;
+  --pressed-bg: var(--do-gloss), var(--do-orange);
+  --pressed-fg: var(--do-ink);
+  --pressed-border: #d65500;
+  --pressed-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 1px 3px rgb(150 60 0 / .35);
+  --badge-bg: var(--do-orange);
+  --badge-fg: var(--do-ink);
+  scrollbar-color: #ffb27a #f1f2f4;
+  caret-color: #ff6a00;
+}
+/* Daylight: white overhead, a cool floor, the warm spill of the orange wall from the top. */
+:root[data-ap][data-ap-theme="dorfic"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 38% at 50% 0, rgb(255 140 60 / .16) 0, rgb(255 140 60 / 0) 70%),
+    linear-gradient(180deg, #ffffff 0, #f6f6f7 45%, #eceef1 100%);
+}
+/* The signature: the header is the glossy orange wall, with a strip of cove light along its top
+   and the four lit rings. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="header"]) #header {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .85) 0, rgb(255 255 255 / .85) 2px, rgb(255 255 255 / 0) 2px),
+    radial-gradient(circle 15px at calc(42% + 0px) 28%, rgb(255 255 255 / 0) 0 8.5px, rgb(255 255 255 / .95) 9.5px 11px, rgb(255 236 210 / .45) 12px, rgb(255 236 210 / 0) 15px), radial-gradient(circle 15px at calc(42% - 21px) 50%, rgb(255 255 255 / 0) 0 8.5px, rgb(255 255 255 / .95) 9.5px 11px, rgb(255 236 210 / .45) 12px, rgb(255 236 210 / 0) 15px), radial-gradient(circle 15px at calc(42% + 21px) 50%, rgb(255 255 255 / 0) 0 8.5px, rgb(255 255 255 / .95) 9.5px 11px, rgb(255 236 210 / .45) 12px, rgb(255 236 210 / 0) 15px), radial-gradient(circle 15px at calc(42% + 0px) 72%, rgb(255 255 255 / 0) 0 8.5px, rgb(255 255 255 / .95) 9.5px 11px, rgb(255 236 210 / .45) 12px, rgb(255 236 210 / 0) 15px),
+    var(--do-gloss), var(--do-orange) !important;
+  border-bottom: 1px solid #d65500 !important;
+  box-shadow: 0 6px 18px rgb(200 80 0 / .22) !important;
+}
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="header"]) :is(#header :is(a, span, div, b, strong, small)) { text-shadow: 0 1px 0 rgb(255 255 255 / .35); }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { backdrop-filter: blur(8px); }
+/* White furniture: the cards and panels, with a bright top edge. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: #ffffff !important; box-shadow: inset 0 1px 0 #ffffff, var(--card-shadow) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)):is(:hover, :focus-within) { border-color: var(--do-rim) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid #eee7e1 !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { font-weight: 600 !important; }
+/* Section icons become glossy orange app icons with the drawing in white; an own icon keeps its colours. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
+  box-sizing: border-box; padding: 4px; border-radius: 7px;
+  background: var(--do-gloss), var(--do-orange) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 1px 3px rgb(150 60 0 / .35);
+}
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr svg:not(:has(image.ap-icon-img)) { filter: brightness(0) invert(1); }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr:has(image.ap-icon-img) { background: #ffffff !important; padding: 2px; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border-bottom: 2px solid var(--do-rim) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="dorfic"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background-image: var(--do-white) !important; border: 1px solid var(--do-rim) !important; color: var(--do-ink) !important; box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgb(90 45 10 / .12) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="dorfic"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background-image: linear-gradient(180deg, #fff7f0 0, #ffe9d6 100%) !important; border-color: #ff9a4d !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):active, :root[data-ap][data-ap-theme="dorfic"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):active { box-shadow: inset 0 2px 4px rgb(150 60 0 / .22) !important; }
+:root[data-ap][data-ap-theme="dorfic"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) svg { stroke: var(--do-ink) !important; }
+/* Primary actions and the AIS submit wear the orange; the main "open all" button too. */
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *), :root[data-ap][data-ap-theme="dorfic"] :is(.ap-ui .ap-btn-primary, #ap-ctl.ap-none), :root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], button) {
+  background: var(--do-gloss), var(--do-orange) !important; border: 1px solid #d65500 !important; color: var(--do-ink) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 1px 3px rgb(150 60 0 / .35) !important;
+}
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)) { box-shadow: inset 0 1px 2px rgb(90 45 10 / .10) !important; }
+:root[data-ap][data-ap-theme="dorfic"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)):focus { border-color: #ff6a00 !important; box-shadow: inset 0 1px 2px rgb(90 45 10 / .10), 0 0 0 3px rgb(255 106 0 / .22) !important; }
+:root[data-ap][data-ap-theme="dorfic"] :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #e65100 !important; outline-offset: 2px !important; }
+:root[data-ap][data-ap-theme="dorfic"] ::selection { background: #ffc08f; color: var(--do-ink); }
+:root[data-ap][data-ap-theme="dorfic"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
+:root[data-ap][data-ap-theme="dorfic"] img.ap-avatar { border: 2px solid #ffffff !important; box-shadow: 0 2px 6px rgb(150 60 0 / .35); }

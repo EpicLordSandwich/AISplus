@@ -118,6 +118,11 @@
       name: 'Wave Menu', tagline: 'Svetelná vlna na pozadí, jej farba sa mení podľa mesiaca', group: 'fun', radius: 10, mode: 'dark', font: SYSTEM_FONT,
       dark: P('#000000', '#0a0f1e', '#121a2e', '#1b2540', '#33415f', '#f2f5ff', '#b4bfd9', '#9fd0ff', '#4da3ff', '#9fd0ff', '#ffd479', '#ff9a9a'),
     },
+    dorfic: {
+      name: 'Dorfic', tagline: 'Biela a oranžová: denné svetlo, lesklá oranžová stena a svietiace kruhy', group: 'fun', radius: 14, mode: 'light',
+      font: '"Frutiger", "Frutiger Linotype", "Segoe UI", "Myriad Pro", system-ui, sans-serif',
+      light: P('#ff7a1a', '#f1f2f4', '#ffffff', '#f6f1ec', '#dcd6d0', '#241a12', '#6a5a4c', '#b84400', '#e65100', '#1d5fb8', '#8a5300', '#c0261c'),
+    },
     blueprint: {
       name: 'Blueprint', tagline: 'Technický výkres: modrý milimetrový papier a biele čiary', group: 'fun', radius: 0, mode: 'dark', font: MONO,
       dark: P('#163d6d', '#1d4e89', '#215796', '#245a9a', '#9db8dc', '#ffffff', '#d3e2f5', '#ffe08a', '#ffd34d', '#cfe6ff', '#ffe08a', '#ffc4c4'),
