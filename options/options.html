@@ -254,15 +254,26 @@
             <input type="number" id="pomodoroBreak" min="1" max="60" step="1">
           </label>
         </div>
-        <label class="field wide">Rozloženie
-          <select id="layout">
-            <option value="wide">Dva vedľa seba, rozvrh na celú šírku pod nimi</option>
-            <option value="two">Dva vedľa seba</option>
-            <option value="quad">Mriežka 2 × 2</option>
-            <option value="stack">Pod sebou, každý na celú šírku</option>
-          </select>
-          <small class="note">Na úzkej obrazovke sa panely vždy poskladajú pod seba, nech je tu čokoľvek.</small>
-        </label>
+        <fieldset class="layout-picker wide">
+          <legend>Rozloženie panelov</legend>
+            <label class="layout-option"><input type="radio" name="layout" value="wide">
+              <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="35" height="16" rx="2"/><rect x="39" y="2" width="23" height="16" rx="2"/><rect x="2" y="21" width="60" height="17" rx="2" class="s"/></svg>
+              <span><strong>Rozvrh na celú šírku</strong><small>Pošta a úlohy vedľa seba, rozvrh pod nimi.</small></span>
+            </label>
+            <label class="layout-option"><input type="radio" name="layout" value="side">
+              <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="35" height="11" rx="2"/><rect x="2" y="15" width="35" height="11" rx="2"/><rect x="2" y="28" width="35" height="10" rx="2"/><rect x="39" y="2" width="23" height="36" rx="2" class="s"/></svg>
+              <span><strong>Rozvrh v bočnom stĺpci</strong><small>Pošta a úlohy pod sebou, rozvrh vpravo na celú výšku.</small></span>
+            </label>
+            <label class="layout-option"><input type="radio" name="layout" value="two">
+              <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="29" height="17" rx="2"/><rect x="33" y="2" width="29" height="17" rx="2"/><rect x="2" y="21" width="29" height="17" rx="2"/><rect x="33" y="21" width="29" height="17" rx="2" class="s"/></svg>
+              <span><strong>Dva rovnaké stĺpce</strong><small>Všetky panely v mriežke vedľa seba.</small></span>
+            </label>
+            <label class="layout-option"><input type="radio" name="layout" value="stack">
+              <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="8" rx="2"/><rect x="2" y="12" width="60" height="8" rx="2"/><rect x="2" y="22" width="60" height="7" rx="2"/><rect x="2" y="31" width="60" height="7" rx="2" class="s"/></svg>
+              <span><strong>Jeden stĺpec</strong><small>Každý panel na celú šírku, pod sebou.</small></span>
+            </label>
+          <small class="note">Na úzkej obrazovke sa panely vždy poskladajú pod seba. Rozvrh je v náčrtoch zvýraznený.</small>
+        </fieldset>
       </div>
 
       <div class="card" id="composeCard">

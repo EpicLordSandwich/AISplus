@@ -14,9 +14,11 @@ $[data-ap-layout="stack"] #ap-home > #ap-schedule { grid-column: auto; }
 $[data-ap-layout="two"] #ap-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 $[data-ap-layout="two"] #ap-home > #ap-schedule { grid-column: auto; }
 
-/* Two by two: the schedule stops spanning, so four panels make a square block. */
-$[data-ap-layout="quad"] #ap-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-$[data-ap-layout="quad"] #ap-home > #ap-schedule { grid-column: auto; }
+/* Schedule in a side column: the other panels stack on the left and the schedule takes the
+   right column at full height, which suits the week view. */
+$[data-ap-layout="side"] #ap-home { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-auto-flow: row dense; align-items: start; }
+$[data-ap-layout="side"] #ap-home > :not(#ap-schedule) { grid-column: 1; }
+$[data-ap-layout="side"] #ap-home > #ap-schedule { grid-column: 2; grid-row: 1 / span 3; }
 
 $ #ap-home > :only-child { grid-column: 1 / -1; }
 @media (max-width: 760px) { $ #ap-home { grid-template-columns: minmax(0, 1fr) !important; } }

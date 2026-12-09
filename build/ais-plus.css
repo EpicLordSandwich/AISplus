@@ -913,9 +913,11 @@
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="two"] #ap-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="two"] #ap-home > #ap-schedule { grid-column: auto; }
 
-/* Two by two: the schedule stops spanning, so four panels make a square block. */
-:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="quad"] #ap-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="quad"] #ap-home > #ap-schedule { grid-column: auto; }
+/* Schedule in a side column: the other panels stack on the left and the schedule takes the
+   right column at full height, which suits the week view. */
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="side"] #ap-home { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-auto-flow: row dense; align-items: start; }
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="side"] #ap-home > :not(#ap-schedule) { grid-column: 1; }
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-layout="side"] #ap-home > #ap-schedule { grid-column: 2; grid-row: 1 / span 3; }
 
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) #ap-home > :only-child { grid-column: 1 / -1; }
 @media (max-width: 760px) { :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) #ap-home { grid-template-columns: minmax(0, 1fr) !important; } }

@@ -215,3 +215,18 @@ button.combo.recording { border-color: var(--accent); background: color-mix(in s
 header.top img { height: 28px; width: auto; object-fit: contain; }
 header.top h1 { margin: 0; font-size: 18px; }
 header.top h1 small { font-weight: 500; color: var(--muted); }
+
+/* Panel layout picker: a sketch per layout, the schedule picked out in the accent. */
+.layout-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; border: 0; }
+.layout-picker legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .9em; }
+.layout-picker .note { grid-column: 1 / -1; }
+.layout-option { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-weight: 400; }
+.layout-option:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.layout-option:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.layout-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout-option input { position: absolute; opacity: 0; pointer-events: none; }
+.layout-option svg { width: 64px; height: 40px; }
+.layout-option svg rect { fill: color-mix(in srgb, var(--text) 18%, transparent); }
+.layout-option svg rect.s { fill: var(--accent); }
+.layout-option span { display: grid; gap: 2px; }
+.layout-option small { color: var(--muted); }

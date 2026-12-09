@@ -488,7 +488,7 @@
     $('pomodoroWork').value = S.pomodoro.work;
     $('pomodoroBreak').value = S.pomodoro.brk;
     $('pomodoroTimes').hidden = !S.ui.pomodoro;
-    $('layout').value = S.ui.layout;
+    for (const r of document.querySelectorAll('input[name="layout"]')) r.checked = r.value === S.ui.layout;
     $('scheduleDay').value = S.ui.scheduleDay;
     $('scheduleFormat').value = S.ui.scheduleFormat;
     $('scheduleGroups').value = S.ui.scheduleGroups;
@@ -1150,7 +1150,7 @@
     });
     setPomodoro('work', $('pomodoroWork'), 1, 120);
     setPomodoro('brk', $('pomodoroBreak'), 1, 60);
-    $('layout').addEventListener('change', (e) => setUi('layout', e.target.value));
+    for (const r of document.querySelectorAll('input[name="layout"]')) r.addEventListener('change', (e) => { if (e.target.checked) setUi('layout', e.target.value); });
     $('scheduleDay').addEventListener('change', (e) => setUi('scheduleDay', e.target.value));
     $('scheduleFormat').addEventListener('change', (e) => setUi('scheduleFormat', e.target.value));
     $('scheduleGroups').addEventListener('change', (e) => setUi('scheduleGroups', e.target.value.trim()));

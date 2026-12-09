@@ -273,7 +273,7 @@
         hideOperinfo: bool(ui.hideOperinfo, DEFAULTS.ui.hideOperinfo),
         hideCrumbButtons: bool(ui.hideCrumbButtons, DEFAULTS.ui.hideCrumbButtons),
         // How the panels above the cards are arranged. 'wide' is the long-standing one.
-        layout: oneOf(ui.layout, ['stack', 'two', 'quad', 'wide'], DEFAULTS.ui.layout),
+        layout: oneOf(ui.layout, ['wide', 'side', 'two', 'stack'], DEFAULTS.ui.layout),
         pomodoro: bool(ui.pomodoro, DEFAULTS.ui.pomodoro),
         mail: bool(ui.mail, DEFAULTS.ui.mail),
         schedule: bool(ui.schedule, DEFAULTS.ui.schedule),
