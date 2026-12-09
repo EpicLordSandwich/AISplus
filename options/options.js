@@ -483,12 +483,42 @@
   }
 
   /* ---------- home ---------- */
+  const PANEL_NAMES = { mail: 'Pošta', todo: 'Úlohy', pomodoro: 'Pomodoro', schedule: 'Rozvrh' };
+  const MOVE_UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
+  const MOVE_DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
+  function renderPanelOrder() {
+    const list = $('panelOrder');
+    list.textContent = '';
+    S.ui.order.forEach((id, i) => {
+      const li = el('li');
+      const name = el('span', '', PANEL_NAMES[id]);
+      if (!S.ui[id]) name.appendChild(el('span', 'off', 'vypnuté'));
+      li.appendChild(name);
+      for (const [dir, icon, label] of [[-1, MOVE_UP, 'Posunúť vyššie: '], [1, MOVE_DOWN, 'Posunúť nižšie: ']]) {
+        const b = el('button');
+        b.type = 'button';
+        b.innerHTML = icon;
+        b.setAttribute('aria-label', label + PANEL_NAMES[id]);
+        b.disabled = i + dir < 0 || i + dir >= S.ui.order.length;
+        b.addEventListener('click', () => {
+          const next = S.ui.order.slice();
+          [next[i], next[i + dir]] = [next[i + dir], next[i]];
+          setUi('order', next, renderHome);
+        });
+        li.appendChild(b);
+      }
+      list.appendChild(li);
+    });
+  }
   function renderHome() {
     for (const k of ['mail', 'schedule', 'todo', 'pomodoro']) $(k).checked = S.ui[k];
     $('pomodoroWork').value = S.pomodoro.work;
     $('pomodoroBreak').value = S.pomodoro.brk;
     $('pomodoroTimes').hidden = !S.ui.pomodoro;
     for (const r of document.querySelectorAll('input[name="layout"]')) r.checked = r.value === S.ui.layout;
+    renderPanelOrder();
+    $('featured').value = S.ui.featured;
+    $('featuredField').hidden = S.ui.layout === 'two' || S.ui.layout === 'stack';
     $('scheduleDay').value = S.ui.scheduleDay;
     $('scheduleFormat').value = S.ui.scheduleFormat;
     $('scheduleGroups').value = S.ui.scheduleGroups;
@@ -1142,7 +1172,7 @@
     $('compFilter').addEventListener('input', debounce(renderComponents, 150));
     $('compChanged').addEventListener('change', renderComponents);
 
-    for (const k of ['mail', 'schedule', 'todo', 'pomodoro']) $(k).addEventListener('change', (e) => setUi(k, e.target.checked));
+    for (const k of ['mail', 'schedule', 'todo', 'pomodoro']) $(k).addEventListener('change', (e) => setUi(k, e.target.checked, renderPanelOrder));
     const setPomodoro = (field, input, lo, hi) => input.addEventListener('change', () => {
       const n = Math.min(hi, Math.max(lo, Math.round(Number(input.value) || 0)));
       input.value = n;
@@ -1150,7 +1180,8 @@
     });
     setPomodoro('work', $('pomodoroWork'), 1, 120);
     setPomodoro('brk', $('pomodoroBreak'), 1, 60);
-    for (const r of document.querySelectorAll('input[name="layout"]')) r.addEventListener('change', (e) => { if (e.target.checked) setUi('layout', e.target.value); });
+    for (const r of document.querySelectorAll('input[name="layout"]')) r.addEventListener('change', (e) => { if (e.target.checked) setUi('layout', e.target.value, renderHome); });
+    $('featured').addEventListener('change', (e) => setUi('featured', e.target.value));
     $('scheduleDay').addEventListener('change', (e) => setUi('scheduleDay', e.target.value));
     $('scheduleFormat').addEventListener('change', (e) => setUi('scheduleFormat', e.target.value));
     $('scheduleGroups').addEventListener('change', (e) => setUi('scheduleGroups', e.target.value.trim()));

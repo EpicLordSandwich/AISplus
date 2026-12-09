@@ -272,7 +272,20 @@
               <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="8" rx="2"/><rect x="2" y="12" width="60" height="8" rx="2"/><rect x="2" y="22" width="60" height="7" rx="2"/><rect x="2" y="31" width="60" height="7" rx="2" class="s"/></svg>
               <span><strong>Jeden stĺpec</strong><small>Každý panel na celú šírku, pod sebou.</small></span>
             </label>
-          <small class="note">Na úzkej obrazovke sa panely vždy poskladajú pod seba. Rozvrh je v náčrtoch zvýraznený.</small>
+          <small class="note">Na úzkej obrazovke sa panely vždy poskladajú pod seba. Zvýraznený panel v náčrte je veľký panel.</small>
+        </fieldset>
+        <fieldset class="order-picker">
+          <legend>Poradie panelov</legend>
+          <ol id="panelOrder" class="panel-order"></ol>
+          <label class="field" id="featuredField">Veľký panel <small>pri rozloženiach s celou šírkou alebo bočným stĺpcom</small>
+            <select id="featured">
+              <option value="schedule">Rozvrh</option>
+              <option value="mail">Pošta</option>
+              <option value="todo">Úlohy</option>
+              <option value="pomodoro">Pomodoro</option>
+            </select>
+          </label>
+          <small class="note">Vypnuté panely sa na stránke nezobrazia, v poradí zostanú. Chceš len rozvrh a úlohy vedľa seba? Vypni ostatné, vyber „Dva rovnaké stĺpce“ a daj ich hore.</small>
         </fieldset>
       </div>
 

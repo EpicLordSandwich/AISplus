@@ -77,6 +77,8 @@
       'data-ap-hide-operinfo': S.ui.hideOperinfo ? '' : null,
       'data-ap-hide-crumb-buttons': S.ui.hideCrumbButtons ? '' : null,
       'data-ap-layout': S.ui.layout,
+      // The big panel of the 'wide' and 'side' layouts; 'none' when that panel is switched off.
+      'data-ap-featured': S.ui[S.ui.featured] ? S.ui.featured : 'none',
       'data-ap-cb': computed.colorblind !== 'off' ? computed.colorblind : null,
       'data-ap-avatar': profile.demo ? 'custom' : profile.avatar.mode,
       // How much blur this machine can afford, picked automatically; glass themes scale to it.
@@ -84,6 +86,7 @@
     };
     for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
     const vars = Object.assign({}, computed.vars);
+    S.ui.order.forEach((id, i) => { vars['--ap-o-' + id] = String(i + 1); });
     if (computed.font) vars['--font'] = computed.font;
     // A custom wallpaper only makes sense where AIS+ owns the page background: most fun themes
     // paint their own (OS Y's stripes, …) and skinless/retro themes leave AIS's own page alone on

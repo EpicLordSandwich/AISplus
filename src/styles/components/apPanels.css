@@ -1,27 +1,45 @@
 /* apPanels – mail, tasks and timetable panels on the AIS home page. */
 
-/* The panel area is a grid the user picks the shape of (Widgets in the settings).
-   "wide" is the long-standing arrangement and stays the default: two across with the schedule,
-   the widest thing here, spanning underneath. Whatever the choice, a lone panel takes the full
-   width rather than sitting in a half-empty row, and below 760px everything stacks: two columns
-   of timetable on a phone is unreadable and no setting should be able to ask for it. */
+/* The panel area is a grid the user shapes in the settings: a layout, the order of the panels
+   (--ap-o-<panel>, set from the page script) and which panel is the big one (data-ap-featured).
+   "wide" is the long-standing arrangement: the others two across in the chosen order, the big
+   panel spanning underneath. "side" puts the big panel in a right column at full height. "two"
+   and "stack" treat every panel alike. Whatever the choice, a lone panel takes the full width,
+   and below 760px everything stacks: two columns of timetable on a phone is unreadable and no
+   setting should be able to ask for it. */
 $ #ap-home { display: grid; gap: var(--space-3); margin: 0 0 var(--space-3); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-$ #ap-home > #ap-schedule { grid-column: 1 / -1; }
+$ #ap-home > #ap-mail { order: var(--ap-o-mail, 1); }
+$ #ap-home > #ap-todo { order: var(--ap-o-todo, 2); }
+$ #ap-home > #ap-pomodoro { order: var(--ap-o-pomodoro, 3); }
+$ #ap-home > #ap-schedule { order: var(--ap-o-schedule, 4); }
+$[data-ap-featured="mail"] #ap-home > #ap-mail { grid-column: 1 / -1; order: calc(var(--ap-o-mail, 1) + 10); }
+$[data-ap-featured="todo"] #ap-home > #ap-todo { grid-column: 1 / -1; order: calc(var(--ap-o-todo, 1) + 10); }
+$[data-ap-featured="pomodoro"] #ap-home > #ap-pomodoro { grid-column: 1 / -1; order: calc(var(--ap-o-pomodoro, 1) + 10); }
+$[data-ap-featured="schedule"] #ap-home > #ap-schedule { grid-column: 1 / -1; order: calc(var(--ap-o-schedule, 1) + 10); }
 
 $[data-ap-layout="stack"] #ap-home { grid-template-columns: minmax(0, 1fr); }
-$[data-ap-layout="stack"] #ap-home > #ap-schedule { grid-column: auto; }
-
 $[data-ap-layout="two"] #ap-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-$[data-ap-layout="two"] #ap-home > #ap-schedule { grid-column: auto; }
+$[data-ap-layout="stack"][data-ap-featured="mail"] #ap-home > #ap-mail { grid-column: auto; order: var(--ap-o-mail, 1); }
+$[data-ap-layout="stack"][data-ap-featured="todo"] #ap-home > #ap-todo { grid-column: auto; order: var(--ap-o-todo, 1); }
+$[data-ap-layout="stack"][data-ap-featured="pomodoro"] #ap-home > #ap-pomodoro { grid-column: auto; order: var(--ap-o-pomodoro, 1); }
+$[data-ap-layout="stack"][data-ap-featured="schedule"] #ap-home > #ap-schedule { grid-column: auto; order: var(--ap-o-schedule, 1); }
+$[data-ap-layout="two"][data-ap-featured="mail"] #ap-home > #ap-mail { grid-column: auto; order: var(--ap-o-mail, 1); }
+$[data-ap-layout="two"][data-ap-featured="todo"] #ap-home > #ap-todo { grid-column: auto; order: var(--ap-o-todo, 1); }
+$[data-ap-layout="two"][data-ap-featured="pomodoro"] #ap-home > #ap-pomodoro { grid-column: auto; order: var(--ap-o-pomodoro, 1); }
+$[data-ap-layout="two"][data-ap-featured="schedule"] #ap-home > #ap-schedule { grid-column: auto; order: var(--ap-o-schedule, 1); }
 
-/* Schedule in a side column: the other panels stack on the left and the schedule takes the
-   right column at full height, which suits the week view. */
+/* Big panel in a side column: the other panels stack on the left and it takes the right column
+   at full height, which suits the week view. With no big panel the left column is all there is. */
 $[data-ap-layout="side"] #ap-home { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-auto-flow: row dense; align-items: start; }
-$[data-ap-layout="side"] #ap-home > :not(#ap-schedule) { grid-column: 1; }
-$[data-ap-layout="side"] #ap-home > #ap-schedule { grid-column: 2; grid-row: 1 / span 3; }
+$[data-ap-layout="side"][data-ap-featured="none"] #ap-home { grid-template-columns: minmax(0, 1fr); }
+$[data-ap-layout="side"] #ap-home > .ap-panel { grid-column: 1; }
+$[data-ap-layout="side"][data-ap-featured="mail"] #ap-home > #ap-mail { grid-column: 2; grid-row: 1 / span 3; order: var(--ap-o-mail, 1); }
+$[data-ap-layout="side"][data-ap-featured="todo"] #ap-home > #ap-todo { grid-column: 2; grid-row: 1 / span 3; order: var(--ap-o-todo, 1); }
+$[data-ap-layout="side"][data-ap-featured="pomodoro"] #ap-home > #ap-pomodoro { grid-column: 2; grid-row: 1 / span 3; order: var(--ap-o-pomodoro, 1); }
+$[data-ap-layout="side"][data-ap-featured="schedule"] #ap-home > #ap-schedule { grid-column: 2; grid-row: 1 / span 3; order: var(--ap-o-schedule, 1); }
 
-$ #ap-home > :only-child { grid-column: 1 / -1; }
-@media (max-width: 760px) { $ #ap-home { grid-template-columns: minmax(0, 1fr) !important; } }
+$ #ap-home > :only-child { grid-column: 1 / -1 !important; }
+@media (max-width: 760px) { $ #ap-home { grid-template-columns: minmax(0, 1fr) !important; } $ #ap-home > .ap-panel { grid-column: 1 / -1 !important; grid-row: auto !important; } }
 
 $ .ap-panel { min-width: 0; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--card-radius, var(--radius)); box-shadow: var(--card-shadow); }
 $ .ap-panel-head { display: flex; align-items: center; gap: var(--space-2); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-head-bg); }

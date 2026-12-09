@@ -148,6 +148,9 @@
       aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, mail: true, schedule: true, todo: true,
       pomodoro: false,
       layout: 'wide',
+      // Order the home panels are laid out in, and which one is the big one in the 'wide' and 'side' layouts.
+      order: ['mail', 'todo', 'pomodoro', 'schedule'],
+      featured: 'schedule',
       colorblind: 'off', badgeColor: 'off',
       scheduleDay: 'today', scheduleFormat: 'compact', scheduleGroups: '',
     },
@@ -177,6 +180,13 @@
   const bool = (v, def) => (typeof v === 'boolean' ? v : def);
   const num = (v, lo, hi, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
   const oneOf = (v, list, def) => (list.includes(v) ? v : def);
+  // The home panels, in their default order. A stored order keeps what is valid in the sequence
+  // it was saved in and puts back anything missing at the end, so it is always a permutation.
+  const PANELS = ['mail', 'todo', 'pomodoro', 'schedule'];
+  const panelOrder = (v) => {
+    const seen = Array.isArray(v) ? v.filter((x, i) => PANELS.includes(x) && v.indexOf(x) === i) : [];
+    return seen.concat(PANELS.filter((x) => !seen.includes(x)));
+  };
   const hex = (v, def) => (AP.HEX.test(String(v || '')) ? String(v).toLowerCase() : def);
   const str = (v, max) => String(v == null ? '' : v).slice(0, max);
 
@@ -274,6 +284,8 @@
         hideCrumbButtons: bool(ui.hideCrumbButtons, DEFAULTS.ui.hideCrumbButtons),
         // How the panels above the cards are arranged. 'wide' is the long-standing one.
         layout: oneOf(ui.layout, ['wide', 'side', 'two', 'stack'], DEFAULTS.ui.layout),
+        order: panelOrder(ui.order),
+        featured: oneOf(ui.featured, PANELS, DEFAULTS.ui.featured),
         pomodoro: bool(ui.pomodoro, DEFAULTS.ui.pomodoro),
         mail: bool(ui.mail, DEFAULTS.ui.mail),
         schedule: bool(ui.schedule, DEFAULTS.ui.schedule),
@@ -459,7 +471,7 @@
     SCHEMA, KEY, PROFILE_KEY, SYNC_CORE, SYNC_COMP, SYNC_THEME, SYNC_ITEM_MAX,
     ACTIONS, isValidCombo, isReservedCombo, comboFromEvent, findKeybindConflict,
     ICONS, ICON_LABELS, PRESETS, cleanUrl, cleanLink,
-    DEFAULTS, PROFILE_DEFAULTS, normalize, normalizeProfile, validateTheme,
+    PANELS, DEFAULTS, PROFILE_DEFAULTS, normalize, normalizeProfile, validateTheme,
     toSyncItems, fromSyncItems, readSync, load, save, loadProfile, saveProfile, exportState,
   });
 })(self);
