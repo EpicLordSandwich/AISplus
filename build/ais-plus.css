@@ -3049,7 +3049,8 @@
 :root[data-ap][data-ap-theme="editor"][data-ap-mode="light"] { --ed-kw: #af00db; --ed-gutter: #6e7781; }
 :root[data-ap][data-ap-theme="editor"] body { padding-bottom: 24px !important; }
 :root[data-ap][data-ap-theme="editor"] body::after {
-  content: "⎇ main   ✓ 0  ⚠ 0          AIS+   UTF-8   LF   Slovenčina";
+  /* Drawn icons, not glyphs: a branch, no problems, no warnings, then the file facts. */
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='4.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='4.5' cy='12.5' r='1.5'/%3E%3Ccircle cx='11.5' cy='5' r='1.5'/%3E%3Cpath d='M4.5 5v6M11.5 6.5c0 3-7 2-7 4.5'/%3E%3C/svg%3E") " main   " url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M5.5 8.2l1.8 1.8 3.3-3.6'/%3E%3C/svg%3E") " 0  " url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5l6 11H2z'/%3E%3Cpath d='M8 7v3M8 12v.01'/%3E%3C/svg%3E") " 0" "            AIS+   UTF-8   LF   Slovenčina";
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; pointer-events: none;
   height: 22px; padding: 0 10px; overflow: hidden; white-space: pre;
   font: 12px/22px var(--font-ui, system-ui), sans-serif;
@@ -3079,6 +3080,26 @@
 /* The AIS+ button rule above carries an id through its :is(), so the primary button needs one too. */
 :root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *), :root[data-ap][data-ap-theme="editor"] :is(.ap-ui .ap-btn-primary, #ap-ctl.ap-none) { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
 :root[data-ap][data-ap-theme="editor"] :is(a, button, input, select, textarea):focus-visible { outline: 1px solid var(--accent) !important; outline-offset: 0 !important; }
+:root[data-ap][data-ap-theme="editor"] { --ed-line: color-mix(in srgb, var(--text) 7%, transparent); --ed-guide: color-mix(in srgb, var(--text) 14%, transparent); }
+/* AIS+ panels open as tabs too, so the home page reads as one editor rather than two looks. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) .ap-panel-head { background: var(--bg-0) !important; box-shadow: none !important; padding-top: 0 !important; padding-bottom: 0 !important; min-height: 34px; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-title {
+  align-self: stretch; display: flex; align-items: center; margin: 0 !important; padding: 0 12px;
+  background: var(--bg-2); border-top: 2px solid var(--accent); font-weight: 400 !important;
+}
+/* The current line: a full-width highlight, as an editor draws the line under the caret, and an
+   indent guide between the gutter and the code. */
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li {
+  background-image: linear-gradient(var(--ed-guide), var(--ed-guide)) !important;
+  background-repeat: no-repeat !important; background-size: 1px 100% !important; background-position: 2.7ch 0 !important;
+}
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li:hover { background-color: var(--ed-line) !important; }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li:hover::before { color: var(--text); }
+:root[data-ap][data-ap-theme="editor"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a:hover { background: transparent !important; text-decoration: underline !important; text-underline-offset: 3px; }
+/* The browser's own surfaces, themed from the palette. */
+:root[data-ap][data-ap-theme="editor"] { scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) var(--bg); caret-color: var(--accent); }
+:root[data-ap][data-ap-theme="editor"] ::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: inherit; }
+:root[data-ap][data-ap-theme="editor"] :is(table, .ap-panel) { font-variant-numeric: tabular-nums; }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,
