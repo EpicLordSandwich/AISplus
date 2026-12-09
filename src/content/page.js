@@ -6,6 +6,7 @@
 //   data-ap-bg        a custom background image is active (general themes and glass fun themes;
 //                     one picture per mode, the palette follows the picture's contrast)
 //   data-ap-bg-glass  with that background, cards and panels let it show through
+//   data-ap-glass     blur budget for glass themes (low/medium/high), picked from the machine
 (function () {
   'use strict';
   const AP = self.AP;
@@ -78,6 +79,8 @@
       'data-ap-layout': S.ui.layout,
       'data-ap-cb': computed.colorblind !== 'off' ? computed.colorblind : null,
       'data-ap-avatar': profile.demo ? 'custom' : profile.avatar.mode,
+      // How much blur this machine can afford, picked automatically; glass themes scale to it.
+      'data-ap-glass': restyle && computed.theme === 'cloudcity' ? glassLevel('auto') : null,
     };
     for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
     const vars = Object.assign({}, computed.vars);

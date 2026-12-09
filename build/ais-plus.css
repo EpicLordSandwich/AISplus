@@ -2475,6 +2475,13 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .8);
 }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(6px) saturate(140%); }
+/* The blur is what costs: every frame repaints what shows through each card. page.js picks the
+   budget from the machine (data-ap-glass): none on a weak one, a lighter blur in between. The
+   cards get a touch more white where there is no blur, so text keeps its ground. */
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"] { --card-bg: rgb(255 255 255 / .9); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"][data-ap-mode="dark"] { --card-bg: rgb(14 20 16 / .9); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="medium"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(3px) saturate(130%); }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
   box-sizing: border-box; padding: 3px; border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #ffffff 0, rgb(255 255 255 / 0) 45%), radial-gradient(circle at 50% 100%, #c6ecff 0, #ffffff 70%) !important;

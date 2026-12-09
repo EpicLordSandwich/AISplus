@@ -102,6 +102,20 @@
   }
 
   function swatches(theme, mode) {
+    // A fun theme with both modes shows both halves: its look is the pair (Cloud City is the sky by
+    // day and Dark Aero at night), and one half alone misrepresents it.
+    if (theme.group === 'fun' && !theme.mode && theme.light && theme.dark) {
+      const box = el('span', 'swatches split');
+      box.title = 'Svetlý a tmavý režim';
+      for (const m of ['light', 'dark']) {
+        for (const k of ['bg0', 'bg2', 'accent']) {
+          const sw = el('span');
+          sw.style.background = theme[m][k];
+          box.appendChild(sw);
+        }
+      }
+      return box;
+    }
     const p = (S.theme === 'pastel' && theme === AP.THEMES.pastel)
       ? AP.pastelPalette(S.pastel, mode === 'dark')
       : theme[mode] || theme.light || theme.dark;
