@@ -35,6 +35,8 @@ Všeobecné:
 
 Špecialne
 - Nostalgia (pôvodný starý vzhľad AIS/UIS, AKTUALNA PODPORA len pre STU)
+<img width="1275" height="677" alt="image" src="https://github.com/user-attachments/assets/ae9f4fb7-8719-44a9-b43f-19177985d9af" />
+*Funkčná imitácia povodneho AISu*
 - Operačné systémy: OS Y (MacosX) System X (Windows XP) Retro 95 (Windows 95)
 - Blue Panel (Norton Commander)
 - BIOS
