@@ -23,9 +23,11 @@ AIS+ je rozšírenie pre is.stuba.sk, ktoré mení vzhľad AIS a pridáva funkci
 ## Témy:
 Všeobecné:
 - Default
-- <img width="1275" height="677" alt="image" src="https://github.com/user-attachments/assets/46be4e83-deda-4049-b3d5-ceb711536063" />
+<img width="1275" height="677" alt="image" src="https://github.com/user-attachments/assets/46be4e83-deda-4049-b3d5-ceb711536063" />
 
 - Minimal (OLED)
+<img width="1096" height="901" alt="image" src="https://github.com/user-attachments/assets/9968d1f1-da75-4f49-b4de-9fe6e55b26bb" />
+*Upravená OLED téma s vlastným pozadím*
 - Vysoký kontrast
 - Pastelová
 - Bez vzhľadu
@@ -44,6 +46,15 @@ Všeobecné:
 - Editor (Programatorské IDE)
 - Blueprint
 - Skeuo
+
+## Ukážky niektorých štýlov
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/188c341c-6ad2-4984-9686-79062529b822" />
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/bf008604-ad75-4897-869b-084ca2ce7f88" />
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/48f5d2e6-238a-4b55-b82d-5a85b6304470" />
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/280b4a5b-9678-4ce3-9f07-75028ae19c74" />
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/9ce7334c-50ba-476a-906e-6102af1dc432" />
+<img width="2500" height="675" alt="image" src="https://github.com/user-attachments/assets/09f0c519-96f7-4fe4-ac3c-bb1cf61e965c" />
+
 
 1. Stiahni repozitár alebo release zip a rozbaľ ho.
 2. Chrome: `chrome://extensions` → zapni režim vývojára → **Načítať rozbalené** → vyber priečinok s `manifest.json`.
