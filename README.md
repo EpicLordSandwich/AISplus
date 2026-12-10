@@ -27,6 +27,7 @@ Všeobecné:
 
 - Minimal (OLED)
 <img width="1096" height="901" alt="image" src="https://github.com/user-attachments/assets/9968d1f1-da75-4f49-b4de-9fe6e55b26bb" />
+  
 *Upravená OLED téma s vlastným pozadím*
 - Vysoký kontrast
 - Pastelová
