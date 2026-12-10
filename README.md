@@ -1,22 +1,49 @@
 # AIS+
 
-Rozšírenie prehliadača pre [is.stuba.sk](https://is.stuba.sk) (AIS STU). Dáva AIS-u nový vzhľad, tmavý režim a pridáva funkcie, ktoré pri každodennom používaní chýbajú. Obsah AIS nemení a nič nikam neodosiela.
-
-Neoficiálne, bez spojenia so STU.
+AIS+ je rozšírenie pre is.stuba.sk, ktoré mení vzhľad AIS a pridáva funkcie, ktoré pri každodennom používaní chýbajú. Obsah AIS nemení a nič nikam neodosiela. Neoficiálne, bez spojenia so STU.
 
 ## Funkcie
+- Domovská stránka s prídavnými panelmi (Rozvrh, Náhľad pošty, Úlohy, Pomodoro timer)
+- Exportom rozvrhu do CSV a ICS
+- Vlastné pozadie (svetlé a tmavé zvlášť)
+- Vlastné ikony kariet
+- Vlastné témy zo súboru alebo ZIP
+- Automaticke vkladanie hlavičky a pätičky e-mailu 
+- Predbežné načítanie stromu dokumentov
+- Vlastne odkazy v hornej lište (aj s počítaldom nových sprav a dokuemntov)
+- Vyhľadanie naprieč AISom  
+- Vlastné klávesové skratky
+- Úprava jednotlivých častí AIS
+- Vlastné CSS
+- Možnosť lokálne si nastaviť rezývku a a vlasnu fotku (aj gif)
+- Režimy pre farbosleposť
+- Export a import nastavení
+- Vypnutie pluginu na konkrétnej podstránke
 
-- **Témy:** všeobecné (Default, Minimal OLED, Vysoký kontrast, Pastelová s vlastnou farbou, Bez vzhľadu) so svetlým, tmavým aj automatickým režimom. Zábavné témy s vlastným štýlom: Nostalgia, Console '06, Frosted Glass, OS Y, CRT, Jantárový terminál, 8-Bit Green, System X, Retro 95, Blue Panel, Cloud City, BIOS, Comic Pop a Noviny.
-- **Vlastné pozadie** zvlášť pre svetlý a tmavý režim, s kontrolou kontrastu textu.
-- **Domovská stránka:** náhľad pošty, rozvrh na dnes, zajtra alebo týždeň (export do CSV a ICS), úlohy a pomodoro.
-- **Odkazy v lište** s počtom neprečítaných správ a dokumentov.
-- **Hľadanie Ctrl+K** v odkazoch a kartách AIS, bez ohľadu na diakritiku.
-- **Vlastné klávesové skratky.**
-- **Súčasti a vlastné CSS:** každá časť AIS má vlastný variant a editor CSS.
-- **Prezývka a fotka**, demo profil na zdieľanie obrazovky.
-- Režimy pre farbosleposť, export a import nastavení, synchronizácia cez účet prehliadača, vypnutie na konkrétnej stránke.
+## Témy:
+Všeobecné:
+- Default
+- <img width="1275" height="677" alt="image" src="https://github.com/user-attachments/assets/46be4e83-deda-4049-b3d5-ceb711536063" />
 
-## Inštalácia
+- Minimal (OLED)
+- Vysoký kontrast
+- Pastelová
+- Bez vzhľadu
+
+Špecialne
+- Nostalgia (pôvodný starý vzhľad AIS/UIS, AKTUALNA PODPORA len pre STU)
+- Operačné systémy: OS Y (MacosX) System X (Windows XP) Retro 95 (Windows 95)
+- Blue Panel (Norton Commander)
+- BIOS
+- 8-Bit Green (Gameboy)
+- CRT diplej
+- Jantárový terminál
+- Cloud City (Frutiger Aero - Dark Aero v tmavom režime)
+- Comic Pop (Komiks/Pop Art)
+- Noviny
+- Editor (Programatorské IDE)
+- Blueprint
+- Skeuo
 
 1. Stiahni repozitár alebo release zip a rozbaľ ho.
 2. Chrome: `chrome://extensions` → zapni režim vývojára → **Načítať rozbalené** → vyber priečinok s `manifest.json`.
@@ -25,8 +52,3 @@ Neoficiálne, bez spojenia so STU.
 
 Všetko beží lokálne v prehliadači. Nastavenia sa ukladajú v `chrome.storage` a synchronizujú cez tvoj účet prehliadača. Prezývka, fotka, pozadie a demo režim zostávajú len v danom zariadení. Pošta a rozvrh sa čítajú z AIS s tvojím prihlásením a neopúšťajú prehliadač. Voliteľná kontrola aktualizácií sa pýta len GitHubu, a len keď ju zapneš.
 
-## Vývoj
-
-- `src/core/` zdieľaná logika (nastavenia, témy), `src/content/` content scripty, `options/` a `popup/` stránky rozšírenia.
-- Štýly sú v `build/ais-plus.css`.
-- Testy: `node --test tests/*.test.mjs` a `python3 tests/<názov>.test.py` (Playwright; `CHROME=/cesta/k/chrome` použije nainštalovaný prehliadač).
