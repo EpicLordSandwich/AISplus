@@ -102,7 +102,7 @@
     nostalgia: {
       // Replaces the AIS header with the old UIS one and leaves the rest of the page alone:
       // skinless (no AIS+ look) + retro (no AIS+ panels either). Features keep running.
-      name: 'Nostalgia', tagline: 'Pôvodná hlavička starého UIS, zvyšok AIS bez zmien', group: 'fun', radius: 0, mode: 'light',
+      name: 'STU Nostalgia', tagline: 'Pôvodná hlavička starého AIS STU, zvyšok AIS bez zmien', group: 'fun', radius: 0, mode: 'light',
       font: '', skinless: true, retro: true,
       light: P('#831135', '#ffffff', '#ffffff', '#e4e4e4', '#b4b4b4', '#222222', '#5c5c5c', '#831135', '#831135', '#1f5fbf', '#8a5a00', '#b3261e'),
     },
