@@ -43,23 +43,19 @@ npm test
 
 Tento príkaz kontroluje syntax JavaScriptu, reprodukovateľnosť generovaného CSS, štruktúru manifestu a regresné Node testy.
 
-Samostatné browser testy používajú Playwright a Chromium. Niektoré testovacie prostredia môžu blokovať lokálne stránky alebo loopback HTTP server; testy spúšťaj v prostredí, ktoré tieto prístupy povoľuje:
+Testy v prehliadači používajú Playwright a Chromium:
 
 ```bash
 pip install playwright
 playwright install chromium
-for test in tests/*.test.py; do python "$test"; done
+npm run test:browser
 ```
 
-Pred vydaním treba navyše manuálne overiť rozšírenie po prihlásení do AIS STU, najmä parsovanie aktuálneho rozvrhu, pošty a vzhľad jednotlivých typov stránok AIS.
+Balík na inštaláciu (zip bez testov a nástrojov) vytvorí `npm run package` do priečinka `dist/`.
+
+Pred vydaním treba navyše ručne overiť rozšírenie po prihlásení do AIS, najmä načítanie rozvrhu a pošty a vzhľad jednotlivých typov stránok AIS.
 
 ## Dokumentácia
 
-- [Stabilizácia a bezpečnosť](docs/phase-1-hardening.md)
-- [Funkcie produktivity](docs/phase-3-features.md)
-- [Redizajn admin panelu](docs/admin-settings-redesign.md)
-- [Gruvbox a témy](docs/release-notes-2.3.2.md)
-- [Dashboard, notifikácie a vlastná téma](docs/release-notes-2.4.0.md)
-- [Stabilizácia oprávnení a histórie](docs/release-notes-2.4.1.md)
-- [Aktuálne zmeny pred vydaním](docs/release-notes-2.4.2.md)
-- [Dizajnové pravidlá a skills](docs/DESIGN-SKILLS.md)
+- [Zmeny vo verziách](CHANGELOG.md)
+- [Ochrana súkromia](PRIVACY.md)

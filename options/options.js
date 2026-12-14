@@ -1779,6 +1779,7 @@
 
     $('demo').addEventListener('change', (e) => commitProfile({ demo: e.target.checked }));
     $('copyDiag').addEventListener('click', () => copy(diagnostics(), 'Diagnostika skopírovaná'));
+    $('copyDiagReport').addEventListener('click', () => copy(diagnostics(), 'Diagnostika skopírovaná, vlož ju do hlásenia'));
     $('updateCheck').addEventListener('change', (e) => commit({ updateCheck: e.target.checked }, { render: renderDev }));
     $('checkNow').addEventListener('click', checkNow);
 

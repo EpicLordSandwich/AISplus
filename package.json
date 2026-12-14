@@ -1,7 +1,7 @@
 {
   "name": "ais-plus",
   "private": true,
-  "version": "2.4.3",
+  "version": "2.5.0",
   "description": "AIS+ browser extension",
   "scripts": {
     "check:js": "find src options popup -type f -name '*.js' -print0 | xargs -0 -n1 node --check",
@@ -10,7 +10,8 @@
     "check:manifest": "node tools/check-manifest.mjs",
     "test:unit": "node --test tests/*.test.mjs",
     "test": "npm run check:js && npm run check:css && npm run check:manifest && npm run test:unit",
-    "test:browser": "fail=0; for t in tests/*.test.py; do echo \"== $t\"; python3 -I \"$t\" || fail=1; done; exit $fail"
+    "test:browser": "fail=0; for t in tests/*.test.py; do echo \"== $t\"; python3 -I \"$t\" || fail=1; done; exit $fail",
+    "package": "node tools/package.mjs"
   },
   "engines": {
     "node": ">=20"
