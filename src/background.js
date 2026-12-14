@@ -1,6 +1,6 @@
 // AIS+ background (Chrome service worker / Firefox event page).
-// Relays keyboard commands to the active tab, opens the settings page, mirrors remote sync
-// changes into local storage and, only when the user turned it on, checks GitHub for a newer release.
+// Relays keyboard commands to the active tab, opens the settings page and, only when the user
+// turned it on, checks GitHub for a newer release.
 
 if (typeof importScripts === 'function') importScripts('core/ap.js', 'core/themes.js', 'core/components.js', 'core/settings.js');
 (function () {
@@ -51,20 +51,6 @@ if (typeof importScripts === 'function') importScripts('core/ap.js', 'core/theme
   /* ---------- install ---------- */
   chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') chrome.runtime.openOptionsPage().catch(() => {});
-  });
-
-  /* ---------- sync → local ---------- */
-  // The background is the only writer that copies remote changes into local storage.
-  // An echo of our own save produces identical settings and is ignored.
-  chrome.storage.onChanged.addListener(async (changes, area) => {
-    if (area !== 'sync') return;
-    try {
-      const local = (await chrome.storage.local.get(AP.KEY))[AP.KEY];
-      if (!local) return;
-      const current = AP.normalize(local);
-      const merged = AP.fromSyncItems(await AP.readSync(), current);
-      if (merged && JSON.stringify(merged) !== JSON.stringify(current)) await chrome.storage.local.set({ [AP.KEY]: merged });
-    } catch (e) { AP.debug('sync merge', e); }
   });
 
   /* ---------- messages ---------- */

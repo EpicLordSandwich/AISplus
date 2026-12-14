@@ -98,7 +98,7 @@
         if (expected !== JSON.stringify(P)) ownProfileWrites.add(expected);
         P = await AP.saveProfile(entry.snapshot);
         renderProfile(); renderBackground(); renderDemo(); renderIcons();
-        setSaveIndicator('saved-local', 'Uložené lokálne');
+        setSaveIndicator('saved', 'Uložené');
         ok = true;
       } catch (error) {
         ownProfileWrites.delete(expected);
@@ -144,14 +144,6 @@
       banner.textContent = 'Uloženie do prehliadača sa nepodarilo. Skús to znova; posledná zmena nemusí byť zachovaná.';
       banner.hidden = false;
       setSaveIndicator('error', 'Uloženie zlyhalo');
-    } else if (!r.syncOk) {
-      banner.textContent = 'Synchronizácia sa nepodarila, nastavenia sú uložené len v tomto prehliadači.';
-      banner.hidden = false;
-      setSaveIndicator('saved-local', 'Uložené lokálne');
-    } else if (r.skipped.length) {
-      banner.textContent = 'Niektoré položky sú príliš veľké na synchronizáciu a ostanú len v tomto prehliadači: ' + r.skipped.join(', ') + '.';
-      banner.hidden = false;
-      setSaveIndicator('saved-local', 'Uložené lokálne');
     } else {
       banner.hidden = true;
       setSaveIndicator('saved', 'Uložené');
@@ -176,7 +168,7 @@
       renderBackground();
       renderDemo();
       renderIcons();
-      setSaveIndicator('saved-local', 'Uložené lokálne');
+      setSaveIndicator('saved', 'Uložené');
       toast('Uložené');
     } catch (error) {
       ownProfileWrites.delete(expected);
@@ -702,8 +694,7 @@
     const status = el('span', 'note');
     const saveCss = debounce(async () => {
       await updateComponent(id, { css: area.value });
-      const size = new TextEncoder().encode(area.value).length;
-      status.textContent = size > AP.SYNC_ITEM_MAX - 200 ? 'Uložené. Príliš dlhé na synchronizáciu, ostane len v tomto prehliadači.' : 'Uložené.';
+      status.textContent = 'Uložené.';
       refresh();
     }, 600);
     area.addEventListener('input', () => { status.textContent = 'Ukladám…'; saveCss(); });
@@ -1285,7 +1276,7 @@
   }
   /* Keep wallpapers byte-for-byte as uploaded. No canvas resize, format conversion or lossy
      re-encoding: 4.8 MB images stay 4.8 MB originals. chrome.storage.local has unlimitedStorage
-     permission in the manifest; the profile is never synced to chrome.storage.sync. */
+     permission in the manifest; nothing is synced through the browser account. */
   async function encodeBackground(file) {
     if (!/^image\/(?:jpeg|png|webp|gif|avif)$/i.test(file.type)) throw new Error('unsupported image type');
     return readFile(file);

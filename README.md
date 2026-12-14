@@ -29,7 +29,7 @@ Po vydaní aktualizácie rozšírenie obnov cez tlačidlo obnovenia na karte roz
 
 ## Súkromie a oprávnenia
 
-Rozvrh a pošta sa čítajú z AIS cez tvoju existujúcu prihlásenú reláciu. Úlohy, profilové údaje, avatar a pozadie sa ukladajú lokálne v prehliadači. Nastavenia, ktoré nie sú označené ako lokálne, sa môžu synchronizovať cez `chrome.storage.sync` podľa nastavení prehliadača.
+Rozvrh a pošta sa čítajú z AIS cez tvoju existujúcu prihlásenú reláciu. Úlohy, profilové údaje, avatar a pozadie sa ukladajú lokálne v prehliadači. Nastavenia sa ukladajú len v tomto prehliadači, nesynchronizujú sa. Na iný počítač ich prenesieš exportom a importom zálohy.
 
 AIS+ neposiela obsah pošty, rozvrhu ani úloh na externý server. Kontrola vydania je ručná: až po kliknutí na **Skontrolovať teraz** môže rozšírenie požiadať o voliteľné oprávnenie na `https://api.github.com/*`. Bez súhlasu sa GitHub API nekontaktuje. Rozšírenie nepoužíva systémové notifikácie prehliadača; notifikačné centrum je súčasťou stránky AIS.
 

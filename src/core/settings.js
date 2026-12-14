@@ -1,11 +1,8 @@
-// AIS+ settings: schema, validation, storage and sync.
+// AIS+ settings: schema, validation and storage.
 //
-// chrome.storage.local
-//   settings      – normalized settings (source of truth, mirrored to sync)
-//   profile       – nickname, avatar and demo mode; never synced or exported
-// chrome.storage.sync
-//   sync:core     – everything except component CSS and imported themes
-//   sync:comp:<id>, sync:theme:<id> – one item each, so a large one cannot block the rest
+// chrome.storage.local (only in this browser)
+//   settings      – normalized settings
+//   profile       – nickname, avatar and demo mode; never exported
 (function (g) {
   'use strict';
   const AP = g.AP;
@@ -13,10 +10,6 @@
   const SCHEMA = 1;
   const KEY = 'settings';
   const PROFILE_KEY = 'profile';
-  const SYNC_CORE = 'sync:core';
-  const SYNC_COMP = 'sync:comp:';
-  const SYNC_THEME = 'sync:theme:';
-  const SYNC_ITEM_MAX = 8000;   // chrome.storage.sync QUOTA_BYTES_PER_ITEM is 8192
 
   /* ---------- keybinds ---------- */
   const ACTIONS = [
@@ -409,86 +402,20 @@
     };
   }
 
-  /* ---------- storage ---------- */
-  const hasStorage = () => typeof chrome !== 'undefined' && !!(chrome.storage && chrome.storage.local && chrome.storage.sync);
-  const bytes = (v) => { try { return new TextEncoder().encode(JSON.stringify(v)).length; } catch (_) { return Infinity; } };
-
-  function toSyncItems(n) {
-    const core = Object.assign({}, n);
-    delete core.components;
-    delete core.customThemes;
-    core.componentIds = Object.keys(n.components);
-    core.themeIds = Object.keys(n.customThemes);
-    const items = { [SYNC_CORE]: core };
-    const skipped = [];
-    if (bytes({ [SYNC_CORE]: core }) > SYNC_ITEM_MAX) { delete core.logo; skipped.push('logo'); }
-    for (const [id, cfg] of Object.entries(n.components)) {
-      const key = SYNC_COMP + id;
-      if (bytes({ [key]: cfg }) > SYNC_ITEM_MAX) skipped.push(id); else items[key] = cfg;
-    }
-    for (const [id, th] of Object.entries(n.customThemes)) {
-      const key = SYNC_THEME + id;
-      if (bytes({ [key]: th }) > SYNC_ITEM_MAX) skipped.push(id); else items[key] = th;
-    }
-    return { items, skipped };
-  }
-
-  /**
-   * Rebuilds settings from sync items. Entries listed in the core but missing as
-   * items were too large to sync, so the local copy (if given) is kept for them.
-   */
-  function fromSyncItems(all, local) {
-    const core = isObj(all[SYNC_CORE]) ? all[SYNC_CORE] : null;
-    if (!core) return null;
-    const components = {}, customThemes = {};
-    for (const id of Array.isArray(core.componentIds) ? core.componentIds : []) {
-      if (all[SYNC_COMP + id]) components[id] = all[SYNC_COMP + id];
-      else if (local && local.components[id]) components[id] = local.components[id];
-    }
-    for (const id of Array.isArray(core.themeIds) ? core.themeIds : []) {
-      if (all[SYNC_THEME + id]) customThemes[id] = all[SYNC_THEME + id];
-      else if (local && local.customThemes[id]) customThemes[id] = local.customThemes[id];
-    }
-    const merged = Object.assign({}, core, { components, customThemes });
-    if (!('logo' in core) && local) merged.logo = local.logo;
-    return normalize(merged);
-  }
-
-  async function readSync() {
-    const all = await chrome.storage.sync.get(null).catch((e) => { AP.debug('sync get', e); return {}; });
-    const out = {};
-    for (const [k, v] of Object.entries(all || {})) if (k === SYNC_CORE || k.startsWith(SYNC_COMP) || k.startsWith(SYNC_THEME)) out[k] = v;
-    return out;
-  }
+  /* ---------- storage: chrome.storage.local only, nothing is synced through the browser account ---------- */
+  const hasStorage = () => typeof chrome !== 'undefined' && !!(chrome.storage && chrome.storage.local);
 
   async function load() {
     if (!hasStorage()) return normalize(null);
     const r = await chrome.storage.local.get(KEY).catch((e) => { AP.debug('local get', e); return {}; });
-    if (r && r[KEY]) return normalize(r[KEY]);
-    const fromSync = fromSyncItems(await readSync(), null);   // fresh install on another device
-    if (fromSync) {
-      await chrome.storage.local.set({ [KEY]: fromSync }).catch((e) => AP.debug('local set', e));
-      return fromSync;
-    }
-    return normalize(null);
+    return normalize(r && r[KEY]);
   }
 
-  /** Saves settings locally and mirrors them to sync. Only changed sync items are written. */
   async function save(state) {
     const n = normalize(state);
-    if (!hasStorage()) return { state: n, ok: true, syncOk: true, skipped: [] };
+    if (!hasStorage()) return { state: n, ok: true };
     const ok = await chrome.storage.local.set({ [KEY]: n }).then(() => true, (e) => { AP.warn('save', e); return false; });
-    const { items, skipped } = toSyncItems(n);
-    let syncOk = true;
-    try {
-      const current = await readSync();
-      const stale = Object.keys(current).filter((k) => !(k in items));
-      const changed = {};
-      for (const [k, v] of Object.entries(items)) if (JSON.stringify(current[k]) !== JSON.stringify(v)) changed[k] = v;
-      if (stale.length) await chrome.storage.sync.remove(stale);
-      if (Object.keys(changed).length) await chrome.storage.sync.set(changed);
-    } catch (e) { AP.debug('sync save', e); syncOk = false; }
-    return { state: n, ok, syncOk, skipped };
+    return { state: n, ok };
   }
 
   async function loadProfile() {
@@ -508,10 +435,10 @@
   }
 
   Object.assign(AP, {
-    SCHEMA, KEY, PROFILE_KEY, SYNC_CORE, SYNC_COMP, SYNC_THEME, SYNC_ITEM_MAX,
+    SCHEMA, KEY, PROFILE_KEY,
     ACTIONS, isValidCombo, isReservedCombo, comboFromEvent, findKeybindConflict,
     ICONS, ICON_LABELS, PRESETS, cleanUrl, cleanLink,
     PANELS, NOTIFICATION_BLOCKS, DEFAULTS, PROFILE_DEFAULTS, normalize, normalizeProfile, validateTheme,
-    toSyncItems, fromSyncItems, readSync, load, save, loadProfile, saveProfile, exportState,
+    load, save, loadProfile, saveProfile, exportState,
   });
 })(self);
