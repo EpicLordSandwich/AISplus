@@ -1,5 +1,15 @@
 # Zmeny v AIS+
 
+## 2.6.0
+
+### Nové
+- Pridaný samostatný Manažér sekcií v nastaveniach. Umožňuje zapínať a úplne skrývať panely domovskej stránky: Dnes, Pošta, Rozvrh, Úlohy a Pomodoro.
+- Skryté sekcie možno kedykoľvek znovu zapnúť; ich lokálne údaje a nastavenia zostávajú zachované.
+- Zmeny v Manažéri sekcií sa okamžite premietajú do rozloženia domovskej stránky a synchronizujú sa s existujúcim editorom dlaždíc.
+
+### Vydanie
+- Verzia rozšírenia a balíka zvýšená na 2.6.0.
+
 ## 2.5.0
 
 ### Nové

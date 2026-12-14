@@ -979,7 +979,31 @@
       add.appendChild(el('small', 'note', 'Všetky dostupné panely sú pridané. Ak niektorý nepotrebuješ, odstráň ho priamo z dlaždice.'));
     }
   }
+  function renderSectionManager() {
+    const host = $('sectionManagerList');
+    if (!host) return;
+    host.replaceChildren();
+    for (const id of HOME_PANEL_IDS) {
+      const row = el('div', 'row');
+      const info = el('div', 'info');
+      info.append(el('strong', '', PANEL_NAMES[id]), el('small', '', PANEL_DESCRIPTIONS[id]));
+      const input = el('input');
+      input.type = 'checkbox';
+      input.checked = S.ui.order.includes(id);
+      input.setAttribute('aria-label', (input.checked ? 'Skryť sekciu ' : 'Zobraziť sekciu ') + PANEL_NAMES[id]);
+      input.addEventListener('change', () => {
+        const order = S.ui.order.filter((panel) => HOME_PANEL_IDS.includes(panel));
+        saveHomeOrder(input.checked ? order.concat(id) : order.filter((panel) => panel !== id));
+      });
+      const toggle = el('label', 'switch');
+      toggle.append(input, el('span', '', input.checked ? 'Zobrazená' : 'Skrytá'));
+      row.append(info, toggle);
+      host.appendChild(row);
+    }
+  }
+
   function renderHome() {
+    renderSectionManager();
     $('pomodoroWork').value = S.pomodoro.work;
     $('pomodoroBreak').value = S.pomodoro.brk;
     for (const r of document.querySelectorAll('input[name="layout"]')) r.checked = r.value === S.ui.layout;
@@ -1832,7 +1856,7 @@
   /* ---------- settings search and per-section reset ---------- */
   const RESET_LABELS = {
     vzhlad: 'vzhľadu a tém', pozadie: 'pozadia', upravy: 'úprav AIS', sucasti: 'komponentov',
-    domov: 'domovskej stránky', produktivita: 'produktivity', rozvrh: 'rozvrhu',
+    domov: 'domovskej stránky', sekcie: 'domovskej stránky', produktivita: 'produktivity', rozvrh: 'rozvrhu',
     posta: 'nastavení pošty', navigacia: 'navigácie a ikon', profil: 'profilu',
     pristupnost: 'prístupnosti', skratky: 'klávesových skratiek', vyvojar: 'vývojárskych nastavení',
   };
@@ -1847,7 +1871,7 @@
     }
     else if (id === 'upravy') Object.assign(patch, { logo: d.logo, custom: Object.assign({}, S.custom, { accent: d.custom.accent, link: d.custom.link, radius: d.custom.radius, font: d.custom.font }), ui: Object.assign({}, S.ui, { aisLogo: d.ui.aisLogo, hideOperinfo: d.ui.hideOperinfo, hideCrumbButtons: d.ui.hideCrumbButtons, badgeColor: d.ui.badgeColor, badgeCustomColor: d.ui.badgeCustomColor }) });
     else if (id === 'sucasti') Object.assign(patch, { components: {}, funUnlocked: d.funUnlocked });
-    else if (id === 'domov') Object.assign(patch, {
+    else if (id === 'domov' || id === 'sekcie') Object.assign(patch, {
       ui: Object.assign({}, S.ui, {
         today: d.ui.today, mail: d.ui.mail, schedule: d.ui.schedule, todo: d.ui.todo, pomodoro: d.ui.pomodoro,
         notificationTile: false, layout: d.ui.layout, order: d.ui.order.slice(),
