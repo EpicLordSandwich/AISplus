@@ -19,7 +19,7 @@
   const supported = () => typeof HTMLScriptElement !== 'undefined' && typeof HTMLScriptElement.supports === 'function' && HTMLScriptElement.supports('speculationrules');
   // Not on the documents themselves (nothing to warm up) and not while this page is itself only
   // being prerendered.
-  const wanted = (page) => !page.login && !document.prerendering && !/\/dok_server\//.test(page.path) && supported();
+  const wanted = (page) => page.signedIn && !document.prerendering && !/\/dok_server\//.test(page.path) && supported();
 
   function add() {
     if (document.getElementById(ID)) return;

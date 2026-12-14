@@ -131,10 +131,12 @@
   AP.features.register({
     id: 'icons',
     top: true,
+    design: true,
     enabled: () => !!document.getElementById('vsechny-polozky'),
     start(page) { this.update(page); },
     update(page) {
       // Recorded before anything is replaced, so the settings page sees AIS's own icons.
+      if (!page.signedIn) { applyAll(page); return; }
       record().catch((e) => AP.debug('card icons', e)).finally(() => applyAll(page));
     },
     stop() { for (const card of cards()) applyIcon(card, ''); },

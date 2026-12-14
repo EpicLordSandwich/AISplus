@@ -192,6 +192,7 @@
       });
       right.insertBefore(box, right.querySelector('.info') || right.firstChild);
     }
+    for (const b of box.querySelectorAll('[data-action="palette"], [data-action="add"]')) b.hidden = !page.signedIn;
     const mode = box.querySelector('[data-action="mode"]');
     mode.hidden = !page.restyle || page.computed.fixedMode;
     const dark = page.computed.mode === 'dark';
@@ -250,10 +251,18 @@
     id: 'header',
     top: true,
     chrome: true,
+    design: true,
     start(page) { this.update(page); },
     update(page) {
       renderControls(page);
       applyLogo(page);
+      if (!page.signedIn) {
+        // Signed out: the logo and the mode and settings buttons only. No links, no photo, and no
+        // bell left over from a signed-in page in the same tab.
+        for (const node of document.querySelectorAll('li.ap-links, .ap-notice-trigger, .ap-notice-overlay')) node.remove();
+        for (const node of document.querySelectorAll('.ap-hidden-original')) node.classList.remove('ap-hidden-original');
+        return;
+      }
       renderLinks(page);
       hideOriginals(page);
       applyIdentity(page);

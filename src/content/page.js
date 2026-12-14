@@ -35,6 +35,10 @@
     get login() { return AP.text.isLoginPage(this.path); },
     get restyle() { return !this.disabled && !(this.computed && this.computed.skinless); },
     get features() { return !this.disabled && !this.login; },
+    /** Signed in to AIS: every signed-in page lives under /auth/. Outside it AIS+ only restyles the
+        page; nothing is read from AIS and none of its own panels, links or the bell is shown.
+        Content scripts only run on AIS hosts; any other host is a local test page. */
+    get signedIn() { return !AP.text.isAisHost(location.hostname) || /^\/auth(?:\/|$)/i.test(this.path); },
     /** Retro themes replace the AIS header and want no AIS+ UI of our own on the page. */
     get bare() { return !!(this.computed && this.computed.retro); },
     setFocusMode(enabled) {
@@ -143,7 +147,7 @@
   const features = [];
   const running = new Set();
   AP.features = {
-    /** feature: { id, top (main frame only), start(page), update(page), stop(page) } */
+    /** feature: { id, top (main frame only), design (also runs signed out), start(page), update(page), stop(page) } */
     register(feature) { features.push(feature); },
   };
   function runFeatures(kind) {
@@ -152,7 +156,7 @@
     }
     for (const f of features) {
       // f.chrome: the feature injects lasting UI into the page, which a retro theme leaves out.
-      const wanted = page.features && !(f.chrome && page.bare) && (!f.top || isTop) && (!f.enabled || f.enabled(page));
+      const wanted = page.features && (f.design || page.signedIn) && !(f.chrome && page.bare) && (!f.top || isTop) && (!f.enabled || f.enabled(page));
       try {
         if (wanted && !running.has(f.id)) { running.add(f.id); if (f.start) f.start(page); }
         else if (wanted && kind === 'update' && f.update) f.update(page);

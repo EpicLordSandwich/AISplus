@@ -221,6 +221,7 @@
     // forms or task fields. Other non-Command shortcuts stay suppressed in editable controls.
     if (editing && !combo.includes('Mod') && (!kb || kb.action !== 'toggleNotifications')) return;
     if (!kb) return;
+    if (!page.signedIn && !['toggleMode', 'openSettings'].includes(kb.action)) return;
     if (kb.action === 'toggleNotifications' && !page.S.ui.notifications) return;
     e.preventDefault();
     if (once()) runAction(kb.action);
@@ -230,7 +231,7 @@
   chrome.runtime.onMessage.addListener((msg, sender) => {
     if (!msg || sender.id !== chrome.runtime.id || msg.type !== 'command' || !page.isTop || !page.features || !once()) return;
     const map = { 'toggle-mode': 'toggleMode', dump: 'dump', pick: 'pick' };
-    if (map[msg.name]) runAction(map[msg.name]);
+    if (map[msg.name] && (page.signedIn || map[msg.name] === 'toggleMode')) runAction(map[msg.name]);
   });
 
   AP.features.register({ id: 'palette', top: true, stop() { palette.close(); } });

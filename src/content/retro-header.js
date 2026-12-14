@@ -179,6 +179,7 @@
       }
     }
 
+    box.querySelector('.ap-n-menu').style.display = page.signedIn ? '' : 'none';
     const name = userName(page);
     box.querySelector('.ap-n-log').textContent = name ? 'Prihlásený: ' + name : '';
   }
@@ -213,6 +214,7 @@
   AP.features.register({
     id: 'retroHeader',
     top: true,
+    design: true,
     enabled: (page) => page.bare,
     start(page) {
       render(page);
