@@ -65,8 +65,8 @@
   const THEMES = {
     classic: {
       name: 'Default', tagline: 'Teplé neutrálne tóny', group: 'general', radius: 12, font: '',
-      dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#3f74d9', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1f5fbf', '#3f74d9', '#2e6ccb', '#966319', '#c53b30'),
+      dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#386ad0', '#5b9bf0', '#e0a73e', '#e8756c'),
+      light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1a56b0', '#386ad0', '#2e6ccb', '#966319', '#c53b30'),
     },
     gruvbox: {
       // Gruvbox's paired light/dark palette: warm paper by day, charcoal earth tones at night.
@@ -74,7 +74,7 @@
       // keeps AIS status text readable on the darkest panel surfaces.
       name: 'Gruvbox', tagline: 'Teplé retro farby, krémový papier a uhlíková tmavá', group: 'general', radius: 6, font: SYSTEM_FONT,
       dark: P('#1d2021', '#282828', '#32302f', '#3c3836', '#504945', '#ebdbb2', '#bdae93', '#8ec07c', '#fe8019', '#83a598', '#fabd2f', '#ff6655'),
-      light: P('#f9f5d7', '#fbf1c7', '#f9f5d7', '#ebdbb2', '#d5c4a1', '#3c3836', '#665c54', '#076678', '#af3a03', '#076678', '#8a5a00', '#9d0006'),
+      light: P('#f9f5d7', '#fbf1c7', '#f9f5d7', '#ebdbb2', '#d5c4a1', '#3c3836', '#665c54', '#055a6a', '#af3a03', '#076678', '#8a5a00', '#9d0006'),
     },
     minimal: {
       name: 'Minimal (OLED)', tagline: 'Čiernobiela, OLED čierna, bez farebného akcentu', group: 'general', radius: 4, font: SYSTEM_FONT,

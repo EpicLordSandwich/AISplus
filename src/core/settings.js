@@ -154,7 +154,7 @@
       // Ordered list of visible home panels. Notifications are deliberately not a dashboard tile.
       order: ['today', 'mail', 'schedule', 'todo'],
       featured: 'schedule', // retained for compatibility with older exports; no longer used by layout.
-      colorblind: 'off', badgeColor: 'off', badgeCustomColor: '#3f74d9',
+      colorblind: 'off', badgeColor: 'off', badgeCustomColor: '#386ad0',
       scheduleDay: 'today', scheduleFormat: 'compact', scheduleGroups: '',
     },
     // Minutes. Kept out of ui because they are the widget's own numbers, not its placement.

@@ -232,7 +232,7 @@
       ic.appendChild(ui.icon(link.icon));
       a.append(ic, el('span', '', link.name));
       const count = /\/posta\//.test(link.url) ? mailCount : /\/dok_server\//.test(link.url) ? docsCount : '';
-      if (count && count !== '0') a.appendChild(el('span', 'ap-count', count));
+      if (count && count !== '0') a.appendChild(el('span', 'ap-count', Number(count) > 99 ? '99+' : count));
       li.appendChild(a);
     }
   }

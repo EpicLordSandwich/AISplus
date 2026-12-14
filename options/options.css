@@ -3,7 +3,7 @@
 [hidden] { display: none !important; }
 :root {
   --bg-0: #ebe8de; --bg: #f5f4ee; --bg-2: #ffffff; --bg-3: #ece9df; --border: #d9d5c7;
-  --text: #2b2a27; --muted: #6b675d; --link: #1f5fbf; --accent: #3f74d9; --on-accent: #ffffff;
+  --text: #2b2a27; --muted: #6b675d; --link: #1f5fbf; --accent: #386ad0; --on-accent: #ffffff;
   --info: #2e6ccb; --warn: #966319; --crit: #c53b30; --radius: 12px; --radius-sm: 6px;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
   color-scheme: light;
@@ -113,7 +113,7 @@ button.token { font: 11.5px var(--mono); padding: 2px 8px; border-radius: 999px;
 
 /* Links and keybinds */
 .link-row, .kb-row { display: grid; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
-.link-row { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.6fr) auto auto auto auto; }
+.link-row { grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1.6fr) auto auto auto auto; }
 .kb-row { grid-template-columns: minmax(0, 1fr) 190px auto; }
 .link-row:first-child, .kb-row:first-child { border-top: 0; }
 button.combo { font-family: var(--mono); }
@@ -830,3 +830,9 @@ input[type="text"], input[type="search"], input:not([type]), select, textarea { 
   .theme-preview-title { align-items: flex-start; }
   .theme-preview-table-head, .theme-preview-table-row { grid-template-columns: 1.2fr .8fr .7fr; gap: 4px; padding-inline: 6px; }
 }
+
+/* Short, quiet entrances: a panel fades in when it is opened, and an opened section slides down.
+   Reduced-motion users get none (the block above sets animation-duration to ~0). */
+@keyframes ap-opt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.panel.active { animation: ap-opt-in .18s ease-out; }
+details[open] > :not(summary) { animation: ap-opt-in .16s ease-out; }
