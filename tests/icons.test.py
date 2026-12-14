@@ -46,18 +46,38 @@ with sync_playwright() as p:
         check(st[0]['originalsHidden'] and st[0]['customVisible'], f'{theme}: original drawing fully hidden and custom image visible')
         check(st[1]['img'] == '' and st[1]['useShown'], f'{theme}: other card keeps its icon')
         check(st[0]['w'] == st[1]['w'] and st[0]['h'] == st[1]['h'], f'{theme}: same size as an untouched icon ({st[0]["w"]}x{st[0]["h"]})')
-    # Collapsed-card regression: only the uploaded icon may remain visible.
-    pg.evaluate("() => document.querySelector('#sekce-1').classList.add('is-collapsed')")
-    pg.wait_for_timeout(100)
-    collapsed = pg.evaluate("""() => {
+    # Minimising a card, as AIS does it, and AIS redrawing the icon: in the very first frame after
+    # the change only the own picture may show, at the original icon's place and size.
+    FRAME = """async ([change, arg]) => {
+      const card = document.querySelector('#sekce-1');
+      const box = card.querySelector('.polozky-obr');
+      const before = box.querySelector('svg').getBoundingClientRect();
+      if (change === 'collapse') {
+        const list = card.querySelector('.polozky'); list.style.height = '20px';
+        for (const li of card.querySelectorAll('li')) li.classList.add('polozka-hidden');
+        card.querySelector('.ramecek-boky').insertAdjacentHTML('afterend', '<div class="sekce-drive"><span class="menusectiondown"><a href="#"><div>v</div></a></span></div>');
+      } else if (change === 'new-svg') {
+        box.innerHTML = '<svg viewBox="0 0 48 48" style="width:48px;height:48px"><use href="#ic-1"></use></svg>';
+      } else if (change === 'new-use') {
+        box.querySelector('svg').insertAdjacentHTML('beforeend', '<use href="#ic-1"></use>');
+      } else if (change === 'new-card') {
+        card.outerHTML = arg;
+      }
+      await new Promise((r) => requestAnimationFrame(() => r()));
       const svg = document.querySelector('#sekce-1 .polozky-obr svg');
       const img = svg.querySelector('image.ap-icon-img');
       const originals = [...svg.children].filter((n) => !n.classList.contains('ap-icon-img'));
+      const r = (img || svg).getBoundingClientRect();
       return { originalVisible: originals.some((n) => getComputedStyle(n).display !== 'none'),
-        customVisible: !!img && getComputedStyle(img).display !== 'none' };
-    }""")
-    check(not collapsed['originalVisible'] and collapsed['customVisible'], 'collapsed card: only the custom icon is visible')
-    pg.evaluate("() => document.querySelector('#sekce-1').classList.remove('is-collapsed')")
+        customVisible: !!img && getComputedStyle(img).display !== 'none' && r.width > 0,
+        same: Math.abs(r.width - before.width) < 1 && Math.abs(r.left - before.left) < 1 && Math.abs(r.top - before.top) < 1 };
+    }"""
+    for change in ['collapse', 'new-use', 'new-svg', 'new-card']:
+        pg.evaluate(SET, 'classic'); pg.wait_for_timeout(400)
+        st = pg.evaluate(FRAME, [change, card(1)])
+        check(not st['originalVisible'] and st['customVisible'], f'{change}: first frame shows only the own icon {st}')
+        if change == 'collapse': check(st['same'], f'collapse: the own icon keeps its place and size {st}')
+        pg.wait_for_timeout(400)
     cat = pg.evaluate("async () => (await chrome.storage.local.get('cardIcons')).cardIcons")
     check(cat and [c['id'] for c in cat['cards']] == ['sekce-1', 'sekce-2'], 'cards recorded for the settings page')
     check(cat and 'circle' in __import__('urllib.parse').parse.unquote(cat['cards'][0]['icon']) and '<image' not in __import__('urllib.parse').parse.unquote(cat['cards'][0]['icon']), 'recorded icon is the original drawing, symbol inlined')

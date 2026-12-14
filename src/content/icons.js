@@ -60,6 +60,7 @@
      AIS draws the icons as <svg><use href="…#id"></svg>, which shows nothing once taken out of the
      page. The referenced symbol is copied in, from the page or from the sprite file it lives in. */
   const sprites = new Map();
+  let watcher = null;
   function externalSymbol(url, id) {
     if (!sprites.has(url)) {
       sprites.set(url, fetch(url, { credentials: 'include' })
@@ -133,12 +134,24 @@
     top: true,
     design: true,
     enabled: () => !!document.getElementById('vsechny-polozky'),
-    start(page) { this.update(page); },
+    start(page) {
+      // AIS redraws a card or its icon when it is minimised, restored or moved. The page-wide
+      // observer would put the picture back only after its delay, so the original icon would
+      // flash; this one runs before the next frame is painted.
+      const grid = document.getElementById('vsechny-polozky');
+      if (grid && !watcher) {
+        watcher = new MutationObserver((records) => {
+          if (records.some((r) => r.type === 'childList' && [...r.addedNodes].some((n) => n.nodeType === 1 && !(n.classList && n.classList.contains(IMG))))) applyAll(AP.page);
+        });
+        watcher.observe(grid, { childList: true, subtree: true });
+      }
+      this.update(page);
+    },
     update(page) {
       // Recorded before anything is replaced, so the settings page sees AIS's own icons.
       if (!page.signedIn) { applyAll(page); return; }
       record().catch((e) => AP.debug('card icons', e)).finally(() => applyAll(page));
     },
-    stop() { for (const card of cards()) applyIcon(card, ''); },
+    stop() { if (watcher) { watcher.disconnect(); watcher = null; } for (const card of cards()) applyIcon(card, ''); },
   });
 })();
