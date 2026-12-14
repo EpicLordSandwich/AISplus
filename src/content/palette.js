@@ -33,7 +33,7 @@
       }
       case 'goHome': ui.navigate('/auth/?lang=' + AP.lang()); return;
       case 'goMail': ui.navigate('/auth/posta/slozka.pl?lang=' + AP.lang()); return;
-      case 'goDocs': ui.navigate('/auth/dok_server/nove_dok.pl?lang=' + AP.lang()); return;
+      case 'goDocs': ui.navigate('/auth/dok_server/index.pl?lang=' + AP.lang()); return;
       case 'goSchedule': if (AP.schedulePanel) ui.navigate(AP.schedulePanel.fullUrl()); return;
       // AIS's own help link is per page: the question mark in the breadcrumb carries the id of
       // the page you are on. Hiding that button only hides it, so the link is still there to

@@ -143,6 +143,9 @@
   }
   function ensureDrawer() {
     if (overlay && overlay.isConnected) { mountTrigger(); return; }
+    // A script left over from before an extension reload keeps its own bell and drawer in the page;
+    // drop them so only this instance's remain.
+    document.querySelectorAll('.ap-notice-trigger, .ap-notice-overlay').forEach((n) => n.remove());
     overlay = el('div', 'ap-notice-overlay');
     overlay.hidden = true;
     overlay.addEventListener('mousedown', (event) => { if (event.target === overlay) close(); });

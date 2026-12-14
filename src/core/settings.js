@@ -113,9 +113,12 @@
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   };
   const ICON_LABELS = { link: 'Odkaz', mail: 'Pošta', file: 'Dokument', folder: 'Priečinok', star: 'Hviezda', book: 'Kniha', calendar: 'Kalendár', cap: 'Štúdium', user: 'Osoba', chat: 'Chat' };
+  // The documents preset used to open the list of new documents; it now opens the document tree.
+  // Only the untouched old preset is moved, a link the person changed is left alone.
+  const oldDocsPreset = (l) => (l.id === 'preset-docs' && l.url === '/auth/dok_server/nove_dok.pl?lang=sk') ? Object.assign({}, l, { url: '/auth/dok_server/index.pl?lang=sk' }) : l;
   const PRESETS = [
     { id: 'preset-mail', name: 'Pošta', url: '/auth/posta/slozka.pl?lang=sk', icon: 'mail', hideOriginal: false },
-    { id: 'preset-docs', name: 'Dokumentový server', url: '/auth/dok_server/nove_dok.pl?lang=sk', icon: 'file', hideOriginal: false },
+    { id: 'preset-docs', name: 'Dokumentový server', url: '/auth/dok_server/index.pl?lang=sk', icon: 'file', hideOriginal: false },
   ];
   function cleanUrl(u) {
     u = String(u || '').trim();
@@ -280,7 +283,7 @@
       }
     }
     const theme = typeof s.theme === 'string' && (AP.THEMES[s.theme] || customThemes[s.theme]) ? s.theme : DEFAULTS.theme;
-    const links = Array.isArray(s.links) ? s.links.slice(0, 24).map(cleanLink).filter(Boolean) : DEFAULTS.links.map((l) => Object.assign({}, l));
+    const links = Array.isArray(s.links) ? s.links.slice(0, 24).map(cleanLink).filter(Boolean).map(oldDocsPreset) : DEFAULTS.links.map((l) => Object.assign({}, l));
     const radius = custom.radius === '' || custom.radius == null ? '' : Math.round(Number(custom.radius));
     const keybinds = Array.isArray(s.keybinds)
       ? s.keybinds.slice(0, 30)
