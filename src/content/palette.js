@@ -17,6 +17,7 @@
     for (const panel of ['today', 'mail', 'schedule', 'todo', 'pomodoro']) ui[panel] = next.includes(panel);
     page.saveSettings({ ui });
   }
+  AP.toggleHomePanel = toggleHomePanel;
 
   function runAction(action) {
     switch (action) {

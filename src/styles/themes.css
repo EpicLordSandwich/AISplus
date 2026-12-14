@@ -356,16 +356,33 @@
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="header"]) #header { background-image: var(--m-head) !important; box-shadow: 0 1px 4px rgb(0 0 0 / .25) !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { background-image: var(--m-head) !important; border-top: 0 !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { background-image: var(--m-head) !important; border-bottom: 1px solid var(--m-bd) !important; }
-:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head)::before {
-  content: ""; flex: 0 0 56px; height: 12px;
-  background:
-    radial-gradient(circle at 6px 4px, rgb(255 255 255 / .75) 0 2px, transparent 3px),
-    radial-gradient(circle at 27px 4px, rgb(255 255 255 / .75) 0 2px, transparent 3px),
-    radial-gradient(circle at 48px 4px, rgb(255 255 255 / .75) 0 2px, transparent 3px),
-    radial-gradient(circle at 6px 6px, #ff4d42 0 5px, transparent 5.5px),
-    radial-gradient(circle at 27px 6px, #ffb700 0 5px, transparent 5.5px),
-    radial-gradient(circle at 48px 6px, #00c43a 0 5px, transparent 5.5px);
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-lights { position: relative; z-index: 2; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; margin-right: 10px; vertical-align: middle; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light {
+  position: relative; width: 12px; height: 12px; min-width: 0; padding: 0; margin: 0; border: 1px solid rgb(0 0 0 / .28); border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 50% 28%, rgb(255 255 255 / .8) 0 2px, transparent 3px), var(--ap-light);
+  box-shadow: inset 0 -1px 2px rgb(0 0 0 / .22), 0 1px 1px rgb(255 255 255 / .6);
 }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-close { --ap-light: #ff4d42; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-fold { --ap-light: #ffb700; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-open { --ap-light: #00c43a; }
+/* Like the real thing: the marks appear when the pointer reaches the group, and a press sinks in. */
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light::before,
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 1.5px; border-radius: 1px; background: rgb(0 0 0 / .6); opacity: 0; transition: opacity .1s;
+  transform: translate(-50%, -50%);
+}
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-open::after { transform: translate(-50%, -50%) rotate(90deg); }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light-fold::after { display: none; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-lights:is(:hover, :focus-within) .ap-light:not(:disabled)::before,
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-lights:is(:hover, :focus-within) .ap-light:not(:disabled)::after { opacity: 1; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light:active:not(:disabled) { filter: brightness(.82); box-shadow: inset 0 1px 2px rgb(0 0 0 / .35); }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light:disabled { cursor: default; filter: saturate(.25); opacity: .55; }
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-light:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The red light closes, so AIS's own close box would only repeat it; the panel chevron likewise. */
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis:has(> .ap-lights) .menusectionclose,
+:root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="cards"]) .ap-panel-head:has(> .ap-lights) > button[aria-expanded] { display: none !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="forms"]) fieldset { border: 1px solid var(--m-bd) !important; border-radius: 7px 7px 4px 4px !important; box-shadow: 0 6px 18px rgb(0 0 0 / .30) !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background-image: var(--m-head) !important; border: 1px solid var(--m-bd) !important; }
 :root[data-ap][data-ap-theme="osy"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background-color: rgb(61 128 223 / .22) !important; }
@@ -885,6 +902,7 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
 }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis .menusectionclose { background: linear-gradient(180deg, #e88a6c 0, #d4502c 55%, #b8371a 100%); }
+:root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis .menusectionclose { --ap-close-mark: #ffffff; }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) svg { --uc-fill-inner: #ffffff !important; }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose):hover { filter: brightness(1.15); }
 :root[data-ap][data-ap-theme="systemx"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], input[type="submit"], button) {
@@ -1034,6 +1052,7 @@
 }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose):active { box-shadow: var(--bevel-pressed); }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) svg { --uc-fill-inner: #000000 !important; width: 10px; height: 10px; }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis .menusectionclose { --ap-close-mark: #000000; }
 
 /* Shared by every fun theme (included automatically by the build).
    AIS+ controls use the same tokens as the AIS buttons of the theme, so panels,

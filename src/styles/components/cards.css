@@ -33,6 +33,23 @@ $ #vsechny-polozky :where(.menusectionsetup, .menusectionclose) { opacity: .65; 
 $ #vsechny-polozky :where(.menusectionsetup, .menusectionclose):hover { opacity: 1; }
 $ #vsechny-polozky :where(.menusectionsetup, .menusectionclose, .sekce-drive) svg { --uc-fill-inner: var(--muted) !important; }
 
+/* AIS draws the close box as a dash, which reads as "minimise", yet it closes the card. A cross
+   says what it does; its label is set by the content script. The drawing underneath stays in the
+   page (only hidden), so AIS's own click handling is untouched. */
+$ #vsechny-polozky .menusectionclose a { position: relative; display: inline-block; min-width: 15px; min-height: 15px; vertical-align: middle; }
+$ #vsechny-polozky .menusectionclose a > * { visibility: hidden; }
+$ #vsechny-polozky .menusectionclose a::before,
+$ #vsechny-polozky .menusectionclose a::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.6px; border-radius: 1px;
+  background: var(--ap-close-mark, var(--muted)); transform: translate(-50%, -50%) rotate(45deg);
+}
+$ #vsechny-polozky .menusectionclose a::after { transform: translate(-50%, -50%) rotate(-45deg); }
+$ #vsechny-polozky .menusectionclose a:hover { --ap-close-mark: var(--crit); }
+
+/* A card folded with OSY's yellow light keeps only its heading. */
+$ #vsechny-polozky .polozky-obal.ap-folded :is(.polozky ul, .sekce-drive) { display: none !important; }
+$ #vsechny-polozky .polozky-obal.ap-folded .polozky { height: auto !important; }
+
 $ #vsechny-polozky .polozky ul li a {
   display: inline-block;
   padding: 2px 6px;
