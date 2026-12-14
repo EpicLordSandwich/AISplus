@@ -443,6 +443,9 @@ textarea { min-height: 76px; }
 .quick-card strong { font-size: 13px; }
 .quick-card small { color: var(--muted); font-size: 11px; line-height: 1.35; }
 .quick-arrow { color: var(--muted); font-size: 18px; }
+.overview-support h2 { margin-bottom: 8px; }
+.overview-support p { margin: 0 0 12px; color: var(--muted); }
+.overview-support-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .overview-help h2 { margin-bottom: 8px; }
 .overview-help ul { margin: 0; padding-left: 19px; color: var(--muted); display: grid; gap: 6px; }
 .overview-help li { padding-left: 2px; }
