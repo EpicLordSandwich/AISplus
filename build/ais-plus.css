@@ -1211,6 +1211,9 @@
   display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
   border-radius: var(--badge-radius); background: var(--badge-bg) !important; color: var(--badge-fg) !important; font-size: 11px; font-weight: 700;
 }
+:root[data-ap-ui]:not([data-ap-skip~="apHeader"]) li.ap-links a.ap-link .ap-count { background: var(--chip-count-bg, var(--badge-bg)) !important; color: var(--chip-count-fg, var(--badge-fg)) !important; }
+/* Hover and the current page fill the chip with the accent, so the counter turns around to stay visible. */
+:root[data-ap-ui]:not([data-ap-skip~="apHeader"]) li.ap-links a.ap-link:is(:hover, [aria-current="page"]) .ap-count { background: var(--on-accent) !important; color: var(--accent) !important; }
 :root[data-ap-ui]:not([data-ap-skip~="apHeader"]) .ap-hidden-original { display: none !important; }
 
 /* With "Bez vzhľadu" the breadcrumb bar keeps AIS's own colour (a dark faculty colour), which the

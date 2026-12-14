@@ -1980,6 +1980,10 @@
   async function init() {
     addBackgroundPanel();
     route();
+    // Opening a panel by its link makes the browser jump to the anchor, which hides the heading
+    // behind the sticky bar; start at the top, as switching panels does.
+    scrollTo(0, 0);
+    addEventListener('load', () => scrollTo(0, 0), { once: true });
     addPanelResetButtons();
     bindSettingsSearch();
     addEventListener('hashchange', () => { route(); scrollTo(0, 0); });

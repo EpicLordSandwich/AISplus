@@ -330,6 +330,11 @@
     if (s.ui.badgeColor !== 'off') {
       vars['--badge-bg'] = badge;
       vars['--badge-fg'] = onColor(badge);
+    } else if (!(tokenSet && HEX.test(String(tokenSet['badge-bg'] || '')))) {
+      // Left on the theme's own colours, the counters in the breadcrumb chips take its accent. The
+      // warning colour they would otherwise get is a muddy brown next to most chip colours.
+      vars['--chip-count-bg'] = p.accent;
+      vars['--chip-count-fg'] = onColor(p.accent);
     }
 
     return {
