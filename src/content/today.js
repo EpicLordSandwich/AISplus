@@ -75,7 +75,7 @@
     const main = el('div', 'ap-focus-main');
 
     if (openTasks.length) {
-      const select = el('select', 'ap-focus-select');
+      const select = el('select', 'ap-focus-select ap-input');
       select.setAttribute('aria-label', 'Úloha na sústredenie');
       for (const task of openTasks) {
         const option = el('option', '', task.title);
@@ -89,7 +89,8 @@
         render();
       });
       main.appendChild(select);
-      if (selected) main.appendChild(el('p', 'ap-focus-task', selected.title));
+      // The list already names the task; the bold line is for while Focus Mode runs.
+      if (selected && focus.enabled) main.appendChild(el('p', 'ap-focus-task', selected.title));
     } else {
       main.appendChild(el('p', 'ap-panel-msg', 'Nemáš otvorenú úlohu. Pridaj si ju v paneli Úlohy a potom ju môžeš vybrať na sústredenie.'));
     }

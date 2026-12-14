@@ -26,6 +26,8 @@ $[data-ap-layout="two"] #ap-home[data-ap-count="5"] > .ap-panel[data-ap-slot="4"
 $[data-ap-layout="stack"] #ap-home { grid-template-columns: minmax(0, 1fr); }
 $[data-ap-layout="stack"] #ap-home > .ap-panel { grid-column: 1; grid-row: auto; }
 $ #ap-home > :only-child { grid-column: 1 / -1 !important; grid-row: auto !important; }
+/* A panel shown outside the chosen layout (the demo turns on every panel) goes last, full width. */
+$ #ap-home > .ap-panel:not([data-ap-slot]) { grid-column: 1 / -1; order: 99; }
 @media (max-width: 760px) { $ #ap-home { grid-template-columns: minmax(0, 1fr) !important; } $ #ap-home > .ap-panel { grid-column: 1 !important; grid-row: auto !important; } }
 
 

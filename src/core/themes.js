@@ -306,7 +306,7 @@
     }
     const onAccent = onColor(p.accent);
     const radius = theme.group === 'custom' || s.custom.radius === '' || theme.skinless ? theme.radius : s.custom.radius;
-    const badge = s.ui.badgeColor === 'custom' ? s.ui.badgeCustomColor : (s.ui.badgeColor !== 'off' ? p[s.ui.badgeColor] || p.warn : p.warn);
+    const badge = s.ui.badgeColor === 'custom' ? s.ui.badgeCustomColor : (s.ui.badgeColor !== 'off' ? p[s.ui.badgeColor] || p.accent : p.accent);
     const locked = theme.group === 'fun' && !s.funUnlocked;
     const vars = {
       '--bg-0': p.bg0, '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3,
@@ -330,11 +330,6 @@
     if (s.ui.badgeColor !== 'off') {
       vars['--badge-bg'] = badge;
       vars['--badge-fg'] = onColor(badge);
-    } else if (!(tokenSet && HEX.test(String(tokenSet['badge-bg'] || '')))) {
-      // Left on the theme's own colours, the counters in the breadcrumb chips take its accent. The
-      // warning colour they would otherwise get is a muddy brown next to most chip colours.
-      vars['--chip-count-bg'] = p.accent;
-      vars['--chip-count-fg'] = onColor(p.accent);
     }
 
     return {
