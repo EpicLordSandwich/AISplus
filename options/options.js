@@ -990,13 +990,19 @@
       const input = el('input');
       input.type = 'checkbox';
       input.checked = S.ui.order.includes(id);
-      input.setAttribute('aria-label', (input.checked ? 'Skryť sekciu ' : 'Zobraziť sekciu ') + PANEL_NAMES[id]);
+      const label = el('span', '', input.checked ? 'Zobrazená' : 'Skrytá');
+      const updateLabel = () => {
+        label.textContent = input.checked ? 'Zobrazená' : 'Skrytá';
+        input.setAttribute('aria-label', (input.checked ? 'Skryť sekciu ' : 'Zobraziť sekciu ') + PANEL_NAMES[id]);
+      };
+      updateLabel();
       input.addEventListener('change', () => {
+        updateLabel();
         const order = S.ui.order.filter((panel) => HOME_PANEL_IDS.includes(panel));
         saveHomeOrder(input.checked ? order.concat(id) : order.filter((panel) => panel !== id));
       });
       const toggle = el('label', 'switch');
-      toggle.append(input, el('span', '', input.checked ? 'Zobrazená' : 'Skrytá'));
+      toggle.append(input, label);
       row.append(info, toggle);
       host.appendChild(row);
     }

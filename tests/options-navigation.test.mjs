@@ -10,6 +10,20 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const nav = (html.match(/<nav\b[\s\S]*?<\/nav>/) || [''])[0];
 const panelIds = [...html.matchAll(/<section\b[^>]*class="[^"]*\bpanel\b[^"]*"[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
 
+test('section manager exposes every home panel and saves visibility through the shared layout state', () => {
+  const manager = (html.match(/<section class="panel" id="sekcie">[\\s\\S]*?<\\/section>/) || [''])[0];
+  assert.match(nav, /href="#sekcie">Manažér sekcií/);
+  assert.match(manager, /id="sectionManagerList"/);
+  assert.match(js, /function renderSectionManager\\(\\)/);
+  assert.match(js, /input.checked = S.ui.order.includes\\(id\\)/);
+  assert.match(js, /saveHomeOrder\\(input.checked \? order.concat\\(id\\) : order.filter\\(\\(panel\\) => panel !== id\\)\\)/);
+  assert.match(js, /label.textContent = input.checked \? 'Zobrazená' : 'Skrytá'/);
+  assert.match(js, /id === 'domov' \\|\\| id === 'sekcie'/);
+  for (const name of ['Dnes', 'Pošta', 'Rozvrh', 'Úlohy', 'Pomodoro']) {
+    assert.ok(js.includes(name), `missing managed home section: ${name}`);
+  }
+});
+
  test('settings HTML has unique element IDs', () => {
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual([...new Set(duplicates)], []);
