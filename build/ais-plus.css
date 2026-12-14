@@ -1044,7 +1044,7 @@
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-type { justify-self: start; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-pred .ap-sched-type { color: var(--lecture); border-color: color-mix(in srgb, var(--lecture) 45%, var(--border)); }
-:root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-cvic .ap-sched-type { color: var(--seminar); border-color: color-mix(in srgb, var(--seminar) 45%, var(--border)); }
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-cvic .ap-sched-type { color: color-mix(in srgb, var(--seminar) 62%, var(--text)); border-color: color-mix(in srgb, var(--seminar) 45%, var(--border)); }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-subject { color: var(--text) !important; font-weight: 600; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) a.ap-sched-subject:hover { color: var(--accent) !important; }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-sched-where { color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
@@ -1184,6 +1184,8 @@
 :root[data-ap-ui] .ap-notice-trigger svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-ap-ui] .ap-notice-trigger-count { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg); font-size: 10px; font-weight: 700; }
 :root[data-ap-ui] .ap-notice-trigger-count[hidden] { display: none; }
+/* In the header, AIS+ recolours every span with the header text colour; the count keeps its own. */
+:root[data-ap-ui] #ap-ctl .ap-notice-trigger .ap-notice-trigger-count { color: var(--badge-fg) !important; background: var(--badge-bg) !important; }
 :root[data-ap-ui] .ap-notice-trigger:focus-visible, :root[data-ap-ui] .ap-notice-close:focus-visible, :root[data-ap-ui] .ap-notice-action:focus-visible, :root[data-ap-ui] .ap-notice-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :root[data-ap-ui] .ap-notice-overlay, :root[data-ap-ui] .ap-notice-drawer { transition: none; } }
 @media (max-width: 520px) { :root[data-ap-ui] .ap-notice-drawer { width: 100%; } :root[data-ap-ui] .ap-notice-drawer-head { padding: 14px 16px; } :root[data-ap-ui] .ap-notice-drawer-body { padding: 12px 16px 20px; } :root[data-ap-ui] .ap-notice-drawer-body .ap-notice { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 10px; } :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-dismiss { justify-self: start; } :root[data-ap-ui] .ap-notice-trigger[data-floating="true"] { right: 12px; bottom: 12px; } }
@@ -2037,6 +2039,9 @@
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="green8"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; font-weight: 700; color: var(--gb-d) !important; box-shadow: 0 3px 0 var(--gb-d) !important; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):active, :root[data-ap][data-ap-theme="green8"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):active { box-shadow: none !important; transform: translateY(3px); }
 :root[data-ap][data-ap-theme="green8"] .ap-ui .ap-seg > button[aria-pressed="true"] { border-width: 3px !important; font-weight: 700; }
+/* The main action is the darkest of the four greens with the lightest one on it, as on the screen of the handheld. */
+/* :is() with an id matches the strength of the general button rule above, which also names an id. */
+:root[data-ap][data-ap-theme="green8"] :is(#ap-home, body) .ap-ui .ap-btn.ap-btn-primary { background: var(--gb-d) !important; color: #9bbc0f !important; }
 :root[data-ap][data-ap-theme="green8"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) svg { stroke: var(--gb-d) !important; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="forms"]) fieldset { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--gb-d) !important; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="fields"]) :is(:is(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], :not([type])), select, textarea):not(.ap-ui *)) { border-width: 2px !important; }
