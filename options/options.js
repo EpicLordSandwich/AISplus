@@ -1772,6 +1772,12 @@
       updateThemePreview();
     });
     $('saveCustomTheme').addEventListener('click', saveThemeDraft);
+    // Opens AIS (the school site used last) with the editor panel; colours are picked on the real page.
+    $('editOnAis').addEventListener('click', async () => {
+      const r = await chrome.storage.local.get('ap:last-origin').catch(() => ({}));
+      const origin = /^https:\/\/is\.(?:stuba|uniag)\.sk$/.test(r['ap:last-origin'] || '') ? r['ap:last-origin'] : 'https://is.stuba.sk';
+      chrome.tabs.create({ url: origin + '/auth/?lang=sk#ap-theme-editor' });
+    });
     $('resetCustomThemeDraft').addEventListener('click', () => { resetThemeDraft(); renderThemeBuilder(); toast('Predvolené hodnoty témy obnovené v editore'); });
     $('copyPrompt').addEventListener('click', async () => {
       try { await copy(await (await fetch(chrome.runtime.getURL('docs/theme-prompt.md'))).text(), 'Zadanie pre AI skopírované'); } catch (_) { toast('Zadanie sa nepodarilo načítať'); }

@@ -27,6 +27,7 @@
     S: AP.normalize(null),
     profile: AP.normalizeProfile(null),
     themePreview: null,
+    previewMode: null,
     computed: null,
     ready: false,
     get demo() { return !!this.profile.demo; },
@@ -244,8 +245,13 @@
     // into the user's settings and disappears when the editor closes or clears its preview.
     let effective = page.S;
     if (page.themePreview) {
-      const customThemes = Object.assign({}, page.S.customThemes, { '__ap_live_preview': page.themePreview });
-      effective = AP.normalize(Object.assign({}, page.S, { theme: '__ap_live_preview', customThemes }));
+      // The id must pass the custom-theme check in normalize (c-…), or the preview is silently
+      // dropped; it goes first because normalize keeps at most 20 themes.
+      const customThemes = Object.assign({ 'c-__live-preview': page.themePreview }, page.S.customThemes);
+      const over = { theme: 'c-__live-preview', customThemes };
+      // The on-page editor shows the palette being edited, light or dark, whatever the mode setting.
+      if (page.previewMode) Object.assign(over, { mode: page.previewMode, modeSchedule: Object.assign({}, page.S.modeSchedule, { enabled: false }) });
+      effective = AP.normalize(Object.assign({}, page.S, over));
     }
     page.computed = AP.computeWithWallpaper(effective, (mode) => page.profile.background[mode]);
     const d = describe(effective, page.profile, page.computed, page.path);

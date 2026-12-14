@@ -1296,6 +1296,36 @@
 }
 @keyframes ap-pop-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 
+/* Theme editor on the AIS page: a quiet side panel, so the page it changes stays in view. */
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te {
+  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 2147482000; width: min(340px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--popup-bg, var(--surface)); color: var(--text); border: 1px solid var(--popup-border, var(--border));
+  border-radius: var(--radius); box-shadow: var(--popup-shadow, var(--shadow-3));
+}
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-head h2 { margin: 0; font-size: var(--text-lg, 17px); font-weight: 650; color: var(--heading, var(--text)); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-x { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--muted); cursor: pointer; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-x:hover { color: var(--text); border-color: var(--border); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-x svg { width: 16px; height: 16px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-note { margin: 0; color: var(--muted); font-size: var(--text-sm, 13px); line-height: 1.45; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-note a { color: var(--link); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-name { display: grid; gap: 4px; font-size: var(--text-sm, 13px); font-weight: 600; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-sm, 13px); font-weight: 600; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-fields { display: grid; border-top: 1px solid var(--border); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-field { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-label { display: grid; gap: 1px; min-width: 0; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-label strong { font-size: var(--text-sm, 13px); font-weight: 600; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-label small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-field input[type="color"] { width: 34px; height: 26px; padding: 0 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-field code { font: 12px/1 var(--font-mono, monospace); color: var(--muted); text-align: right; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks strong { font-variant-numeric: tabular-nums; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks small { min-width: 9.5em; text-align: right; color: var(--muted); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks li.is-low small { color: var(--crit); font-weight: 600; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-actions { display: flex; gap: 8px; }
+
 /* Nostalgia – the pre-2019 UIS header, rebuilt pixel for pixel from the original stylesheet
    (#hlavicka 170px burgundy, #ie1 82px with the STU banner, #univerzita 3em Tahoma, #menu 25px).
    The theme is skinless, so AIS below the header keeps its own look and AIS+ adds no panels;

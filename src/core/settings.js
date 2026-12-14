@@ -26,6 +26,7 @@
     { id: 'openSettings', name: 'Otvoriť nastavenia', group: 'Všeobecné' },
     { id: 'addPage', name: 'Pridať stránku do lišty', group: 'Všeobecné' },
     { id: 'toggleHere', name: 'Vypnúť alebo zapnúť AIS+ na stránke', group: 'Všeobecné' },
+    { id: 'editTheme', name: 'Upraviť farby vlastnej témy na tejto stránke', group: 'Všeobecné' },
     { id: 'goHome', name: 'Otvoriť domovskú stránku', group: 'Navigácia' },
     { id: 'goMail', name: 'Otvoriť poštu', group: 'Navigácia' },
     { id: 'goDocs', name: 'Otvoriť dokumentový server', group: 'Navigácia' },

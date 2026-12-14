@@ -16,7 +16,12 @@
       for (const [k, v] of Object.entries(items)) { changes[k] = { oldValue: data[name][k], newValue: v }; data[name][k] = JSON.parse(JSON.stringify(v)); }
       for (const l of listeners) l(changes, name);
     },
-    async remove(keys) { for (const k of [].concat(keys)) if (data[name]) delete data[name][k]; },
+    // Like Chrome, removing a stored key reports the change (an oldValue without a newValue).
+    async remove(keys) {
+      const changes = {};
+      for (const k of [].concat(keys)) if (data[name] && k in data[name]) { changes[k] = { oldValue: data[name][k] }; delete data[name][k]; }
+      if (Object.keys(changes).length) for (const l of listeners) l(changes, name);
+    },
   });
   window.chrome = {
     storage: { local: area('local'), sync: area('sync'), onChanged: { addListener: (f) => listeners.push(f) } },

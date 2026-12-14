@@ -25,6 +25,7 @@
       case 'toggleNotifications': if (AP.notificationCenter) AP.notificationCenter.toggle(); return;
       case 'toggleMode': AP.toggleMode(page); return;
       case 'openSettings': ui.openSettings(); return;
+      case 'editTheme': if (AP.themeEditor) AP.themeEditor.open(); return;
       case 'addPage': AP.addCurrentPage(page); return;
       case 'toggleHere': {
         const pages = page.S.disabledPages.includes(page.path)
@@ -222,7 +223,7 @@
     // forms or task fields. Other non-Command shortcuts stay suppressed in editable controls.
     if (editing && !combo.includes('Mod') && (!kb || kb.action !== 'toggleNotifications')) return;
     if (!kb) return;
-    if (!page.signedIn && !['toggleMode', 'openSettings'].includes(kb.action)) return;
+    if (!page.signedIn && !['toggleMode', 'openSettings', 'editTheme'].includes(kb.action)) return;
     if (kb.action === 'toggleNotifications' && !page.S.ui.notifications) return;
     e.preventDefault();
     if (once()) runAction(kb.action);

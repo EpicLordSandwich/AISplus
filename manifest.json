@@ -76,6 +76,7 @@
         "src/content/home.js",
         "src/content/icons.js",
         "src/content/cards.js",
+        "src/content/theme-editor.js",
         "src/content/mail.js",
         "src/content/compose.js",
         "src/content/preload.js",
