@@ -24,7 +24,7 @@ const add = (value) => { if (typeof value === 'string') referenced.add(value); }
 for (const script of manifest.content_scripts || []) {
   for (const file of script.js || []) add(file);
   for (const file of script.css || []) add(file);
-  if (!(script.matches || []).every((match) => match === 'https://is.stuba.sk/*')) fail('content script match scope should remain restricted to AIS');
+  if (!(script.matches || []).every((match) => ['https://is.stuba.sk/*', 'https://is.uniag.sk/*'].includes(match))) fail('content script match scope should remain restricted to AIS');
 }
 for (const file of manifest.background?.service_worker ? [manifest.background.service_worker] : []) add(file);
 add(manifest.action?.default_popup);

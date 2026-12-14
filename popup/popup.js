@@ -12,7 +12,7 @@
   let path = null;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab && tab.url && /^https:\/\/is\.stuba\.sk\//.test(tab.url)) path = new URL(tab.url).pathname;
+    if (tab && tab.url && /^https:\/\/is\.(?:stuba|uniag)\.sk\//.test(tab.url)) path = new URL(tab.url).pathname;
   } catch (e) { AP.debug('tab', e); }
 
   function fillThemes() {

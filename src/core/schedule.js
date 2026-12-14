@@ -8,7 +8,8 @@
 (function (g) {
   'use strict';
   const AP = g.AP;
-  const ORIGIN = 'https://is.stuba.sk';
+  // Whichever AIS the page runs on; a request to another host would be cross-origin and fail.
+  const origin = () => (AP.text && AP.text.aisOrigin) ? AP.text.aisOrigin() : 'https://is.stuba.sk';
   const PATH = '/auth/katalog/rozvrhy_view.pl';
   const DAY_START = 8 * 60;
   const STEP = 5;
@@ -18,8 +19,8 @@
   function safeUrl(href, base) {
     if (!href) return '';
     try {
-      const u = new URL(href, base || ORIGIN);
-      return /^https?:$/.test(u.protocol) && /(^|\.)is\.stuba\.sk$/i.test(u.hostname) ? u.href : '';
+      const u = new URL(href, base || origin());
+      return /^https?:$/.test(u.protocol) && AP.text.isAisHost(u.hostname) ? u.href : '';
     } catch (_) { return ''; }
   }
   const pad = (n) => String(n).padStart(2, '0');
@@ -38,7 +39,7 @@
     return Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
   }
   function buildScheduleUrl(id, from, to, type) {
-    return ORIGIN + PATH + '?' + [
+    return origin() + PATH + '?' + [
       'rozvrh_student=' + encodeURIComponent(String(id || '')), 'zobraz=1', 'format=html',
       'typ_vypisu=' + (type || 'souhrn'), 'konani_od=' + encodeURIComponent(from), 'konani_do=' + encodeURIComponent(to),
       'poznamky=1', 'lang=sk',

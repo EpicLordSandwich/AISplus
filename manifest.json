@@ -55,7 +55,8 @@
   "content_scripts": [
     {
       "matches": [
-        "https://is.stuba.sk/*"
+        "https://is.stuba.sk/*",
+        "https://is.uniag.sk/*"
       ],
       "css": [
         "build/ais-plus.css"
@@ -103,7 +104,8 @@
         "icons/retro/sep.png"
       ],
       "matches": [
-        "https://is.stuba.sk/*"
+        "https://is.stuba.sk/*",
+        "https://is.uniag.sk/*"
       ]
     }
   ],

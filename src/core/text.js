@@ -74,11 +74,17 @@
     return /^\/system\/login\.pl/i.test(String(path || ''));
   }
 
+  // Sites that run the same university information system. AIS+ only trusts links and requests to these.
+  const AIS_HOSTS = ['is.stuba.sk', 'is.uniag.sk'];
+  const isAisHost = (host) => AIS_HOSTS.includes(String(host || '').toLowerCase());
+  // Origin the page itself runs on when that is one of the sites above, STU otherwise (tests, options page).
+  const aisOrigin = () => (typeof location !== 'undefined' && location && isAisHost(location.hostname)) ? location.origin : 'https://' + AIS_HOSTS[0];
+
   // The public pages of is.stuba.sk (the root, the login) have no signed-in area behind them, so the
   // AIS+ quick links (mail, documents) would only lead to a login. Anywhere else the links stay.
   function isPublicAisPage(host, path) {
-    return /(^|\.)is\.stuba\.sk$/i.test(String(host || '')) && !/^\/auth\//i.test(String(path || ''));
+    return isAisHost(host) && !/^\/auth\//i.test(String(path || ''));
   }
 
-  AP.text = { isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage };
+  AP.text = { AIS_HOSTS, isAisHost, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage };
 })(self);

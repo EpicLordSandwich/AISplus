@@ -98,8 +98,11 @@
   // The university mark is AIS's own file, loaded from the page we are already running on, not a
   // copy of ours: shipping someone else's logo inside the extension would mean distributing it.
   // The name beside it is set as text here, because AIS serves the mark on its own.
+  // These are STU's own; on another school's AIS the logo and faculty links would be wrong, so there
+  // the header carries only the address of the site.
+  const isStu = () => location.hostname === 'is.stuba.sk';
   const MARK_URL = 'https://is.stuba.sk/img/loga/stuba/main.png';
-  const UNI_LINES = ['Slovenská technická', 'univerzita v Bratislave'];
+  const UNI_LINES = () => isStu() ? ['Slovenská technická', 'univerzita v Bratislave'] : [location.hostname];
 
   function build() {
     const box = el('div', 'ap-ui');
@@ -111,11 +114,12 @@
     const ie1 = el('div', 'ap-n-banner');
     const mark = el('img', 'ap-n-mark');
     mark.alt = '';
-    mark.src = MARK_URL;
+    if (isStu()) mark.src = MARK_URL;
     // If AIS ever moves the file, drop the slot rather than leave a gap where a logo should be.
     mark.addEventListener('error', () => mark.remove());
+    if (!isStu()) mark.remove();
     const uniName = el('div', 'ap-n-uniname');
-    for (const line of UNI_LINES) uniName.append(el('span', '', line));
+    for (const line of UNI_LINES()) uniName.append(el('span', '', line));
     ie1.append(mark, uniName);
     const day = el('div', 'ap-n-day');
     day.append(el('span', 'ap-n-clock'), el('span', 'ap-n-date'), el('span', 'ap-n-nameday-icon'), el('span', 'ap-n-nameday'));
@@ -126,7 +130,7 @@
 
     const menu = el('div', 'ap-n-menu');
     const fac = el('div', 'ap-n-faculties');
-    FACULTIES.forEach(([name, href], i) => {
+    (isStu() ? FACULTIES : []).forEach(([name, href], i) => {
       if (i) fac.append(document.createTextNode(' | '));
       const a = link(href, name);
       a.target = '_blank';
