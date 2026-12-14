@@ -37,9 +37,15 @@ test('invalid schedule times are normalized and equal boundaries disable the pla
   assert.equal(ambiguous.modeSchedule.enabled, false);
 });
 
-test('legacy dashboard order migrates Today but retires the notifications tile and respects disabled widgets', () => {
-  const migrated = AP.normalize({ ui: { order: ['mail', 'todo', 'pomodoro', 'schedule'] } });
-  assert.deepEqual(Array.from(migrated.ui.order), ['today', 'mail', 'todo', 'schedule']);
-  assert.equal(migrated.ui.notificationTile, false);
-  assert.equal(migrated.ui.notifications, true);
+test('by default mail and tasks sit side by side above the timetable; Today and notifications are off', () => {
+  const d = AP.normalize({});
+  assert.equal(d.ui.layout, 'wide');
+  assert.deepEqual(Array.from(d.ui.order), ['mail', 'todo', 'schedule']);
+  assert.equal(d.ui.today, false);
+  assert.equal(d.ui.notifications, false);
+});
+test('a saved panel order is kept as it is and switched-off panels drop out', () => {
+  const s = AP.normalize({ ui: { order: ['todo', 'mail', 'pomodoro', 'schedule'] } });
+  assert.deepEqual(Array.from(s.ui.order), ['todo', 'mail', 'schedule']);
+  assert.equal(s.ui.notificationTile, false);
 });

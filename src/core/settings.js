@@ -43,9 +43,10 @@
   // only what's common to both browsers and common enough to be worth blocking outright; the
   // note under "Klikni na skratku…" covers the rest, that this list can't reasonably enumerate
   // (OS shortcuts, other extensions, screen readers, …).
-  // Deliberately NOT here: Mod+K and Mod+Shift+M — Chrome's own bindings for those two, but
-  // AIS+'s own default shortcuts (search, dark/light) already claim them, and that's by design.
+  // Deliberately NOT here: Mod+K — Chrome's own binding, but AIS+'s search claims it by design.
+  // Mod+Shift+M is here: on Windows and Linux Chrome switches profiles with it before a page can react.
   const RESERVED_COMBOS = new Set([
+    'Mod+Shift+M',
     // Editing, page and window basics
     'Mod+C', 'Mod+V', 'Mod+X', 'Mod+A', 'Mod+Z', 'Mod+Y', 'Mod+S', 'Mod+P', 'Mod+F', 'Mod+G', 'Mod+Shift+G',
     'Mod+U', 'Mod+L',
@@ -143,10 +144,11 @@
     ui: {
       aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, noticesVisibility: 'show', mail: true, schedule: true, todo: true,
       pomodoro: false,
-      today: true, notifications: true, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'],
+      today: false, notifications: false, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'],
       layout: 'wide',
       // Ordered list of visible home panels. Notifications are deliberately not a dashboard tile.
-      order: ['today', 'mail', 'schedule', 'todo'],
+      // Default: mail on the left, tasks beside it on the right, the timetable below at full width.
+      order: ['mail', 'todo', 'schedule'],
       featured: 'schedule', // retained for compatibility with older exports; no longer used by layout.
       colorblind: 'off', badgeColor: 'off', badgeCustomColor: '#386ad0',
       scheduleDay: 'today', scheduleFormat: 'compact', scheduleGroups: '',
@@ -158,7 +160,7 @@
     links: PRESETS,
     keybinds: [
       { id: 'kb-palette', combo: 'Mod+K', action: 'palette' },
-      { id: 'kb-mode', combo: 'Mod+Shift+M', action: 'toggleMode' },
+      { id: 'kb-mode', combo: 'Alt+Shift+D', action: 'toggleMode' },
       { id: 'kb-notifications', combo: 'Alt+Shift+N', action: 'toggleNotifications' },
     ],
     disabledPages: [],
@@ -190,9 +192,6 @@
     if (!Array.isArray(v)) return DEFAULTS.ui.order.slice();
     const seen = [];
     for (const x of v) if (PANELS.includes(x) && !seen.includes(x)) seen.push(x);
-    // Older layouts predate the Today summary. Add it only when migrating a non-empty legacy list;
-    // an intentionally empty list in the new editor must remain empty.
-    if (seen.length && !seen.includes('today') && !v.includes('notifications')) seen.unshift('today');
     return seen.slice(0, PANELS.length);
   };
   const hex = (v, def) => (AP.HEX.test(String(v || '')) ? String(v).toLowerCase() : def);

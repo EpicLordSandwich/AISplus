@@ -32,8 +32,8 @@
   "commands": {
     "toggle-mode": {
       "suggested_key": {
-        "default": "Ctrl+Shift+M",
-        "mac": "Command+Shift+M"
+        "default": "Alt+Shift+D",
+        "mac": "Alt+Shift+D"
       },
       "description": "Prepnúť tmavý a svetlý režim"
     },

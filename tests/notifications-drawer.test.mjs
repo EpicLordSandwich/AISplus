@@ -6,7 +6,7 @@ test('notification centre is an independent drawer with a configurable keyboard 
   const settings = read('src/core/settings.js');
   const notifications = read('src/content/notifications.js');
   const palette = read('src/content/palette.js');
-  assert.match(settings, /notifications: true, notificationTile: false/);
+  assert.match(settings, /notifications: false, notificationTile: false/);
   assert.match(notifications, /AP.features.register/);
   assert.doesNotMatch(notifications, /function renderTile|ap-notifications/);
   assert.match(settings, /combo: 'Alt\+Shift\+N', action: 'toggleNotifications'/);
