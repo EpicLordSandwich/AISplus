@@ -23,6 +23,9 @@
     if (svg) {
       let image = svg.querySelector(':scope > image.' + IMG);
       if (dataUrl) {
+        // Explicit state marker: the original drawing must stay hidden even when AIS
+        // changes its sprite markup or applies its own collapsed-card styles.
+        svg.classList.add('ap-icon-custom');
         if (!image) {
           for (const child of svg.children) child.classList.add(ORIG);
           image = document.createElementNS(NS, 'image');
@@ -34,6 +37,7 @@
       } else if (image) {
         image.remove();
         for (const child of svg.querySelectorAll(':scope > .' + ORIG)) child.classList.remove(ORIG);
+        svg.classList.remove('ap-icon-custom');
       }
       return;
     }

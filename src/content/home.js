@@ -3,7 +3,7 @@
   'use strict';
   const AP = self.AP;
   const el = AP.el;
-  const ORDER = ['ap-mail', 'ap-todo', 'ap-pomodoro', 'ap-schedule'];
+  const ORDER = ['ap-today', 'ap-mail', 'ap-todo', 'ap-pomodoro', 'ap-schedule'];
 
   /** Section for a panel inside #ap-home (created in a fixed order), or null outside the home page. */
   function slot(id) {
@@ -21,6 +21,23 @@
       section.id = id;
       const next = ORDER.slice(ORDER.indexOf(id) + 1).map((x) => document.getElementById(x)).find(Boolean);
       home.insertBefore(section, next || null);
+    }
+    const panelKey = id.replace(/^ap-/, '');
+    const ui = AP.page && AP.page.S && AP.page.S.ui ? AP.page.S.ui : {};
+    const order = Array.isArray(ui.order) ? ui.order : [];
+    const slotIndex = order.indexOf(panelKey);
+    // Slot positions are stable even when a panel is hidden: the blank tile in the editor
+    // remains blank on AIS too, so the preview never silently rearranges the user's choices.
+    document.documentElement.style.setProperty('--ap-side-rows', String(Math.max(1, order.length - 1)));
+    home.dataset.apCount = String(order.length);
+    if (slotIndex >= 0) {
+      section.dataset.apSlot = String(slotIndex);
+      section.style.setProperty('--ap-panel-order', String(slotIndex));
+      section.style.setProperty('--ap-side-row', String(slotIndex < 2 ? slotIndex + 1 : slotIndex));
+    } else {
+      delete section.dataset.apSlot;
+      section.style.removeProperty('--ap-panel-order');
+      section.style.removeProperty('--ap-side-row');
     }
     return section;
   }

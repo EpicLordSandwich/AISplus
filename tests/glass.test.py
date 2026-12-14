@@ -33,5 +33,7 @@ with sync_playwright() as p:
     pg.goto((ROOT / 'options/options.html').as_uri()); pg.wait_for_timeout(500)
     sw = pg.evaluate("() => [...document.querySelectorAll('.theme')].filter((t) => /Cloud City/.test(t.textContent)).map((t) => [...t.querySelectorAll('.swatches span')].map((s) => s.style.background))[0]")
     check(len(sw) == 6 and sw[0] == 'rgb(191, 230, 251)' and sw[3] == 'rgb(10, 15, 11)', f'picker shows the sky and Dark Aero, also in dark mode {sw[:4]}')
+    gruv = pg.evaluate("() => [...document.querySelectorAll('.theme')].filter((t) => /Gruvbox/.test(t.textContent)).map((t) => [...t.querySelectorAll('.swatches span')].map((s) => s.style.background))[0]")
+    check(len(gruv) == 6 and gruv[0] == 'rgb(249, 245, 215)' and gruv[3] == 'rgb(29, 32, 33)', f'Gruvbox picker shows light paper and dark charcoal palettes {gruv}')
     b.close()
 sys.exit(1 if fails else 0)

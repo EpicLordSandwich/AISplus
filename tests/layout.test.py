@@ -1,5 +1,6 @@
-"""Panel layouts on the home page are four different arrangements, and the settings picker saves them."""
-import json, os, pathlib, sys
+"""Dashboard layout geometry and the interactive in-tile placement editor."""
+import json, os, pathlib, sys, threading
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 LAUNCH = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
 ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent).resolve()
@@ -9,51 +10,54 @@ fails = []
 def check(cond, msg):
     print(('ok   ' if cond else 'FAIL ') + msg)
     if not cond: fails.append(msg)
-GEOM = """() => Object.fromEntries(['ap-mail', 'ap-todo', 'ap-pomodoro', 'ap-schedule'].map((id) => { const e = document.getElementById(id); if (!e) return [id, null]; const r = e.getBoundingClientRect(); return [id, [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.bottom)]]; }).filter((x) => x[1]))"""
-with sync_playwright() as p:
-    b = p.chromium.launch(**LAUNCH, args=['--allow-file-access-from-files'])
-    tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
+GEOM = """() => Object.fromEntries(['ap-today','ap-mail','ap-todo','ap-pomodoro','ap-schedule'].map((id) => { const e = document.getElementById(id); if (!e) return [id, null]; const r = e.getBoundingClientRect(); return [id, [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.bottom)]]; }).filter((x) => x[1]))"""
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs): super().__init__(*args, directory=str(ROOT), **kwargs)
+    def log_message(self, *_): pass
+server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+BASE = f'http://127.0.0.1:{server.server_port}'
+try:
+  with sync_playwright() as p:
+    b = p.chromium.launch(**LAUNCH, args=['--no-sandbox'])
+    tags = '\n'.join(f'<script src="/{s}"></script>' for s in scripts)
     seen = {}
-    CASES = {k: {'layout': k} for k in ['wide', 'side', 'two', 'stack']}
-    CASES['order'] = {'layout': 'two', 'order': ['schedule', 'todo', 'mail', 'pomodoro']}
-    CASES['bigTodo'] = {'layout': 'side', 'featured': 'todo'}
-    CASES['bigMail'] = {'layout': 'wide', 'featured': 'mail', 'order': ['todo', 'schedule', 'pomodoro', 'mail']}
+    default_order = ['today', 'mail', 'schedule', 'todo', 'pomodoro']
+    CASES = {k: {'layout': k, 'order': default_order} for k in ['wide', 'side', 'two', 'stack']}
+    CASES['order'] = {'layout': 'two', 'order': ['today', 'todo', 'mail', 'schedule', 'pomodoro', 'notifications']}
     for layout, ui in CASES.items():
-        store = {'local': {'settings': {'theme': 'classic', 'ui': dict({'pomodoro': True}, **ui)}, 'profile': {'demo': True}}, 'sync': {}}
+        store = {'local': {'settings': {'theme': 'classic', 'ui': dict({'pomodoro': True, 'today': True, 'mail': True, 'todo': True, 'schedule': True, 'notifications': True, 'notificationTile': False}, **ui)}, 'profile': {'demo': True}}, 'sync': {}}
         f = HERE / 'fixtures' / '_layout.html'
-        f.write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
-<script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
+        f.write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/build/ais-plus.css">
+<script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="/tests/chrome-stub.js"></script>
 {tags}</head><body><div id="stranka"><main><div id="menitko"></div><div id="vsechny-polozky"></div></main></div></body></html>''')
-        pg = b.new_page(viewport={'width': 1300, 'height': 900}); pg.goto(f.as_uri()); pg.wait_for_timeout(1200)
-        g = pg.evaluate(GEOM); seen[layout] = g; pg.close(); f.unlink(missing_ok=True)
-    w, s, t, k = seen['wide'], seen['side'], seen['two'], seen['stack']
-    check(w['ap-schedule'][2] > w['ap-mail'][2] * 1.5 and w['ap-schedule'][1] >= w['ap-mail'][3], 'wide: schedule spans the width below the others')
-    check(s['ap-schedule'][0] > s['ap-mail'][0] and s['ap-schedule'][1] == s['ap-mail'][1] and s['ap-todo'][0] == s['ap-mail'][0] and s['ap-todo'][1] > s['ap-mail'][1], 'side: schedule in the right column from the top, the rest stacked on the left')
-    check(t['ap-mail'][2] == t['ap-todo'][2] == t['ap-schedule'][2] and t['ap-mail'][1] == t['ap-todo'][1], 'two: equal columns, schedule as one of them')
-    check(len({v[0] for v in k.values()}) == 1 and k['ap-mail'][2] == k['ap-schedule'][2], 'stack: one column')
-    o, bt, bm = seen['order'], seen['bigTodo'], seen['bigMail']
-    check(o['ap-mail'][1] > o['ap-schedule'][1] and o['ap-mail'][0] == o['ap-schedule'][0] and o['ap-pomodoro'][0] == o['ap-todo'][0], 'order: mail and Pomodoro fall into the next row in the chosen order')
-    check(o['ap-schedule'][0] < o['ap-todo'][0] and o['ap-schedule'][1] == o['ap-todo'][1], 'order: schedule and tasks side by side, schedule first')
-    check(bt['ap-todo'][0] > bt['ap-mail'][0] and bt['ap-todo'][1] == bt['ap-mail'][1] and bt['ap-schedule'][0] == bt['ap-mail'][0], 'big panel: tasks in the right column, the rest on the left')
-    check(bm['ap-mail'][2] > bm['ap-todo'][2] * 1.5 and bm['ap-mail'][1] >= bm['ap-todo'][3] and bm['ap-todo'][1] < bm['ap-schedule'][1] + 1 and bm['ap-todo'][0] < bm['ap-schedule'][0], 'big panel: mail full width below, tasks before schedule')
-    pg = b.new_page()
+        pg = b.new_page(viewport={'width': 1300, 'height': 900}); pg.goto(BASE + '/tests/fixtures/_layout.html'); pg.wait_for_timeout(1000)
+        seen[layout] = pg.evaluate(GEOM)
+        if layout == 'wide': pg.screenshot(path='/tmp/aisplus-layout-wide.png', full_page=True)
+        pg.close(); f.unlink(missing_ok=True)
+    w, side, two, stack = seen['wide'], seen['side'], seen['two'], seen['stack']
+    check(w['ap-schedule'][2] > w['ap-mail'][2] * 1.5 and w['ap-schedule'][1] > w['ap-mail'][1], 'wide: third panel is the single full-width main tile')
+    check(side['ap-schedule'][0] > side['ap-today'][0] and side['ap-schedule'][1] == side['ap-today'][1] and side['ap-mail'][0] == side['ap-today'][0] and side['ap-todo'][0] == side['ap-today'][0] and side['ap-todo'][1] > side['ap-mail'][1], 'side: third panel sits in the right column; other panels stack left')
+    check(two['ap-mail'][2] == two['ap-schedule'][2] and two['ap-mail'][0] != two['ap-schedule'][0], 'two: all panels use equal-width columns')
+    check(len({v[0] for v in stack.values()}) == 1 and len({v[2] for v in stack.values()}) == 1, 'stack: all panels use one full-width column')
+    check('ap-notifications' not in w, 'notification dashboard tile is absent when the opt-in tile setting is off')
+    check(seen['order']['ap-todo'][1] < seen['order']['ap-mail'][1], 'changing the third slot changes which panel is the main tile')
+
+    pg = b.new_page(viewport={'width': 1280, 'height': 900})
     pg.add_init_script('window.__AP_STORE__ = {"local":{},"sync":{}};\n' + (HERE / 'chrome-stub.js').read_text())
-    pg.goto((ROOT / 'options/options.html').as_uri() + '#domov'); pg.wait_for_timeout(400)
+    pg.goto(BASE + '/options/options.html#domov'); pg.wait_for_timeout(400)
     opts = pg.evaluate("() => [...document.querySelectorAll('input[name=layout]')].map((r) => [r.value, r.checked])")
-    check(opts == [['wide', True], ['side', False], ['two', False], ['stack', False]], f'picker offers four layouts, default checked {opts}')
-    pg.click('label.layout-option:has(input[value=side])'); pg.wait_for_timeout(400)
-    saved = pg.evaluate("async () => (await chrome.storage.local.get('settings')).settings.ui.layout")
-    check(saved == 'side', f'choosing one saves it ({saved})')
-    pg.click('.panel-order li:nth-child(4) button[aria-label^="Posunúť vyššie"]'); pg.wait_for_timeout(400)
+    check(opts == [['wide', True], ['side', False], ['two', False], ['stack', False]], f'picker offers four layouts with wide default ({opts})')
+    check(pg.locator('#layoutEditor .home-layout-tile').count() == 4, 'editor starts with four enabled home panels (Pomodoro stays optional)')
+    check(pg.locator('#layoutEditor .home-layout-tile select option:disabled').count() == 0, 'tile selectors stay directly editable')
+    pg.screenshot(path='/tmp/aisplus-layout-editor.png', full_page=True)
+    pg.click('label.layout-option:has(input[value=side])'); pg.wait_for_timeout(300)
+    check(pg.locator('#layoutEditor').get_attribute('data-layout') == 'side', 'the preview mirrors the selected side layout')
+    pg.locator('#layoutEditor .home-layout-tile select').nth(2).select_option('todo'); pg.wait_for_timeout(300)
     order = pg.evaluate("async () => (await chrome.storage.local.get('settings')).settings.ui.order")
-    check(order == ['mail', 'todo', 'schedule', 'pomodoro'], f'moving a panel up saves the order {order}')
-    check(pg.evaluate("() => document.querySelector('.panel-order li:first-child button[aria-label^=\"Posunúť vyššie\"]').disabled"), 'first panel cannot move up')
-    pg.select_option('#featured', 'todo'); pg.wait_for_timeout(300)
-    feat = pg.evaluate("async () => (await chrome.storage.local.get('settings')).settings.ui.featured")
-    check(feat == 'todo', f'big panel saved ({feat})')
-    pg.click('label.layout-option:has(input[value=two])'); pg.wait_for_timeout(300)
-    check(pg.evaluate("() => document.getElementById('featuredField').hidden"), 'big panel choice hidden for layouts without one')
-    pg.locator('#ap-order-card, .order-picker').first.screenshot(path='/tmp/order-picker.png')
-    pg.locator('.layout-picker').screenshot(path='/tmp/layout-picker.png')
+    check(order[2] == 'todo' and order[3] == 'schedule', f'choosing a tile swaps positions and saves the panel order ({order})')
+    check(pg.locator('#panelOrder, #featured, #featuredField, #notificationTile').count() == 0, 'separate order list, featured-panel and notification tile controls are removed')
     b.close()
+finally:
+  server.shutdown()
 sys.exit(1 if fails else 0)

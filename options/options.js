@@ -9,9 +9,27 @@
   let P = AP.normalizeProfile(null);
   let lastSaved = '';
   const openComponents = new Set();
+  const undoStack = [];
+  const redoStack = [];
+  const ownSettingsWrites = new Set();
+  const ownProfileWrites = new Set();
+  const HISTORY_LIMIT = 30;
+  const THEME_PREVIEW_KEY = 'ap:theme-preview';
+  let themeDraft = null;
+  let themeDraftSourceId = '';
+  let themeDraftMode = 'light';
+  let themeDraftDirty = false;
 
   /* ---------- helpers ---------- */
   let toastTimer = 0;
+  function setSaveIndicator(state, label) {
+    const indicator = $('saveIndicator');
+    const text = $('saveLabel');
+    if (!indicator || !text) return;
+    indicator.dataset.state = state;
+    indicator.title = label;
+    text.textContent = label;
+  }
   function toast(msg, ms) {
     const t = $('toast');
     t.textContent = msg;
@@ -51,32 +69,121 @@
     toast(await AP.copyText(text) ? okMsg || 'Skopírované' : 'Kopírovanie zlyhalo');
   }
 
-  /* ---------- saving ---------- */
+  /* ---------- saving and reversible changes ---------- */
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  function updateHistoryButtons() {
+    const undo = $('undoSettings'), redo = $('redoSettings');
+    if (undo) undo.disabled = undoStack.length === 0;
+    if (redo) redo.disabled = redoStack.length === 0;
+  }
+  function rememberChange(kind, snapshot) {
+    undoStack.push({ kind, snapshot: clone(snapshot) });
+    if (undoStack.length > HISTORY_LIMIT) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+  async function replayHistory(from, to, message) {
+    const entry = from.pop();
+    if (!entry) return;
+    const current = entry.kind === 'settings' ? clone(S) : clone(P);
+    to.push({ kind: entry.kind, snapshot: current });
+    let ok = false;
+    if (entry.kind === 'settings') {
+      ok = await replaceAll(entry.snapshot, { render: renderAll, history: false, quiet: true });
+    } else {
+      setSaveIndicator('saving', 'Ukladám…');
+      let expected = '';
+      try {
+        expected = JSON.stringify(AP.normalizeProfile(entry.snapshot));
+        if (expected !== JSON.stringify(P)) ownProfileWrites.add(expected);
+        P = await AP.saveProfile(entry.snapshot);
+        renderProfile(); renderBackground(); renderDemo(); renderIcons();
+        setSaveIndicator('saved-local', 'Uložené lokálne');
+        ok = true;
+      } catch (error) {
+        ownProfileWrites.delete(expected);
+        AP.warn('profile history', error);
+        setSaveIndicator('error', 'Uloženie zlyhalo');
+      }
+    }
+    if (!ok) { from.push(entry); to.pop(); updateHistoryButtons(); toast('Zmenu sa nepodarilo obnoviť'); return; }
+    updateHistoryButtons();
+    toast(message);
+  }
+  function undoChange() { return replayHistory(undoStack, redoStack, 'Posledná zmena vrátená'); }
+  function redoChange() { return replayHistory(redoStack, undoStack, 'Zmena zopakovaná'); }
+
   async function commit(patch, opts) {
     return replaceAll(Object.assign({}, S, patch), opts);
   }
   async function replaceAll(next, opts) {
     const o = opts || {};
-    const r = await AP.save(next);
+    const previous = clone(S);
+    const expected = JSON.stringify(AP.normalize(next));
+    if (expected !== JSON.stringify(S)) ownSettingsWrites.add(expected);
+    setSaveIndicator('saving', 'Ukladám…');
+    let r;
+    try {
+      r = await AP.save(next);
+    } catch (error) {
+      ownSettingsWrites.delete(expected);
+      AP.warn('settings save', error);
+      setSaveIndicator('error', 'Uloženie zlyhalo');
+      const banner = $('syncBanner');
+      banner.textContent = 'Uloženie sa nepodarilo. Skontroluj úložisko prehliadača a skús to znova.';
+      banner.hidden = false;
+      toast('Uloženie zlyhalo');
+      return false;
+    }
+    if (!r.ok) ownSettingsWrites.delete(expected);
     S = r.state;
+    if (r.ok && o.history !== false && JSON.stringify(previous) !== JSON.stringify(S)) rememberChange('settings', previous);
     lastSaved = JSON.stringify(S);
     const banner = $('syncBanner');
-    if (!r.syncOk) { banner.textContent = 'Synchronizácia sa nepodarila, nastavenia sú uložené len v tomto prehliadači.'; banner.hidden = false; }
-    else if (r.skipped.length) { banner.textContent = 'Niektoré položky sú príliš veľké na synchronizáciu a ostanú len v tomto prehliadači: ' + r.skipped.join(', ') + '.'; banner.hidden = false; }
-    else banner.hidden = true;
+    if (!r.ok) {
+      banner.textContent = 'Uloženie do prehliadača sa nepodarilo. Skús to znova; posledná zmena nemusí byť zachovaná.';
+      banner.hidden = false;
+      setSaveIndicator('error', 'Uloženie zlyhalo');
+    } else if (!r.syncOk) {
+      banner.textContent = 'Synchronizácia sa nepodarila, nastavenia sú uložené len v tomto prehliadači.';
+      banner.hidden = false;
+      setSaveIndicator('saved-local', 'Uložené lokálne');
+    } else if (r.skipped.length) {
+      banner.textContent = 'Niektoré položky sú príliš veľké na synchronizáciu a ostanú len v tomto prehliadači: ' + r.skipped.join(', ') + '.';
+      banner.hidden = false;
+      setSaveIndicator('saved-local', 'Uložené lokálne');
+    } else {
+      banner.hidden = true;
+      setSaveIndicator('saved', 'Uložené');
+    }
     paintSelf();
     // The contrast verdict depends on the theme, its colours and the mode.
     renderBackground();
     if (o.render) o.render();
     if (!o.quiet) toast(r.ok ? 'Uložené' : 'Uloženie zlyhalo');
+    return !!r.ok;
   }
   async function commitProfile(patch) {
-    P = await AP.saveProfile(Object.assign({}, P, patch));
-    renderProfile();
-    renderBackground();
-    renderDemo();
-    renderIcons();
-    toast('Uložené');
+    setSaveIndicator('saving', 'Ukladám…');
+    const previous = clone(P);
+    const nextProfile = AP.normalizeProfile(Object.assign({}, P, patch));
+    const expected = JSON.stringify(nextProfile);
+    if (expected !== JSON.stringify(P)) ownProfileWrites.add(expected);
+    try {
+      P = await AP.saveProfile(nextProfile);
+      if (JSON.stringify(previous) !== JSON.stringify(P)) rememberChange('profile', previous);
+      renderProfile();
+      renderBackground();
+      renderDemo();
+      renderIcons();
+      setSaveIndicator('saved-local', 'Uložené lokálne');
+      toast('Uložené');
+    } catch (error) {
+      ownProfileWrites.delete(expected);
+      AP.warn('profile save', error);
+      setSaveIndicator('error', 'Uloženie zlyhalo');
+      toast('Profil sa nepodarilo uložiť');
+    }
   }
 
   /** The settings page uses the selected palette, so changes are visible immediately. */
@@ -89,6 +196,22 @@
     root.style.colorScheme = c.mode;
   }
 
+  /* ---------- keyboard commands ---------- */
+  // chrome.commands are relayed by the background worker to the active tab.
+  // The AIS content script is not injected into this extension-owned settings page,
+  // so handle the mode command here as well.
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!msg || sender.id !== chrome.runtime.id || msg.type !== 'command') return;
+    if (msg.name !== 'toggle-mode') return;
+    const theme = AP.getTheme(S.theme, S.customThemes) || AP.THEMES.classic;
+    if (theme.mode || theme.skinless) {
+      toast('Táto téma má pevný režim');
+      return;
+    }
+    const current = AP.resolveMode(S.mode, S.modeSchedule);
+    commit({ mode: current === 'dark' ? 'light' : 'dark' }, { render: renderAppearance });
+  });
+
   /* ---------- appearance: mode and themes ---------- */
   function renderMode() {
     $('enabled').checked = S.enabled;
@@ -98,13 +221,19 @@
       b.setAttribute('aria-pressed', String(b.dataset.value === (fixed || S.mode)));
       b.disabled = !!fixed;
     }
-    $('modeNote').textContent = fixed ? 'Táto téma má pevný režim.' : 'Auto sa riadi nastavením systému.';
+    $('modeNote').textContent = fixed ? 'Táto téma má pevný režim.' : 'Auto sa riadi operačným systémom alebo časovým plánom.';
+    $('modeScheduleEnabled').checked = S.modeSchedule.enabled;
+    $('modeLightAt').value = S.modeSchedule.lightAt;
+    $('modeDarkAt').value = S.modeSchedule.darkAt;
+    $('modeScheduleEnabled').disabled = !!fixed;
+    $('modeLightAt').disabled = !!fixed || !S.modeSchedule.enabled;
+    $('modeDarkAt').disabled = !!fixed || !S.modeSchedule.enabled;
+    $('modeScheduleNote').textContent = fixed ? 'Táto téma používa pevný režim a časový plán sa neuplatní.' : (S.mode === 'auto' ? (S.modeSchedule.enabled ? 'Aktívny plán podľa miestneho času.' : 'Plán je vypnutý; Auto sa riadi systémom.') : 'Plán sa použije po prepnutí na Auto.');
   }
 
   function swatches(theme, mode) {
-    // A fun theme with both modes shows both halves: its look is the pair (Cloud City is the sky by
-    // day and Dark Aero at night), and one half alone misrepresents it.
-    if (theme.group === 'fun' && !theme.mode && theme.light && theme.dark) {
+    // Themes with a real light/dark pair show both palettes, regardless of category.
+    if (!theme.mode && theme.light && theme.dark) {
       const box = el('span', 'swatches split');
       box.title = 'Svetlý a tmavý režim';
       for (const m of ['light', 'dark']) {
@@ -173,6 +302,260 @@
       store.appendChild(section);
     }
   }
+  const THEME_PALETTE_LABELS = {
+    bg0: 'Pozadie hlavičky AIS', bg: 'Pozadie stránky', bg2: 'Pozadie kariet a plôch', bg3: 'Vyššie plochy a ovládanie',
+    border: 'Základný okraj', text: 'Hlavný text', muted: 'Sekundárny text', link: 'Odkazy', accent: 'Akcent',
+    info: 'Informačný stav', warn: 'Upozornenie', crit: 'Kritická chyba',
+  };
+  function defaultThemeTokens(palette) {
+    const blend = AP.blend;
+    const on = AP.onColor;
+    const headerFg = on(palette.bg0);
+    return {
+      surface: palette.bg2, 'surface-raised': palette.bg3,
+      'surface-hover': blend(palette.text, palette.bg, .94), 'border-strong': blend(palette.border, palette.text, .45),
+      heading: palette.text, 'chip-bg': palette.bg3, 'accent-soft': blend(palette.accent, palette.bg, .84), 'focus-ring-color': palette.accent, 'overlay-bg': '#000000',
+      'header-bg': palette.bg0, 'header-fg': headerFg, 'header-border': palette.border,
+      'ctl-bg': blend(headerFg, palette.bg0, .90), 'ctl-fg': headerFg, 'ctl-border': blend(headerFg, palette.bg0, .75),
+      'nav-bg': palette.bg2, 'nav-fg': palette.text, 'nav-border': palette.border,
+      'card-bg': palette.bg2, 'card-border': palette.border, 'card-head-bg': palette.bg3, 'card-head-fg': palette.text,
+      'button-bg': palette.bg3, 'button-fg': palette.text, 'button-border': palette.border, 'button-hover-border': palette.accent,
+      'field-bg': palette.bg2, 'field-fg': palette.text, 'field-border': palette.border,
+      'control-bg': palette.bg3, 'control-fg': palette.text, 'control-border': palette.border,
+      'pressed-bg': palette.accent, 'pressed-fg': on(palette.accent), 'pressed-border': palette.accent,
+      'seg-bg': palette.bg3, 'seg-border': palette.border, 'seg-item-fg': palette.muted,
+      'table-head-bg': palette.bg3, 'table-head-fg': palette.text, 'table-border': palette.border,
+      'table-stripe': blend(palette.text, palette.bg, .96), 'table-hover': blend(palette.accent, palette.bg, .92),
+      'tab-fg': palette.muted, 'tab-active': palette.text, 'tab-active-bg': blend(palette.accent, palette.bg, .88),
+      'popup-bg': palette.bg2, 'popup-border': palette.border,
+      'badge-bg': palette.accent, 'badge-fg': on(palette.accent),
+      'link-chip-bg': blend(palette.accent, palette.bg, .88), 'link-chip-fg': palette.link, 'link-chip-border': blend(palette.accent, palette.border, .55),
+      ok: '#2e8b57', lecture: palette.info, seminar: palette.accent,
+    };
+  }
+  function sourceThemeForBuilder() {
+    return AP.getTheme(S.theme, S.customThemes) || AP.THEMES.classic;
+  }
+  function resetThemeDraft() {
+    clearThemePreview();
+    themeDraftDirty = false;
+    const source = sourceThemeForBuilder();
+    const colors = {};
+    const tokens = {};
+    for (const mode of ['light', 'dark']) {
+      const palette = clone(source[mode] || source.light || source.dark || AP.THEMES.classic[mode]);
+      colors[mode] = palette;
+      tokens[mode] = defaultThemeTokens(palette);
+    }
+    themeDraft = {
+      name: (S.theme.startsWith('c-') && source.name ? source.name : 'Moja AIS+ téma').slice(0, 40),
+      tagline: source.tagline || 'Vlastná farebná téma AIS+', radius: 12,
+      font: '', colors, tokens, css: '',
+    };
+    themeDraftSourceId = S.theme;
+    themeDraftMode = (S.mode === 'dark' ? 'dark' : 'light');
+  }
+  function ensureThemeDraft() {
+    if (!themeDraft || themeDraftSourceId !== S.theme) resetThemeDraft();
+  }
+  const publishThemePreview = debounce(() => {
+    if (!themeDraft || !themeDraftDirty) return;
+    const draft = AP.validateTheme({
+      name: String(themeDraft.name || 'Náhľad témy').slice(0, 40),
+      tagline: themeDraft.tagline || 'Dočasný náhľad',
+      radius: themeDraft.radius, font: themeDraft.font || '',
+      colors: clone(themeDraft.colors), tokens: clone(themeDraft.tokens), css: themeDraft.css || '',
+    });
+    if (!draft) return;
+    chrome.storage.local.set({ [THEME_PREVIEW_KEY]: draft }).catch((error) => AP.debug('theme preview publish', error));
+  }, 80);
+  function clearThemePreview() {
+    chrome.storage.local.remove(THEME_PREVIEW_KEY).catch(() => {});
+  }
+  function updateThemePreview() {
+    const preview = $('customThemePreview');
+    if (!preview || !themeDraft) return;
+    const p = themeDraft.colors[themeDraftMode];
+    const t = Object.assign(defaultThemeTokens(p), themeDraft.tokens[themeDraftMode]);
+    const vars = {
+      '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3, '--text': p.text, '--muted': p.muted, '--info': p.info, '--warn': p.warn, '--crit': p.crit,
+      '--border': p.border, '--link': p.link, '--accent': p.accent, '--badge-bg': t['badge-bg'], '--badge-fg': t['badge-fg'],
+      '--header-bg': t['header-bg'], '--header-fg': t['header-fg'], '--header-border': t['header-border'],
+      '--nav-bg': t['nav-bg'], '--nav-fg': t['nav-fg'], '--nav-border': t['nav-border'],
+      '--card-bg': t['card-bg'], '--card-border': t['card-border'], '--card-head-bg': t['card-head-bg'], '--card-head-fg': t['card-head-fg'],
+      '--button-bg': t['button-bg'], '--button-fg': t['button-fg'], '--button-border': t['button-border'],
+      '--field-bg': t['field-bg'], '--field-fg': t['field-fg'], '--field-border': t['field-border'],
+      '--table-head-bg': t['table-head-bg'], '--table-head-fg': t['table-head-fg'], '--table-border': t['table-border'],
+      '--surface': t.surface, '--surface-raised': t['surface-raised'], '--surface-hover': t['surface-hover'],
+      '--border-strong': t['border-strong'], '--heading': t.heading, '--chip-bg': t['chip-bg'], '--accent-soft': t['accent-soft'], '--focus-ring-color': t['focus-ring-color'], '--overlay-bg': t['overlay-bg'],
+      '--button-hover-border': t['button-hover-border'], '--ctl-bg': t['ctl-bg'], '--ctl-fg': t['ctl-fg'], '--ctl-border': t['ctl-border'],
+      '--seg-bg': t['seg-bg'], '--seg-border': t['seg-border'], '--seg-item-fg': t['seg-item-fg'],
+      '--pressed-bg': t['pressed-bg'], '--pressed-fg': t['pressed-fg'],
+      '--tab-fg': t['tab-fg'], '--tab-active': t['tab-active'], '--tab-active-bg': t['tab-active-bg'],
+      '--popup-bg': t['popup-bg'], '--popup-border': t['popup-border'],
+      '--badge-bg': t['badge-bg'], '--badge-fg': t['badge-fg'],
+      '--link-chip-bg': t['link-chip-bg'], '--link-chip-fg': t['link-chip-fg'], '--link-chip-border': t['link-chip-border'],
+      '--table-stripe': t['table-stripe'], '--table-hover': t['table-hover'],
+      '--ok': t.ok, '--lecture': t.lecture, '--seminar': t.seminar,
+      '--radius': themeDraft.radius + 'px',
+      '--radius-sm': Math.max(2, Math.round(themeDraft.radius / 2)) + 'px',
+      '--card-radius': themeDraft.radius + 'px',
+      '--button-radius': Math.max(2, Math.round(themeDraft.radius / 2)) + 'px',
+      '--field-radius': Math.max(2, Math.round(themeDraft.radius / 2)) + 'px',
+      '--control-radius': Math.max(2, Math.round((S.custom.radius === '' ? themeDraft.radius : Number(S.custom.radius)) / 2)) + 'px',
+      '--seg-radius': '999px', '--seg-item-radius': '999px', '--ctl-radius': '50%',
+    };
+    Object.entries(vars).forEach(([key, value]) => { if (value != null) preview.style.setProperty(key, value); });
+    preview.style.fontFamily = themeDraft.font || 'inherit';
+    const contrastNote = $('customThemeContrast');
+    if (contrastNote && AP.contrastRatio) {
+      const pairs = [
+        ['Text stránky', p.text, p.bg], ['Hlavička', t['header-fg'], t['header-bg']], ['Breadcrumb', t['nav-fg'], t['nav-bg']],
+        ['Hlavička karty', t['card-head-fg'], t['card-head-bg']], ['Tlačidlo', t['button-fg'], t['button-bg']],
+        ['Pole', t['field-fg'], t['field-bg']], ['Počítadlo', t['badge-fg'], t['badge-bg']], ['Tabuľka', t['table-head-fg'], t['table-head-bg']],
+      ];
+      const measured = pairs.map(([label, fg, bg]) => ({ label, ratio: AP.contrastRatio(fg, bg) })).filter((item) => Number.isFinite(item.ratio));
+      const weakest = measured.reduce((a, b) => !a || b.ratio < a.ratio ? b : a, null);
+      if (weakest && weakest.ratio < 4.5) {
+        contrastNote.dataset.state = 'warning';
+        contrastNote.textContent = 'Pozor: najnižší kontrast má „' + weakest.label + '“ (' + weakest.ratio.toFixed(2) + ':1). Pre bežný text sa odporúča aspoň 4,5:1.';
+      } else {
+        contrastNote.dataset.state = 'ok';
+        contrastNote.textContent = 'Kontrola kontrastu: ' + (weakest ? weakest.ratio.toFixed(2) + ':1' : 'údaje nedostupné') + ' – najnižšia nameraná hodnota spĺňa odporúčanie 4,5:1.';
+      }
+    }
+    // Mirror the draft to open AIS tabs; this is temporary and never overwrites saved settings.
+    publishThemePreview();
+  }
+  function colorControl(group, key, label, value, target) {
+    const field = el('label', 'custom-color-field');
+    const name = el('span', 'custom-color-name', label);
+    const input = el('input');
+    input.type = 'color'; input.value = value;
+    input.setAttribute('aria-label', label);
+    const hex = el('code', 'custom-color-hex', value.toUpperCase());
+    input.addEventListener('input', () => {
+      themeDraftDirty = true;
+      target[key] = input.value.toLowerCase();
+      hex.textContent = input.value.toUpperCase();
+      updateThemePreview();
+    });
+    field.append(name, input, hex);
+    return field;
+  }
+  function renderThemeBuilder() {
+    const host = $('customThemeEditorFields');
+    if (!host) return;
+    ensureThemeDraft();
+    $('customThemeName').value = themeDraft.name;
+    $('customThemeMode').value = themeDraftMode;
+    const fontSelect = $('customThemeFont');
+    if (fontSelect) {
+      fontSelect.replaceChildren();
+      for (const font of AP.FONTS) {
+        const option = el('option', '', font.label); option.value = font.value; fontSelect.appendChild(option);
+      }
+      if (themeDraft.font && !AP.FONTS.some((font) => font.value === themeDraft.font)) {
+        const option = el('option', '', 'Vlastné importované písmo'); option.value = themeDraft.font; fontSelect.appendChild(option);
+      }
+      fontSelect.value = themeDraft.font;
+    }
+    const radiusInput = $('customThemeRadius');
+    const radiusValue = $('customThemeRadiusValue');
+    if (radiusInput) radiusInput.value = String(themeDraft.radius);
+    if (radiusValue) radiusValue.textContent = themeDraft.radius + ' px';
+    host.replaceChildren();
+    const palette = themeDraft.colors[themeDraftMode];
+    const paletteDetails = el('details', 'custom-color-group');
+    paletteDetails.open = true;
+    const paletteSummary = el('summary', '', 'Základná paleta');
+    paletteDetails.appendChild(paletteSummary);
+    const paletteGrid = el('div', 'custom-color-grid');
+    for (const key of AP.PALETTE_KEYS) paletteGrid.appendChild(colorControl('palette', key, THEME_PALETTE_LABELS[key] || key, palette[key], palette));
+    paletteDetails.appendChild(paletteGrid);
+    host.appendChild(paletteDetails);
+    const tokenValues = themeDraft.tokens[themeDraftMode];
+    for (const group of AP.THEME_TOKEN_GROUPS || []) {
+      const detail = el('details', 'custom-color-group');
+      const summary = el('summary', '', group.label);
+      detail.appendChild(summary);
+      const grid = el('div', 'custom-color-grid');
+      for (const [key, label] of group.fields) {
+        if (!AP.HEX.test(String(tokenValues[key] || ''))) tokenValues[key] = defaultThemeTokens(palette)[key];
+        grid.appendChild(colorControl(group.id, key, label, tokenValues[key], tokenValues));
+      }
+      detail.appendChild(grid);
+      host.appendChild(detail);
+    }
+    updateThemePreview();
+  }
+  async function saveThemeDraft() {
+    if (!themeDraft) return;
+    const name = String(themeDraft.name || '').trim().replace(/[<>]/g, '').slice(0, 40);
+    if (!name) { toast('Zadaj názov vlastnej témy'); $('customThemeName').focus(); return; }
+    const customThemes = Object.assign({}, S.customThemes);
+    let id = S.theme.startsWith('c-') && customThemes[S.theme] ? S.theme : '';
+    if (!id) {
+      const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 16) || 'tema';
+      id = 'c-' + slug;
+      let suffix = 2;
+      while (customThemes[id] && suffix < 100) { id = 'c-' + slug.slice(0, 16 - String(suffix).length - 1) + '-' + suffix; suffix++; }
+    }
+    if (!customThemes[id] && Object.keys(customThemes).length >= 20) { toast('Máš uložených 20 vlastných tém. Najprv jednu odstráň.'); return; }
+    const raw = {
+      name, tagline: themeDraft.tagline || 'Vlastná farebná téma AIS+', radius: themeDraft.radius,
+      font: themeDraft.font, colors: clone(themeDraft.colors), tokens: clone(themeDraft.tokens), css: themeDraft.css || '',
+    };
+    const valid = AP.validateTheme(raw);
+    if (!valid) { toast('Tému sa nepodarilo overiť. Skontroluj farebné hodnoty.'); return; }
+    customThemes[id] = valid;
+    const ok = await commit({ customThemes, theme: id }, { render: renderAppearance });
+    if (ok) {
+      themeDraftSourceId = id;
+      themeDraft.name = name;
+      toast('Vlastná téma uložená');
+    }
+  }
+
+  const NOTIFICATION_BLOCK_OPTIONS = [
+    { id: 'alerts', name: 'Upozornenia', description: 'Nové správy, blížiace sa hodiny a termíny.' },
+    { id: 'schedule', name: 'Rozvrh', description: 'Dnešné hodiny vrátane času a miestnosti.' },
+    { id: 'tasks', name: 'Úlohy', description: 'Otvorené lokálne úlohy a najbližšie termíny.' },
+    { id: 'mail', name: 'Pošta', description: 'Posledné správy a počet neprečítaných.' },
+  ];
+  function saveNotificationBlocks(next) {
+    const clean = next.filter((id, i, all) => AP.NOTIFICATION_BLOCKS.includes(id) && all.indexOf(id) === i);
+    return commit({ ui: Object.assign({}, S.ui, { notificationBlocks: clean }) }, { render: renderProductivity });
+  }
+  function renderNotificationBlocks() {
+    const host = $('notificationBlockList');
+    if (!host) return;
+    host.replaceChildren();
+    const order = S.ui.notificationBlocks.slice();
+    for (const item of NOTIFICATION_BLOCK_OPTIONS) {
+      const row = el('div', 'notification-block-row');
+      const info = el('div', 'info');
+      info.append(el('strong', '', item.name), el('small', '', item.description));
+      const enabled = el('input'); enabled.type = 'checkbox'; enabled.checked = order.includes(item.id);
+      enabled.setAttribute('aria-label', 'Zobraziť blok ' + item.name);
+      enabled.addEventListener('change', () => {
+        const next = order.filter((id) => id !== item.id);
+        if (enabled.checked) next.push(item.id);
+        saveNotificationBlocks(next);
+      });
+      const toggle = el('label', 'switch'); toggle.append(enabled, el('span', '', 'Zobraziť'));
+      const activeIndex = order.indexOf(item.id);
+      const actions = el('div', 'notification-block-actions');
+      const up = button('↑', 'icon', () => { const next = order.slice(); if (activeIndex > 0) { [next[activeIndex - 1], next[activeIndex]] = [next[activeIndex], next[activeIndex - 1]]; saveNotificationBlocks(next); } });
+      up.disabled = activeIndex <= 0; up.setAttribute('aria-label', 'Posunúť blok ' + item.name + ' vyššie');
+      const down = button('↓', 'icon', () => { const next = order.slice(); if (activeIndex >= 0 && activeIndex < next.length - 1) { [next[activeIndex + 1], next[activeIndex]] = [next[activeIndex], next[activeIndex + 1]]; saveNotificationBlocks(next); } });
+      down.disabled = activeIndex < 0 || activeIndex >= order.length - 1; down.setAttribute('aria-label', 'Posunúť blok ' + item.name + ' nižšie');
+      actions.append(up, down);
+      row.append(info, toggle, actions);
+      host.appendChild(row);
+    }
+  }
+
   function colorRow(title, hint, key) {
     const row = el('div', 'row');
     const info = el('div', 'info');
@@ -184,6 +567,14 @@
     input.addEventListener('input', debounce(() => commit({ [key]: input.value }, { quiet: true, render: renderStore }), 250));
     row.append(info, input);
     return row;
+  }
+
+  /* ---------- consolidated optional features ---------- */
+  function renderOptionalFeatures() {
+    document.querySelectorAll('[data-optional-setting]').forEach((input) => {
+      const key = input.dataset.optionalSetting;
+      input.checked = HOME_PANEL_IDS.includes(key) ? S.ui.order.includes(key) : !!S.ui[key];
+    });
   }
 
   /* ---------- appearance: tweaks ---------- */
@@ -205,15 +596,14 @@
     $('fontCustom').value = known ? '' : S.custom.font;
     for (const id of ['accent', 'link', 'radius', 'font', 'fontCustom']) $(id).disabled = c.skinless;
 
-    $('aisLogo').checked = S.ui.aisLogo;
-    $('hideOperinfo').checked = S.ui.hideOperinfo;
-    $('hideCrumbButtons').checked = S.ui.hideCrumbButtons;
     $('badgeColor').value = S.ui.badgeColor;
+    $('badgeCustomColor').value = S.ui.badgeCustomColor;
+    $('badgeCustomColor').hidden = S.ui.badgeColor !== 'custom';
     $('logoPreview').hidden = !S.logo;
     if (S.logo) $('logoPreview').src = S.logo;
   }
   const setCustom = (k, v) => commit({ custom: Object.assign({}, S.custom, { [k]: v }) }, { quiet: true, render: renderTweaks });
-  const setUi = (k, v, render) => commit({ ui: Object.assign({}, S.ui, { [k]: v }) }, { render });
+  const setUi = (k, v, render) => commit({ ui: Object.assign({}, S.ui, { [k]: v }) }, { render: () => { renderOptionalFeatures(); if (render) render(); } });
 
   /* ---------- appearance: components ---------- */
   function componentChanged(id) {
@@ -423,6 +813,25 @@
     });
     chips.hidden = !box.checked;
     row.appendChild(off);
+    if (comp.id === 'notices') {
+      const visibility = el('label', 'field notices-visibility-field');
+      visibility.appendChild(el('span', '', 'Zobrazovanie oznamov'));
+      const select = el('select');
+      select.setAttribute('aria-label', 'Zobrazovanie dôležitých oznamov');
+      for (const [value, label] of [
+        ['show', 'Zobraziť všetky'],
+        ['hide-warnings', 'Skryť iba bežné upozornenia'],
+        ['hide-all', 'Skryť celý blok oznamov'],
+      ]) {
+        const option = el('option', '', label); option.value = value; select.appendChild(option);
+      }
+      select.value = S.ui.noticesVisibility || 'show';
+      select.addEventListener('change', () => setUi('noticesVisibility', select.value, renderComponentChoices));
+      visibility.appendChild(select);
+      const hint = el('small', '', 'Pri skrytí bežných upozornení zostanú kritické oznamy viditeľné.');
+      visibility.appendChild(hint);
+      row.appendChild(visibility);
+    }
     return row;
   }
 
@@ -476,6 +885,7 @@
   function renderAppearance() {
     renderMode();
     renderStore();
+    renderThemeBuilder();
     renderBackground();
     renderTweaks();
     renderComponentChoices();
@@ -483,47 +893,119 @@
   }
 
   /* ---------- home ---------- */
-  const PANEL_NAMES = { mail: 'Pošta', todo: 'Úlohy', pomodoro: 'Pomodoro', schedule: 'Rozvrh' };
-  const MOVE_UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
-  const MOVE_DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
-  function renderPanelOrder() {
-    const list = $('panelOrder');
-    list.textContent = '';
-    S.ui.order.forEach((id, i) => {
-      const li = el('li');
-      const name = el('span', '', PANEL_NAMES[id]);
-      if (!S.ui[id]) name.appendChild(el('span', 'off', 'vypnuté'));
-      li.appendChild(name);
-      for (const [dir, icon, label] of [[-1, MOVE_UP, 'Posunúť vyššie: '], [1, MOVE_DOWN, 'Posunúť nižšie: ']]) {
-        const b = el('button');
-        b.type = 'button';
-        b.innerHTML = icon;
-        b.setAttribute('aria-label', label + PANEL_NAMES[id]);
-        b.disabled = i + dir < 0 || i + dir >= S.ui.order.length;
-        b.addEventListener('click', () => {
-          const next = S.ui.order.slice();
-          [next[i], next[i + dir]] = [next[i + dir], next[i]];
-          setUi('order', next, renderHome);
-        });
-        li.appendChild(b);
+  const PANEL_NAMES = { today: 'Dnes', mail: 'Pošta', schedule: 'Rozvrh', todo: 'Úlohy', pomodoro: 'Pomodoro' };
+  const PANEL_DESCRIPTIONS = {
+    today: 'Dnešné hodiny, lokálne termíny a prehľad pošty.',
+    mail: 'Posledné AIS správy a počet neprečítaných.',
+    schedule: 'Hodiny na dnes, zajtra alebo celý týždeň.',
+    todo: 'Lokálne úlohy, zápočty a skúšky.',
+    pomodoro: 'Časovač sústredenia a prestávok.',
+  };
+  const HOME_PANEL_IDS = Object.keys(PANEL_NAMES);
+  function saveHomeOrder(order) {
+    const next = order.filter((id) => HOME_PANEL_IDS.includes(id)).slice(0, HOME_PANEL_IDS.length);
+    const ui = Object.assign({}, S.ui, { order: next, notificationTile: false });
+    for (const id of HOME_PANEL_IDS) ui[id] = next.includes(id);
+    commit({ ui }, { render: () => { renderHome(); renderOptionalFeatures(); } });
+  }
+  function renderLayoutEditor() {
+    const grid = $('layoutEditor');
+    const add = $('homeAddPanel');
+    if (!grid || !add) return;
+    grid.dataset.layout = S.ui.layout;
+    const order = S.ui.order.filter((id) => HOME_PANEL_IDS.includes(id));
+    grid.dataset.count = String(order.length);
+    grid.style.setProperty('--home-side-rows', String(Math.max(1, order.length - 1)));
+    grid.replaceChildren();
+    add.replaceChildren();
+
+    if (!order.length) grid.appendChild(el('p', 'home-layout-empty', 'Domovská stránka je zatiaľ prázdna. Pridaj si aspoň jeden panel.'));
+
+    order.forEach((id, i) => {
+      const primary = (S.ui.layout === 'wide' || S.ui.layout === 'side') && i === 2;
+      const tile = el('article', 'home-layout-tile slot-' + i + (primary ? ' is-primary' : ''));
+      const head = el('div', 'home-layout-tile-head');
+      const select = el('select', 'home-layout-tile-select');
+      select.setAttribute('aria-label', 'Obsah dlaždice ' + (i + 1));
+      for (const [value, name] of Object.entries(PANEL_NAMES)) {
+        const option = el('option', '', name);
+        option.value = value;
+        option.selected = value === id;
+        select.appendChild(option);
       }
-      list.appendChild(li);
+      select.value = id;
+      select.addEventListener('change', () => {
+        const next = order.slice();
+        const other = next.indexOf(select.value);
+        if (other >= 0) {
+          next[other] = next[i];
+          next[i] = select.value;
+        } else {
+          next[i] = select.value;
+        }
+        saveHomeOrder(next);
+      });
+      const remove = button('Odobrať', 'home-layout-remove', () => {
+        const next = order.slice();
+        next.splice(i, 1);
+        saveHomeOrder(next);
+      });
+      remove.setAttribute('aria-label', 'Odobrať panel ' + PANEL_NAMES[id] + ' z domovskej stránky');
+      head.append(select, remove);
+      tile.append(head, el('p', 'home-layout-tile-description', PANEL_DESCRIPTIONS[id]));
+      if (primary) tile.setAttribute('aria-label', PANEL_NAMES[id] + ', širšia dlaždica');
+      grid.appendChild(tile);
     });
+
+    const missing = HOME_PANEL_IDS.filter((id) => !order.includes(id));
+    const count = $('homePanelCount');
+    if (count) count.textContent = order.length + ' z ' + HOME_PANEL_IDS.length + ' panelov';
+    if (missing.length) {
+      const label = el('label', 'home-add-label', 'Pridať panel');
+      const select = el('select', 'home-add-select');
+      select.id = 'addHomePanel';
+      const prompt = el('option', '', 'Vyber panel…');
+      prompt.value = '';
+      prompt.selected = true;
+      select.appendChild(prompt);
+      for (const id of missing) {
+        const option = el('option', '', PANEL_NAMES[id]);
+        option.value = id;
+        select.appendChild(option);
+      }
+      select.addEventListener('change', () => {
+        if (!select.value) return;
+        saveHomeOrder(order.concat(select.value));
+      });
+      label.appendChild(select);
+      add.appendChild(label);
+      add.appendChild(el('small', 'note', 'Odobratý panel môžeš kedykoľvek znovu pridať.'));
+    } else {
+      add.appendChild(el('small', 'note', 'Všetky dostupné panely sú pridané. Ak niektorý nepotrebuješ, odstráň ho priamo z dlaždice.'));
+    }
   }
   function renderHome() {
-    for (const k of ['mail', 'schedule', 'todo', 'pomodoro']) $(k).checked = S.ui[k];
     $('pomodoroWork').value = S.pomodoro.work;
     $('pomodoroBreak').value = S.pomodoro.brk;
-    $('pomodoroTimes').hidden = !S.ui.pomodoro;
     for (const r of document.querySelectorAll('input[name="layout"]')) r.checked = r.value === S.ui.layout;
-    renderPanelOrder();
-    $('featured').value = S.ui.featured;
-    $('featuredField').hidden = S.ui.layout === 'two' || S.ui.layout === 'stack';
+    renderLayoutEditor();
     $('scheduleDay').value = S.ui.scheduleDay;
     $('scheduleFormat').value = S.ui.scheduleFormat;
     $('scheduleGroups').value = S.ui.scheduleGroups;
     renderCompose();
     renderLinks();
+  }
+
+  async function renderProductivity() {
+    renderNotificationBlocks();
+    const status = $('focusModeStatus');
+    if (!status) return;
+    const stored = await chrome.storage.local.get('ui:focusMode').catch(() => ({}));
+    const state = stored['ui:focusMode'] && typeof stored['ui:focusMode'] === 'object' ? stored['ui:focusMode'] : {};
+    status.textContent = state.enabled === true
+      ? 'Focus Mode je aktuálne zapnutý. Režim môžeš ukončiť priamo v paneli Dnes na stránke AIS.'
+      : 'Focus Mode je vypnutý. Zapneš ho v paneli Dnes po výbere otvorenej úlohy.';
+    status.dataset.state = state.enabled === true ? 'active' : 'idle';
   }
   function renderCompose() {
     // An input being typed in keeps its own value; re-rendering it would move the caret.
@@ -797,28 +1279,12 @@
   function setBackgroundSlot(mode, patch) {
     return setBackground({ [mode]: Object.assign({}, P.background[mode], patch) });
   }
-  /* A wallpaper is shown full screen, so it is kept at the sharpness of this screen: a picture that
-     already fits (and is not huge as a file) is stored exactly as it came, with no second
-     compression; a bigger one is scaled to the screen's real pixels, at least 1920 and at most
-     3840 on the long side, and encoded at high quality. */
-  const BG_KEEP_BYTES = 2.5 * 1024 * 1024;
+  /* Keep wallpapers byte-for-byte as uploaded. No canvas resize, format conversion or lossy
+     re-encoding: 4.8 MB images stay 4.8 MB originals. chrome.storage.local has unlimitedStorage
+     permission in the manifest; the profile is never synced to chrome.storage.sync. */
   async function encodeBackground(file) {
-    const raw = await readFile(file);
-    const img = await loadImage(raw);
-    const dpr = window.devicePixelRatio || 1;
-    const screenLong = Math.max(screen.width, screen.height) * dpr;
-    const target = Math.min(3840, Math.max(1920, Math.ceil(screenLong)));
-    const long = Math.max(img.naturalWidth, img.naturalHeight);
-    if (long <= target && file.size <= BG_KEEP_BYTES && /^data:image\/(jpeg|png|webp)/.test(raw)) return raw;
-    const k = Math.min(1, target / long);
-    const c = el('canvas');
-    c.width = Math.round(img.naturalWidth * k);
-    c.height = Math.round(img.naturalHeight * k);
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    const webp = c.toDataURL('image/webp', 0.92);
-    return /^data:image\/webp/.test(webp) ? webp : c.toDataURL('image/jpeg', 0.92);
+    if (!/^image\/(?:jpeg|png|webp|gif|avif)$/i.test(file.type)) throw new Error('unsupported image type');
+    return readFile(file);
   }
 
 
@@ -1038,11 +1504,29 @@
     $('checkNow').disabled = !S.updateCheck;
   }
   async function checkNow() {
-    $('updateStatus').textContent = 'Kontrolujem…';
-    const r = await chrome.runtime.sendMessage({ type: 'update-check', force: true }).catch(() => null);
     const link = $('updateLink');
     link.hidden = true;
-    if (!r || !r.ok) { $('updateStatus').textContent = r && r.status === 'off' ? 'Kontrola je vypnutá.' : 'Kontrola zlyhala.'; return; }
+    if (!S.updateCheck) { $('updateStatus').textContent = 'Najprv povoľ kontrolu aktualizácií.'; return; }
+    $('updateStatus').textContent = 'Žiadam o jednorazový prístup na GitHub…';
+    let granted = false;
+    try {
+      // Called directly from the user's click handler so Chrome can honour the gesture.
+      // The manifest declares only this optional origin; no broad host access is requested.
+      granted = await chrome.permissions.request({ origins: ['https://api.github.com/*'] });
+    } catch (error) {
+      AP.warn('update permission', error);
+    }
+    if (!granted) {
+      $('updateStatus').textContent = 'Prístup na api.github.com nebol povolený. AIS+ bez neho aktualizácie nekontroluje.';
+      return;
+    }
+    $('updateStatus').textContent = 'Kontrolujem…';
+    const r = await chrome.runtime.sendMessage({ type: 'update-check', force: true }).catch(() => null);
+    if (!r || !r.ok) {
+      $('updateStatus').textContent = r && r.status === 'off' ? 'Kontrola je vypnutá.'
+        : r && r.status === 'permission' ? 'Chýba oprávnenie na api.github.com.' : 'Kontrola zlyhala.';
+      return;
+    }
     if (r.available) {
       $('updateStatus').textContent = 'K dispozícii je verzia ' + r.version + ' (máš ' + r.current + ').';
       link.href = r.url;
@@ -1138,11 +1622,17 @@
   /* ---------- wiring ---------- */
   function bind() {
     bindSupport();
+    $('undoSettings').addEventListener('click', undoChange);
+    $('redoSettings').addEventListener('click', redoChange);
+    updateHistoryButtons();
     $('enabled').addEventListener('change', (e) => commit({ enabled: e.target.checked }));
     $('mode').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-value]');
       if (b && !b.disabled) commit({ mode: b.dataset.value }, { render: renderAppearance });
     });
+    $('modeScheduleEnabled').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { enabled: $('modeScheduleEnabled').checked }) }, { render: renderAppearance }));
+    $('modeLightAt').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { lightAt: $('modeLightAt').value }) }, { render: renderAppearance }));
+    $('modeDarkAt').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { darkAt: $('modeDarkAt').value }) }, { render: renderAppearance }));
 
     const color = (key) => debounce(() => setCustom(key, $(key).value), 250);
     $('accent').addEventListener('input', color('accent'));
@@ -1156,10 +1646,18 @@
     });
     $('fontCustom').addEventListener('change', () => setCustom('font', $('fontCustom').value));
 
-    $('aisLogo').addEventListener('change', (e) => setUi('aisLogo', e.target.checked));
-    $('hideOperinfo').addEventListener('change', (e) => setUi('hideOperinfo', e.target.checked));
-    $('hideCrumbButtons').addEventListener('change', (e) => setUi('hideCrumbButtons', e.target.checked));
-    $('badgeColor').addEventListener('change', (e) => setUi('badgeColor', e.target.value));
+    document.querySelectorAll('[data-optional-setting]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const key = input.dataset.optionalSetting;
+        if (HOME_PANEL_IDS.includes(key)) {
+          const order = S.ui.order.slice().filter((id) => HOME_PANEL_IDS.includes(id));
+          const next = input.checked ? (order.includes(key) ? order : order.concat(key)) : order.filter((id) => id !== key);
+          saveHomeOrder(next);
+        } else setUi(key, input.checked, renderOptionalFeatures);
+      });
+    });
+    $('badgeColor').addEventListener('change', (e) => { setUi('badgeColor', e.target.value, renderTweaks); $('badgeCustomColor').hidden = e.target.value !== 'custom'; });
+    $('badgeCustomColor').addEventListener('input', debounce((e) => setUi('badgeCustomColor', e.target.value), 120));
     $('logoPick').addEventListener('click', () => $('logoFile').click());
     $('logoFile').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -1179,7 +1677,6 @@
     $('compFilter').addEventListener('input', debounce(renderComponents, 150));
     $('compChanged').addEventListener('change', renderComponents);
 
-    for (const k of ['mail', 'schedule', 'todo', 'pomodoro']) $(k).addEventListener('change', (e) => setUi(k, e.target.checked, renderPanelOrder));
     const setPomodoro = (field, input, lo, hi) => input.addEventListener('change', () => {
       const n = Math.min(hi, Math.max(lo, Math.round(Number(input.value) || 0)));
       input.value = n;
@@ -1188,7 +1685,6 @@
     setPomodoro('work', $('pomodoroWork'), 1, 120);
     setPomodoro('brk', $('pomodoroBreak'), 1, 60);
     for (const r of document.querySelectorAll('input[name="layout"]')) r.addEventListener('change', (e) => { if (e.target.checked) setUi('layout', e.target.value, renderHome); });
-    $('featured').addEventListener('change', (e) => setUi('featured', e.target.value));
     $('scheduleDay').addEventListener('change', (e) => setUi('scheduleDay', e.target.value));
     $('scheduleFormat').addEventListener('change', (e) => setUi('scheduleFormat', e.target.value));
     $('scheduleGroups').addEventListener('change', (e) => setUi('scheduleGroups', e.target.value.trim()));
@@ -1260,8 +1756,24 @@
     $('settingsFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importSettings(f); });
     $('importTheme').addEventListener('click', () => $('themeFile').click());
     $('themeFile').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) importTheme(files); });
+    $('customThemeName').addEventListener('input', () => { if (themeDraft) themeDraft.name = $('customThemeName').value; });
+    window.addEventListener('beforeunload', clearThemePreview);
+    $('customThemeMode').addEventListener('change', () => { themeDraftMode = $('customThemeMode').value === 'dark' ? 'dark' : 'light'; renderThemeBuilder(); });
+    $('customThemeFont').addEventListener('change', () => { if (!themeDraft) return; themeDraftDirty = true; themeDraft.font = $('customThemeFont').value; updateThemePreview(); });
+    $('customThemeRadius').addEventListener('input', () => {
+      if (!themeDraft) return;
+      themeDraftDirty = true;
+      themeDraft.radius = Math.max(0, Math.min(28, Number($('customThemeRadius').value) || 0));
+      $('customThemeRadiusValue').textContent = themeDraft.radius + ' px';
+      updateThemePreview();
+    });
+    $('saveCustomTheme').addEventListener('click', saveThemeDraft);
+    $('resetCustomThemeDraft').addEventListener('click', () => { resetThemeDraft(); renderThemeBuilder(); toast('Predvolené hodnoty témy obnovené v editore'); });
     $('copyPrompt').addEventListener('click', async () => {
-      try { await copy(await (await fetch(chrome.runtime.getURL('docs/theme-prompt.md'))).text(), 'Prompt skopírovaný'); } catch (_) { toast('Prompt sa nepodarilo načítať'); }
+      try { await copy(await (await fetch(chrome.runtime.getURL('docs/theme-prompt.md'))).text(), 'Zadanie pre AI skopírované'); } catch (_) { toast('Zadanie sa nepodarilo načítať'); }
+    });
+    $('copyThemeStructure').addEventListener('click', async () => {
+      try { await copy(await (await fetch(chrome.runtime.getURL('docs/theme-template.md'))).text(), 'Štruktúra témy skopírovaná'); } catch (_) { toast('Štruktúru sa nepodarilo načítať'); }
     });
 
     $('demo').addEventListener('change', (e) => commitProfile({ demo: e.target.checked }));
@@ -1281,19 +1793,31 @@
       if (changes[AP.KEY] && changes[AP.KEY].newValue) {
         const next = AP.normalize(changes[AP.KEY].newValue);
         const json = JSON.stringify(next);
-        if (json !== lastSaved && json !== JSON.stringify(S)) { S = next; lastSaved = json; paintSelf(); renderAll(); }
+        if (ownSettingsWrites.has(json)) ownSettingsWrites.delete(json);
+        else if (json !== lastSaved && json !== JSON.stringify(S)) {
+          S = next; lastSaved = json; undoStack.length = 0; redoStack.length = 0; updateHistoryButtons();
+          paintSelf(); renderAll();
+        }
       }
       if (changes[AP.PROFILE_KEY] && changes[AP.PROFILE_KEY].newValue) {
         const next = AP.normalizeProfile(changes[AP.PROFILE_KEY].newValue);
-        if (JSON.stringify(next) !== JSON.stringify(P)) { P = next; renderProfile(); renderBackground(); renderDemo(); renderIcons(); }
+        const json = JSON.stringify(next);
+        if (ownProfileWrites.has(json)) ownProfileWrites.delete(json);
+        else if (json !== JSON.stringify(P)) {
+          P = next; undoStack.length = 0; redoStack.length = 0; updateHistoryButtons();
+          renderProfile(); renderBackground(); renderDemo(); renderIcons();
+        }
       }
       if (changes.cardIcons) renderIcons();
+      if (changes['ui:focusMode']) renderProductivity();
     });
   }
 
   function renderAll() {
+    renderOptionalFeatures();
     renderAppearance();
     renderHome();
+    renderProductivity();
     renderProfile();
     renderBackground();
     renderIcons();
@@ -1303,26 +1827,168 @@
     renderDev();
   }
 
+  /* ---------- settings search and per-section reset ---------- */
+  const RESET_LABELS = {
+    vzhlad: 'vzhľadu a tém', pozadie: 'pozadia', upravy: 'úprav AIS', sucasti: 'komponentov',
+    domov: 'domovskej stránky', produktivita: 'produktivity', rozvrh: 'rozvrhu',
+    posta: 'nastavení pošty', navigacia: 'navigácie a ikon', profil: 'profilu',
+    pristupnost: 'prístupnosti', skratky: 'klávesových skratiek', vyvojar: 'vývojárskych nastavení',
+  };
+  async function resetPanel(id) {
+    const d = AP.DEFAULTS;
+    const patch = {};
+    if (id === 'vzhlad') Object.assign(patch, { theme: d.theme, mode: d.mode, modeSchedule: d.modeSchedule, pastel: d.pastel, biosColor: d.biosColor, customThemes: {} });
+    else if (id === 'pozadie') {
+      if (!confirm('Obnoviť predvolené nastavenia pozadia?')) return;
+      await commitProfile({ background: AP.PROFILE_DEFAULTS.background });
+      return;
+    }
+    else if (id === 'upravy') Object.assign(patch, { logo: d.logo, custom: Object.assign({}, S.custom, { accent: d.custom.accent, link: d.custom.link, radius: d.custom.radius, font: d.custom.font }), ui: Object.assign({}, S.ui, { aisLogo: d.ui.aisLogo, hideOperinfo: d.ui.hideOperinfo, hideCrumbButtons: d.ui.hideCrumbButtons, badgeColor: d.ui.badgeColor, badgeCustomColor: d.ui.badgeCustomColor }) });
+    else if (id === 'sucasti') Object.assign(patch, { components: {}, funUnlocked: d.funUnlocked });
+    else if (id === 'domov') Object.assign(patch, {
+      ui: Object.assign({}, S.ui, {
+        today: d.ui.today, mail: d.ui.mail, schedule: d.ui.schedule, todo: d.ui.todo, pomodoro: d.ui.pomodoro,
+        notificationTile: false, layout: d.ui.layout, order: d.ui.order.slice(),
+      }),
+    });
+    else if (id === 'produktivita') Object.assign(patch, {
+      ui: Object.assign({}, S.ui, { notifications: d.ui.notifications, notificationBlocks: d.ui.notificationBlocks.slice() }),
+      pomodoro: Object.assign({}, d.pomodoro),
+    });
+    else if (id === 'rozvrh') Object.assign(patch, { ui: Object.assign({}, S.ui, {
+      scheduleDay: d.ui.scheduleDay, scheduleFormat: d.ui.scheduleFormat, scheduleGroups: d.ui.scheduleGroups,
+    }) });
+    else if (id === 'posta') patch.compose = Object.assign({}, d.compose);
+    else if (id === 'navigacia') {
+      if (!confirm('Obnoviť vlastné odkazy a ikony kariet?')) return;
+      await commit({ links: d.links.map((x) => Object.assign({}, x)) });
+      await commitProfile({ icons: {} });
+      return;
+    }
+    else if (id === 'profil') { await awaitProfileDefaults(); return; }
+    else if (id === 'pristupnost') Object.assign(patch, { ui: Object.assign({}, S.ui, { colorblind: d.ui.colorblind }) });
+    else if (id === 'skratky') patch.keybinds = d.keybinds.map((x) => Object.assign({}, x));
+    else if (id === 'vyvojar') {
+      if (!confirm('Obnoviť predvolené hodnoty vývojárskych nastavení?')) return;
+      patch.updateCheck = d.updateCheck;
+      await commit(patch);
+      await commitProfile({ demo: AP.PROFILE_DEFAULTS.demo });
+      return;
+    } else return;
+    if (!confirm('Obnoviť predvolené hodnoty ' + RESET_LABELS[id] + '?')) return;
+    commit(patch, { render: renderAll });
+  }
+  async function awaitProfileDefaults() {
+    if (!confirm('Obnoviť predvolený profil a pozadie?')) return;
+    await commitProfile(AP.normalizeProfile(null));
+    renderAll();
+    toast('Profil obnovený');
+  }
+  function bindSettingsSearch() {
+    const input = $('settingsSearch'), results = $('settingsSearchResults');
+    if (!input || !results) return;
+    const fold = (value) => AP.text && AP.text.fold ? AP.text.fold(value) : String(value || '').toLocaleLowerCase('sk');
+    const index = [...document.querySelectorAll('.panel .card')].map((card) => ({
+      card, panel: card.closest('.panel'),
+      title: (card.querySelector('h2,h3') || {}).textContent || 'Nastavenie',
+      section: (card.closest('.panel').querySelector('.panel-heading h2') || {}).textContent || card.closest('.panel').id,
+      text: fold(card.textContent + ' ' + (card.dataset.search || '')),
+    }));
+    const clearMatches = () => document.querySelectorAll('.card.search-match').forEach((x) => x.classList.remove('search-match'));
+    input.addEventListener('input', () => {
+      const q = fold(input.value).trim();
+      results.replaceChildren();
+      results.hidden = !q;
+      if (!q) return;
+      const matches = index.map((x) => Object.assign({ score: x.text.includes(q) ? 100 : (AP.text ? AP.text.fuzzyScore(q, x.text) : 0) }, x))
+        .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 10);
+      if (!matches.length) {
+        const empty = el('p', 'note', 'Nenašli sa žiadne nastavenia.');
+        results.appendChild(empty);
+        return;
+      }
+      for (const match of matches) {
+        const b = button(match.title, '', () => {
+          location.hash = match.panel.id;
+          clearMatches();
+          match.card.classList.add('search-match');
+          setTimeout(() => { match.card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+          input.value = '';
+          results.hidden = true;
+        });
+        const small = el('small', '', match.section);
+        b.appendChild(small);
+        results.appendChild(b);
+      }
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { input.value = ''; results.hidden = true; }
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        input.focus();
+        input.select();
+        return;
+      }
+      const target = e.target;
+      const editing = target && (target.matches('input, textarea, select') || target.isContentEditable);
+      if (editing || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
+      e.preventDefault();
+      if (e.shiftKey) redoChange(); else undoChange();
+    });
+  }
+  function addBackgroundPanel() {
+    if ($('pozadie')) return;
+    const card = $('bgCard');
+    if (!card) return;
+    const panel = el('section', 'panel');
+    panel.id = 'pozadie';
+    const intro = el('div', 'panel-heading');
+    intro.append(el('p', 'eyebrow', 'VZHĽAD'), el('h2', '', 'Pozadie a priehľadnosť'), el('p', '', 'Nastav vlastné pozadie a čitateľnosť kariet v svetlom a tmavom režime.'));
+    panel.append(intro, card);
+    $('vzhlad').after(panel);
+  }
+  function addPanelResetButtons() {
+    for (const panel of document.querySelectorAll('.panel')) {
+      if (!RESET_LABELS[panel.id] || panel.querySelector('.panel-reset')) continue;
+      const b = button('Obnoviť túto kategóriu', 'ghost panel-reset', () => resetPanel(panel.id));
+      const heading = panel.querySelector('.panel-heading');
+      panel.insertBefore(b, heading ? heading.nextSibling : panel.firstElementChild);
+    }
+  }
+
   /** One panel at a time; the hash keeps the current panel across reloads. */
   function route() {
     const panels = [...document.querySelectorAll('.panel')];
     const id = location.hash.slice(1);
-    const current = panels.find((x) => x.id === id) || panels[0];
+    const current = panels.find((x) => x.id === id) || panels.find((x) => x.id === 'prehlad') || panels[0];
     for (const panel of panels) panel.classList.toggle('active', panel === current);
-    for (const a of document.querySelectorAll('.nav a')) {
-      if (a.getAttribute('href') === '#' + current.id) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
+    for (const group of document.querySelectorAll('.nav-group')) {
+      let active = false;
+      for (const a of group.querySelectorAll('a[href^="#"]')) {
+        const selected = a.getAttribute('href') === '#' + current.id;
+        if (selected) { a.setAttribute('aria-current', 'page'); active = true; }
+        else a.removeAttribute('aria-current');
+      }
+      group.classList.toggle('active', active);
     }
+    const title = current.querySelector('.panel-heading h2');
+    document.title = 'AIS+: ' + (title ? title.textContent : 'nastavenia');
   }
 
   async function init() {
+    addBackgroundPanel();
     route();
+    addPanelResetButtons();
+    bindSettingsSearch();
     addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
     const m = chrome.runtime.getManifest();
     $('version').textContent = 'v' + (m.version_name || m.version);
     [S, P] = await Promise.all([AP.load(), AP.loadProfile()]);
     lastSaved = JSON.stringify(S);
     paintSelf();
+    setSaveIndicator('saved', 'Uložené');
     bind();
     renderAll();
     renderSupport();

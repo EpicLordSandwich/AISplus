@@ -218,18 +218,26 @@
     panel.replaceChildren(...nodes);
   }
 
-  async function refresh() {
+  async function refresh(options) {
+    const silent = !!(options && options.silent);
+    const draw = () => { if (!silent || document.getElementById('ap-schedule')) render(); };
     if (busy) return;
     if (page().demo) {
       state = { html: AP.demo.scheduleHtml(), url: AP.demo.scheduleUrl(Date.now()), time: Date.now(), status: 'demo', error: '', detail: '' };
-      render();
+      draw();
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'schedule' } }));
       return;
     }
     const list = urls();
-    if (!list.length) { state = Object.assign({}, state, { error: AP.t('noStudentId'), detail: AP.t('checkLogin') }); render(); return; }
+    if (!list.length) {
+      state = Object.assign({}, state, { error: AP.t('noStudentId'), detail: AP.t('checkLogin') });
+      draw();
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'schedule' } }));
+      return;
+    }
     busy = true;
     state = Object.assign({}, state, { status: AP.t('updating'), error: '', detail: '' });
-    render();
+    draw();
     const problems = [];
     for (const url of list) {
       try {
@@ -237,21 +245,63 @@
         if (!S_.isScheduleHtml(res.html)) { problems.push(home.looksLikeLogin(res.html) ? 'login' : 'no timetable'); continue; }
         state = { html: res.html, url: res.url, time: Date.now(), status: AP.t('updatedAt') + ui.time(Date.now()), error: '', detail: '' };
         chrome.storage.local.set({ [CACHE_KEY]: { html: res.html, url: res.url, time: state.time } }).catch((e) => AP.debug('schedule cache', e));
+        await rememberScheduleRevision();
         busy = false;
-        render();
+        draw();
+        window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'schedule' } }));
         return;
       } catch (e) { problems.push(e && e.name === 'AbortError' ? 'timeout' : 'network'); }
     }
     busy = false;
     state = Object.assign({}, state, { status: '', error: AP.t('schedError'), detail: problems.join(', ') });
-    render();
+    draw();
+    window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'schedule' } }));
   }
 
+  async function rememberScheduleRevision() {
+    const data = parsed();
+    if (!data) return;
+    const range = S_.weekRange(new Date());
+    const week = range.from + ':' + range.to;
+    const signature = JSON.stringify({
+      week,
+      events: data.events.map((ev) => [ev.day, ev.start, ev.end, ev.subject, ev.room, ev.group, ev.teacher]),
+    });
+    const key = 'notice:schedule-signature';
+    try {
+      const stored = await chrome.storage.local.get([key, 'notice:schedule-change']);
+      let previous = null;
+      try { previous = JSON.parse(stored[key] || 'null'); } catch (_) { /* older signature format */ }
+      // A new teaching week naturally has a different timetable. Only notify about changes
+      // within the same week, so Monday's normal rollover is not reported as an edit.
+      if (previous && previous.week === week && stored[key] !== signature) {
+        await chrome.storage.local.set({ 'notice:schedule-change': { at: Date.now(), signature, summary: 'Rozvrh sa zmenil. Skontroluj nové hodiny.' } });
+      }
+      if (stored[key] !== signature) await chrome.storage.local.set({ [key]: signature });
+    } catch (e) { AP.debug('schedule revision', e); }
+  }
+
+  async function loadCache() {
+    if (!page().demo) {
+      const r = await chrome.storage.local.get(CACHE_KEY).catch(() => ({}));
+      const cached = r[CACHE_KEY];
+      if (cached && cached.html && S_.isScheduleHtml(cached.html)) {
+        state = { html: cached.html, url: cached.url || '', time: cached.time || 0, status: AP.t('fromCache'), error: '', detail: '' };
+        model = null;
+        modelHtml = '';
+        // Seed the revision from cached AIS data before refreshing it. A first load should not
+        // create a change alert; a later real difference should.
+        await rememberScheduleRevision();
+      }
+    }
+    return snapshot();
+  }
+  function snapshot() {
+    const data = parsed();
+    return { model: data, events: data ? data.events.slice() : [], time: state.time, error: state.error, demo: page().demo };
+  }
   const onNarrow = (e) => { narrow = e.matches; render(); };
-  AP.schedulePanel = {
-    refresh, fullUrl,
-    events: () => (parsed() ? parsed().events : []),
-  };
+  AP.schedulePanel = { refresh, loadCache, fullUrl, events: () => (parsed() ? parsed().events.slice() : []), snapshot };
 
   AP.features.register({
     id: 'schedule',
@@ -263,11 +313,7 @@
       await home.loadCollapsed();
       narrow = !!(mq && mq.matches);
       if (mq) mq.addEventListener('change', onNarrow);
-      if (!p.demo) {
-        const r = await chrome.storage.local.get(CACHE_KEY).catch(() => ({}));
-        const c = r[CACHE_KEY];
-        if (c && c.html && S_.isScheduleHtml(c.html)) state = { html: c.html, url: c.url || '', time: c.time || 0, status: AP.t('fromCache'), error: '', detail: '' };
-      }
+      await loadCache();
       render();
       if (p.demo || Date.now() - state.time > REFRESH_MS || S_.weekRange(new Date(state.time)).from !== S_.weekRange(new Date()).from) refresh();
       timer = setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);

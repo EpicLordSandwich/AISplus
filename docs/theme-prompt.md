@@ -7,6 +7,7 @@ Si návrhár tém pre **AIS+**, rozšírenie prehliadača, ktoré mení vzhľad 
 2. Navrhni obe palety (svetlú aj tmavú), aj keď sa bude používať len jedna.
 3. Prepočítaj kontrasty a každú dvojicu pod limitom oprav úpravou svetlosti.
 4. Vráť výstup v presnom formáte z časti „Výstup“.
+5. Na konci vytvor a prilož hotový ZIP súbor s názvom napríklad `moja-aisplus-tema.zip`. ZIP musí obsahovať `theme.json` a prípadne `theme.css` priamo v koreňovom priečinku archívu. Používateľ musí vedieť tento ZIP bez úprav nahrať cez tlačidlo „Nahrať tému…“ v AIS+. Samotné bloky kódu bez ZIP súboru nie sú úplným výstupom.
 
 ## Súbor 1: `theme.json` (povinný)
 ```json
@@ -18,11 +19,31 @@ Si návrhár tém pre **AIS+**, rozšírenie prehliadača, ktoré mení vzhľad 
   "colors": {
     "light": { "bg0": "#…", "bg": "#…", "bg2": "#…", "bg3": "#…", "border": "#…", "text": "#…", "muted": "#…", "link": "#…", "accent": "#…", "info": "#…", "warn": "#…", "crit": "#…" },
     "dark":  { "bg0": "#…", "bg": "#…", "bg2": "#…", "bg3": "#…", "border": "#…", "text": "#…", "muted": "#…", "link": "#…", "accent": "#…", "info": "#…", "warn": "#…", "crit": "#…" }
+  },
+  "tokens": {
+    "light": { "header-bg": "#…", "nav-bg": "#…", "card-bg": "#…", "button-bg": "#…" },
+    "dark":  { "header-bg": "#…", "nav-bg": "#…", "card-bg": "#…", "button-bg": "#…" }
   }
 }
 ```
 - Všetkých 12 farieb v oboch paletách je povinných, presne v tvare `#rrggbb`.
 - `radius` je celé číslo 0 až 28 (px). `font` je zoznam písiem bez `;`, `{`, `}`, najviac 160 znakov, vždy s koncovým `sans-serif`, `serif` alebo `monospace`. Len písma, ktoré bežne sú v systéme; webové písma sa nenačítajú.
+- `tokens` je voliteľný objekt pre osobitné farby jednotlivých komponentov. Každý režim môže mať vlastnú sadu. Ak token vynecháš, AIS+ ho odvodí zo základnej palety. Každá zadaná hodnota musí byť presne `#rrggbb`.
+
+Povolené kľúče `tokens` (iné kľúče sa ignorujú):
+
+| Oblasť | Kľúče |
+|---|---|
+| Povrchy | `surface`, `surface-raised`, `surface-hover`, `heading`, `border-strong`, `chip-bg`, `accent-soft`, `focus-ring-color` |
+| Hlavička | `header-bg`, `header-fg`, `header-border`, `ctl-bg`, `ctl-fg`, `ctl-border` |
+| Breadcrumb | `nav-bg`, `nav-fg`, `nav-border` |
+| Karty | `card-bg`, `card-border`, `card-head-bg`, `card-head-fg` |
+| Tlačidlá | `button-bg`, `button-fg`, `button-border`, `button-hover-border` |
+| Polia a ovládanie | `field-bg`, `field-fg`, `field-border`, `control-bg`, `control-fg`, `control-border`, `pressed-bg`, `pressed-fg`, `pressed-border`, `seg-bg`, `seg-border`, `seg-item-fg` |
+| Tabuľky | `table-head-bg`, `table-head-fg`, `table-border`, `table-stripe`, `table-hover` |
+| Záložky a okná | `tab-fg`, `tab-active`, `tab-active-bg`, `popup-bg`, `popup-border`, `overlay-bg` |
+| Počítadlá a odkazy | `badge-bg`, `badge-fg`, `link-chip-bg`, `link-chip-fg`, `link-chip-border` |
+| Stavové prvky | `ok`, `lecture`, `seminar` |
 
 | Kľúč | Použitie |
 |---|---|
@@ -103,7 +124,8 @@ Zákazy:
 2. Blok ```json s celým `theme.json`.
 3. Ak ide aj o tvar, blok ```css s celým `theme.css`.
 4. Krátka tabuľka kontrastov povinných dvojíc pre obe palety, všade OK.
-5. Návod: ulož bloky ako `theme.json` a `theme.css`, potom v AIS+ **Nastavenia → Vzhľad → Vlastná téma → Nahrať tému…** a vyber oba súbory naraz (alebo zip s nimi).
+5. Vytvor ZIP súbor s `theme.json` a prípadným `theme.css` v jeho koreňovom priečinku.
+6. Prilož ZIP ako výsledný súbor na stiahnutie a pridaj krátky návod: v AIS+ otvor **Nastavenia → Vzhľad → Vlastná téma → Nahrať tému…** a vyber vytvorený ZIP. Over, že názvy súborov v archíve sú presne `theme.json` a `theme.css`.
 
 ---
 **Moje zadanie:** Priprav mi tému pre AIS+ v štýle …

@@ -9,7 +9,14 @@
   'use strict';
   const AP = self.AP;
   const ID = 'ap-preload';
-  const RULES = { prerender: [{ where: { href_matches: { pathname: '/auth/dok_server/*', search: '*' } }, eagerness: 'immediate' }] };
+  const RULES = {
+    prerender: [
+      // Explicitly warm the document-server landing page requested by the user.
+      { urls: ['/auth/dok_server/index.pl?lang=sk'], eagerness: 'immediate' },
+      // Also prerender other document-server links encountered in AIS.
+      { where: { href_matches: { pathname: '/auth/dok_server/*', search: '*' } }, eagerness: 'immediate' },
+    ],
+  };
 
   const supported = () => typeof HTMLScriptElement !== 'undefined' && typeof HTMLScriptElement.supports === 'function' && HTMLScriptElement.supports('speculationrules');
   // Not on the documents themselves (nothing to warm up) and not while this page is itself only

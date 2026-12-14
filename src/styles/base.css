@@ -1,0 +1,248 @@
+/* AIS+ semantic tokens.
+   The palette (--bg-0 … --crit, --radius, --font) is set inline on <html> by the
+   content script. Components only use the tokens below, so a theme can change the
+   look of every component by overriding a handful of variables. */
+
+:root[data-ap], :root[data-ap-ui] {
+  --ap-scheme: light;
+  --font-ui: var(--font, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --text-xs: 12px; --text-sm: 13px; --text-md: 14px; --text-lg: 16px;
+
+  --page-bg: var(--bg);
+  --surface: var(--bg-2);
+  --surface-raised: var(--bg-3);
+  --surface-hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --border-strong: color-mix(in srgb, var(--border) 55%, var(--text));
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --heading: var(--text);
+  --focus-ring-color: var(--accent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--focus-ring-color) 70%, transparent);
+
+  --shadow-1: 0 1px 3px rgb(0 0 0 / .08);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / .12);
+  --shadow-3: 0 16px 40px rgb(0 0 0 / .18);
+
+  --header-bg: var(--bg-0);
+  --header-fg: var(--on-header);
+  --header-border: var(--border);
+  --nav-bg: var(--surface);
+  --nav-fg: var(--text);
+  --nav-border: var(--border);
+
+  --card-bg: var(--surface);
+  --card-border: var(--border);
+  --card-radius: var(--radius);
+  --card-shadow: var(--shadow-1);
+  --card-head-bg: transparent;
+  --card-head-fg: var(--heading);
+  --chip-bg: var(--surface-raised);
+
+  --popup-bg: var(--surface);
+  --popup-border: var(--border);
+  --popup-shadow: var(--shadow-3);
+  --overlay-bg: #000000;
+  --overlay: color-mix(in srgb, var(--overlay-bg) 45%, transparent);
+
+  --table-head-bg: var(--surface-raised);
+  --table-head-fg: var(--text);
+  --table-border: var(--border);
+  --table-stripe: color-mix(in srgb, var(--text) 4%, transparent);
+  --table-hover: color-mix(in srgb, var(--accent) 8%, transparent);
+
+  --button-bg: var(--surface-raised);
+  --button-fg: var(--text);
+  --button-border: var(--border);
+  --button-radius: var(--radius-sm);
+  --button-hover-border: var(--accent);
+
+  --field-bg: var(--surface);
+  --field-fg: var(--text);
+  --field-border: var(--border);
+  --field-radius: var(--radius-sm);
+
+  /* AIS+ controls: panel buttons, segmented switches, header buttons, link chips, badges.
+     Fun themes map these to their button look (src/styles/themes/_fun.css). */
+  --control-bg: var(--surface-raised);
+  --control-fg: var(--text);
+  --control-border: var(--border);
+  --control-radius: var(--radius-sm);
+  --icon-btn-radius: 999px;
+  --seg-bg: var(--surface-raised);
+  --seg-border: var(--border);
+  --seg-radius: 999px;
+  --seg-pad: 2px;
+  --seg-gap: 2px;
+  --seg-item-bg: transparent;
+  --seg-item-fg: var(--muted);
+  --seg-item-border: transparent;
+  --seg-item-radius: 999px;
+  --pressed-bg: var(--accent);
+  --pressed-fg: var(--on-accent);
+  --pressed-border: transparent;
+  --pressed-shadow: none;
+  --badge-bg: var(--badge);
+  --badge-fg: var(--on-badge);
+  --badge-radius: 999px;
+  --link-chip-bg: var(--accent-soft);
+  --link-chip-fg: var(--link);
+  --link-chip-border: color-mix(in srgb, var(--accent) 40%, var(--border));
+  --link-chip-radius: 999px;
+  --ctl-bg: color-mix(in srgb, var(--header-fg) 10%, transparent);
+  --ctl-fg: var(--header-fg);
+  --ctl-border: color-mix(in srgb, var(--header-fg) 25%, transparent);
+  --ctl-radius: 50%;
+
+  --tab-fg: var(--muted);
+  --tab-active: var(--text);
+  --tab-active-bg: var(--accent-soft);
+
+  --ok: #1e7a3c;
+  --lecture: var(--info);
+  --seminar: var(--accent);
+}
+
+:root[data-ap-mode="dark"] {
+  --ap-scheme: dark;
+  --shadow-1: 0 1px 3px rgb(0 0 0 / .30);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / .40);
+  --shadow-3: 0 16px 40px rgb(0 0 0 / .55);
+  --overlay: rgb(0 0 0 / .62);
+  --ok: #5cc47a;
+}
+
+/* "Bez vzhľadu": AIS keeps its own look, AIS+ panels follow the AIS palette. */
+:root[data-ap-skin="none"] {
+  --font-ui: inherit;
+  --page-bg: transparent;
+  --card-shadow: none;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-ap] { --shadow-1: none; --shadow-2: none; --card-border: var(--border-strong); --table-border: var(--border-strong); --field-border: var(--border-strong); }
+}
+
+/* AIS+ base: shared controls used by every AIS+ element (.ap-ui).
+   Always on while AIS+ features run, also with the "Bez vzhľadu" theme. */
+
+[hidden].ap-ui, .ap-ui [hidden] { display: none !important; }
+
+/* Own card icons (settings → Domovská stránka → Ikony kariet): the picture is an <image> inside
+   the icon's svg and the original drawing next to it is hidden. In every theme, also without the
+   AIS+ look. */
+:root[data-ap-ui] #vsechny-polozky .polozky-obr svg > .ap-icon-orig,
+:root[data-ap-ui] #vsechny-polozky .polozky-obr svg.ap-icon-custom > :not(.ap-icon-img) {
+  display: none !important;
+  visibility: hidden !important;
+}
+:root[data-ap-ui] #vsechny-polozky .polozky-obr svg.ap-icon-custom > image.ap-icon-img {
+  display: block !important;
+  visibility: visible !important;
+}
+
+:root[data-ap-ui] .ap-ui { font-family: var(--font-ui); font-size: var(--text-md); line-height: 1.4; color: var(--text); box-sizing: border-box; }
+:root[data-ap-ui] .ap-ui *, :root[data-ap-ui] .ap-ui *::before, :root[data-ap-ui] .ap-ui *::after { box-sizing: inherit; }
+:root[data-ap-ui] .ap-ui svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Keep `.ap-seg > button` out of the :is() groups below. Inside one, :is() takes the specificity
+   of its strongest argument, and that element selector lifted the whole group above the
+   icon-button rule further down, which then lost its padding and centring. */
+:root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn),
+:root[data-ap-ui] .ap-ui .ap-seg > button {
+  font: inherit; font-size: var(--text-sm); color: var(--control-fg);
+  background: var(--control-bg); border: 1px solid var(--control-border); border-radius: var(--control-radius);
+  padding: 4px 10px; min-height: 28px; cursor: pointer; transition: border-color .12s, background-color .12s, color .12s;
+}
+:root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):hover,
+:root[data-ap-ui] .ap-ui .ap-seg > button:hover { border-color: var(--accent); }
+:root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):focus-visible,
+:root[data-ap-ui] .ap-ui .ap-seg > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:root[data-ap-ui] .ap-ui .ap-btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+:root[data-ap-ui] .ap-ui .ap-btn-danger:hover { border-color: var(--crit); color: var(--crit); }
+/* flex: 0 0 auto — in a flex row the square was being shrunk to 24px wide and the icon went off-centre. */
+:root[data-ap-ui] .ap-ui .ap-icon-btn { display: inline-grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; padding: 0; border-radius: var(--icon-btn-radius); }
+:root[data-ap-ui] .ap-ui .ap-icon-btn svg { width: 15px; height: 15px; }
+:root[data-ap-ui] .ap-ui .ap-seg { display: inline-flex; gap: var(--seg-gap); padding: var(--seg-pad); background: var(--seg-bg); border: 1px solid var(--seg-border); border-radius: var(--seg-radius); }
+:root[data-ap-ui] .ap-ui .ap-seg > button { border-color: var(--seg-item-border); background: var(--seg-item-bg); border-radius: var(--seg-item-radius); min-height: 24px; padding: 2px 10px; color: var(--seg-item-fg); }
+/* The pressed segment wins over theme decoration (themes exclude it from their button group). */
+:root[data-ap-ui] .ap-ui .ap-seg > button[aria-pressed="true"] { background: var(--pressed-bg) !important; color: var(--pressed-fg) !important; border-color: var(--pressed-border) !important; box-shadow: var(--pressed-shadow) !important; }
+:root[data-ap-ui] .ap-ui :is(.ap-input, input.ap-input, select.ap-input, textarea.ap-input) {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px;
+}
+:root[data-ap-ui] .ap-ui :is(.ap-input):focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+:root[data-ap-ui] .ap-ui :is(input[type="checkbox"]) { accent-color: var(--accent); }
+
+
+/* Profile photo, the user's own or the one AIS serves (header and user menu).
+   AIS sizes #pfp as a share of the header's height, so our taller header blew the photo up
+   until it spilled out of the bar. The size is pinned here instead, for every photo. */
+:root[data-ap-ui] img.ap-avatar,
+:root[data-ap-ui] #header #pfp img {
+  box-sizing: border-box; /* --ap-avatar-size is the size on screen, border included */
+  width: var(--ap-avatar-size, 64px) !important; height: var(--ap-avatar-size, 64px) !important;
+  object-fit: cover; object-position: var(--ap-av-pos, 50% 35%); border-radius: 50% !important;
+  border: 1px solid var(--border-strong) !important; background: var(--surface-raised);
+  display: block; max-width: none; flex: 0 0 auto;
+}
+:root[data-ap-ui] #header #pfp {
+  flex: 0 0 auto !important;
+  align-self: center;
+  width: var(--ap-avatar-size, 64px) !important; height: var(--ap-avatar-size, 64px) !important;
+  min-height: 0 !important; aspect-ratio: auto !important;
+  overflow: hidden !important; border-radius: 50% !important;
+}
+
+/* Custom wallpaper (options page, "Vlastné pozadie"): a position: fixed layer behind the page,
+   not a scroll-attached background image on body itself — that repaints on every scroll frame
+   (and with body often taller than the viewport, "cover" would size against the whole scroll
+   height, not what's on screen). A plain fixed element is composited once and sidesteps both.
+   Two background layers on that one element: a flat tint painted over the user's image, so the
+   dim slider reads as "how much of the tint shows through" rather than a separate darken/blur
+   knob. The tint is the theme's own page color unless the user picked one, which page.js resolves
+   into --ap-bg-tint. page.js only sets these (and this attribute) for themes that don't paint
+   their own background, so this never fights a fun theme. */
+/* z-index: 0, not just position: relative — without an explicit z-index body never becomes a
+   stacking context of its own, so its own (opaque) background paints as ordinary in-flow content,
+   above a negative z-index child instead of below it, and the wallpaper disappears behind it. */
+:root[data-ap-bg] body { position: relative; z-index: 0; }
+:root[data-ap-bg] body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ap-bg-tint, var(--page-bg)) var(--ap-bg-dim, 22%), transparent),
+                     color-mix(in srgb, var(--ap-bg-tint, var(--page-bg)) var(--ap-bg-dim, 22%), transparent)),
+    var(--ap-bg-image);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+/* "Priehľadné karty a panely": the wallpaper shows through the surfaces that sit on the page, so
+   it reads as one picture rather than a strip behind opaque boxes. Only the tokens change, so
+   every rule that paints a surface follows along. Popups, menus and dialogs are deliberately left
+   opaque: they carry text over whatever happens to be under them, and a photo behind a dropdown
+   is where this stops being readable. */
+/* --card-bg alone carries this: AIS's own wrappers are already made transparent by the page
+   component, so the surfaces still painting over the wallpaper are the cards and the AIS+ panels,
+   and both take their fill from this one token. --surface is deliberately left alone, because
+   --popup-bg is built from it and a see-through dropdown over a photo is unreadable. */
+:root[data-ap-bg][data-ap-bg-glass] { --card-bg: color-mix(in srgb, var(--bg-2) 62%, transparent); }
+/* The transparency above costs nothing. The blur does: the browser repaints whatever shows
+   through each surface as the page moves, which is where an older machine loses its frames. So
+   the level decides the radius, and "low" leaves it out entirely rather than scaling it down to
+   something that still costs. A touch more fill at "low" makes up for the missing softening. */
+:root[data-ap-bg][data-ap-bg-glass="low"] { --card-bg: color-mix(in srgb, var(--bg-2) 72%, transparent); }
+:root[data-ap-bg][data-ap-bg-glass="medium"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(2px); }
+:root[data-ap-bg][data-ap-bg-glass="high"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(6px); }
+
+/* Element picker highlight (diagnostics). */
+:root [data-ap-picking] { outline: 2px dashed #e5484d !important; outline-offset: 1px !important; cursor: crosshair !important; }
+
+
+/* Notice visibility is a content preference, not a styling variant: keep it active
+   even when the user turns off AIS+ styling for the notices component. */
+:root[data-ap-notices="hide-all"] .zasadky-container { display: none !important; }
+:root[data-ap-notices="hide-warnings"] .zasadky-container :is(.zasadky-warning, table.zasadky-warning):not(.zasadky-crit) { display: none !important; }

@@ -18,7 +18,7 @@ with sync_playwright() as p:
         pg = b.new_page()
         pg.on('pageerror', lambda e: fails.append('page error: ' + str(e)))
         pg.add_init_script('window.__AP_STORE__ = ' + json.dumps({'local': {'settings': {'theme': 'classic'}}, 'sync': {}}) + ';\n' + (HERE / 'chrome-stub.js').read_text())
-        pg.goto((ROOT / 'options/options.html').as_uri())
+        pg.goto((ROOT / 'options/options.html').as_uri() + '#vzhlad')
         pg.wait_for_timeout(400)
         return pg
     saved = lambda pg: pg.evaluate("async () => (await chrome.storage.local.get('settings')).settings")
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     pg.add_init_script('window.__AP_STORE__ = {"local":{},"sync":{}};\n' + (HERE / 'chrome-stub.js').read_text())
     pg.add_init_script("navigator.clipboard.writeText = async (t) => { window.__copied = t; };")
     pg.add_init_script("chrome.runtime.getURL = (p) => " + json.dumps(ROOT.as_uri() + '/') + " + p;")
-    pg.goto((ROOT / 'options/options.html').as_uri())
+    pg.goto((ROOT / 'options/options.html').as_uri() + '#vzhlad')
     pg.wait_for_timeout(400)
     pg.click('#copyPrompt')
     pg.wait_for_timeout(500)

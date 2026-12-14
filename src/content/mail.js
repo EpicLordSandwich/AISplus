@@ -75,18 +75,21 @@
     panel.replaceChildren(head, body);
   }
 
-  async function refresh() {
+  async function refresh(options) {
+    const silent = !!(options && options.silent);
+    const draw = () => { if (!silent || document.getElementById('ap-mail')) render(); };
     const page = AP.page;
     if (busy) return;
     if (page.demo) {
       const items = AP.demo.mails(Date.now());
       state = { items, unread: items.filter((m) => m.unread).length, time: Date.now(), status: 'demo', error: '' };
-      render();
+      draw();
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'mail' } }));
       return;
     }
     busy = true;
     state = Object.assign({}, state, { status: AP.t('updating'), error: '' });
-    render();
+    draw();
     try {
       const { html, url } = await home.fetchPage(LIST_URL + '?lang=' + AP.lang());
       if (home.looksLikeLogin(html)) throw new Error('login');
@@ -94,16 +97,32 @@
       if (!parsed.items.length && !parsed.isList) throw new Error('unexpected page');
       state = { items: parsed.items, unread: parsed.unread, time: Date.now(), status: AP.t('updatedAt') + AP.ui.time(Date.now()), error: '' };
       chrome.storage.local.set({ [CACHE_KEY]: state }).catch((e) => AP.debug('mail cache', e));
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'mail' } }));
     } catch (e) {
       AP.debug('mail', e);
       state = Object.assign({}, state, { status: '', error: AP.t('mailError') });
     } finally {
       busy = false;
-      render();
+      draw();
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'mail' } }));
     }
   }
 
-  AP.mailPanel = { refresh, items: () => state.items };
+  async function loadCache() {
+    if (!AP.page.demo) {
+      const r = await chrome.storage.local.get(CACHE_KEY).catch(() => ({}));
+      const cached = r[CACHE_KEY];
+      if (cached && Array.isArray(cached.items)) {
+        state = Object.assign({}, cached, { status: AP.t('fromCache'), error: '' });
+      }
+    }
+    return snapshot();
+  }
+  function snapshot() {
+    return { items: state.items.slice(), unread: state.unread, time: state.time, error: state.error };
+  }
+
+  AP.mailPanel = { refresh, loadCache, items: () => state.items.slice(), snapshot };
 
   AP.features.register({
     id: 'mail',
@@ -113,11 +132,7 @@
     async start(page) {
       state = { items: [], unread: 0, time: 0, status: '', error: '' };
       await home.loadCollapsed();
-      const r = await chrome.storage.local.get([CACHE_KEY]).catch(() => ({}));
-      const cached = r[CACHE_KEY];
-      if (!page.demo && cached && Array.isArray(cached.items)) {
-        state = Object.assign({}, cached, { status: AP.t('fromCache'), error: '' });
-      }
+      await loadCache();
       render();
       if (page.demo || Date.now() - state.time > REFRESH_MS) refresh();
       timer = setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);

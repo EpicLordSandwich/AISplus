@@ -29,6 +29,7 @@
     };
   }
   AP.normalizeTask = normalizeTask;
+  AP.todoPanel = { items: () => items.map((item) => Object.assign({}, item, { subtasks: item.subtasks.map((sub) => Object.assign({}, sub)) })) };
 
   async function load() {
     const r = await chrome.storage.local.get(key()).catch(() => ({}));
@@ -37,6 +38,7 @@
   }
   function save() {
     chrome.storage.local.set({ [key()]: items }).catch((e) => AP.warn('todo save', e));
+    window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'todo' } }));
   }
 
   function dueLabel(due) {
@@ -169,7 +171,7 @@
     top: true,
     chrome: true,
     enabled: (page) => (page.S.ui.todo || page.demo) && !!document.getElementById('menitko'),
-    async start() { editing = null; await Promise.all([load(), home.loadCollapsed()]); render(); },
+    async start() { editing = null; await Promise.all([load(), home.loadCollapsed()]); render(); window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'todo' } })); },
     update() { if (!document.getElementById('ap-todo')) render(); },
     stop() { home.remove('ap-todo'); },
   });

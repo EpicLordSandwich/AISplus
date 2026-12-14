@@ -139,7 +139,7 @@
   /* ---------- header buttons ---------- */
   function toggleMode(page) {
     if (page.computed.fixedMode) return;
-    page.saveSettings({ mode: AP.resolveMode(page.S.mode) === 'dark' ? 'light' : 'dark' });
+    page.saveSettings({ mode: AP.resolveMode(page.S.mode, page.S.modeSchedule) === 'dark' ? 'light' : 'dark' });
   }
   AP.toggleMode = toggleMode;
 

@@ -16,7 +16,7 @@ const IMG = 'data:image/webp;base64,AAAA';
 
 test('slots are independent and null dim falls back to the default', () => {
   const p = AP.normalizeProfile({ background: { light: { dataUrl: IMG, dim: null, stats: { lo: '#000000', hi: '#FFFFFF' } }, dark: {} } });
-  assert.equal(p.background.light.dim, 55);
+  assert.equal(p.background.light.dim, 22);
   assert.deepEqual({ ...p.background.light.stats }, { lo: '#000000', hi: '#ffffff' });
   assert.equal(p.background.dark.dataUrl, '');
   assert.equal(p.background.dark.stats, null);
@@ -31,6 +31,15 @@ test('the picked mode is always the mode shown, whatever the picture', () => {
     assert.equal(c.mode, mode, theme);
     assert.ok(c.wallpaper, theme);
   }
+});
+
+test('a saved dim is kept as it is, including values the old default used', () => {
+  // 55 % was once the default, but it is also a value the settings page recommends, so it must never be rewritten.
+  for (const dim of [0, 22, 55, 63, 90]) {
+    const p = AP.normalizeProfile({ background: { light: { dataUrl: IMG, dim }, dark: {} } });
+    assert.equal(p.background.light.dim, dim);
+  }
+  assert.equal(AP.normalizeProfile({ background: { light: { dataUrl: IMG }, dark: {} } }).background.light.dim, 22);
 });
 
 test('each mode reads its own slot', () => {

@@ -19,6 +19,7 @@ def run(b, body, compose):
     store = {'local': {'settings': {'theme': 'classic', 'compose': compose}}, 'sync': {}}
     tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
     f = HERE / 'fixtures' / 'posta' / '_nova_zprava.html'
+    f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(f'''<!doctype html><html><head><meta charset="utf-8">
 <script>window.__AP_STORE__ = {json.dumps(store)};</script>
 <script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
@@ -55,7 +56,7 @@ with sync_playwright() as p:
 
     pg = b.new_page()
     pg.add_init_script('window.__AP_STORE__ = {"local":{},"sync":{}};\n' + (HERE / 'chrome-stub.js').read_text())
-    pg.goto((ROOT / 'options/options.html').as_uri() + '#domov')
+    pg.goto((ROOT / 'options/options.html').as_uri() + '#posta')
     pg.wait_for_timeout(400)
     pg.fill('#composeGreeting', G)
     pg.fill('#composeSignature', SIG)

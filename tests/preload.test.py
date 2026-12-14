@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory() as prof:
     except Exception: proc.kill()
 check('pre=true' in reports, f'the document page ran as a prerender {reports}')
 check('activated' in reports, f'the click activated the prerendered page {reports}')
-check(len(hits) == 1, f'the page was requested once, not again on the click {hits}')
+clicked = [h for h in hits if 'nove_dok.pl' in h[0]]
+check(len(clicked) == 1, f'the clicked page was requested once, not again on the click {hits}')
 srv.shutdown()
 sys.exit(1 if fails else 0)

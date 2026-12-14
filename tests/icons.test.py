@@ -19,7 +19,11 @@ SPRITE = '<svg style="display:none"><symbol id="ic-1" viewBox="0 0 48 48"><circl
 SET = "async (t) => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = t; await chrome.storage.local.set({ settings: s }); }"
 STATE = """() => [1, 2].map((i) => { const svg = document.querySelector('#sekce-' + i + ' .polozky-obr svg'); const img = svg.querySelector('image.ap-icon-img');
   const r = svg.getBoundingClientRect(); const use = svg.querySelector('use');
-  return { img: img ? img.getAttribute('href') : '', useShown: getComputedStyle(use).display !== 'none', w: Math.round(r.width), h: Math.round(r.height) }; })"""
+  const original = [...svg.children].filter((n) => !n.classList.contains('ap-icon-img'));
+  return { img: img ? img.getAttribute('href') : '', useShown: getComputedStyle(use).display !== 'none',
+    originalsHidden: original.every((n) => getComputedStyle(n).display === 'none' && getComputedStyle(n).visibility === 'hidden'),
+    customVisible: !!img && getComputedStyle(img).display !== 'none' && getComputedStyle(img).visibility !== 'hidden',
+    w: Math.round(r.width), h: Math.round(r.height) }; })"""
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH, args=['--allow-file-access-from-files'])
     # ---------- on the AIS page ----------
@@ -39,8 +43,21 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         st = pg.evaluate(STATE)
         check(st[0]['img'] == RED and not st[0]['useShown'], f'{theme}: own icon shown, original hidden')
+        check(st[0]['originalsHidden'] and st[0]['customVisible'], f'{theme}: original drawing fully hidden and custom image visible')
         check(st[1]['img'] == '' and st[1]['useShown'], f'{theme}: other card keeps its icon')
         check(st[0]['w'] == st[1]['w'] and st[0]['h'] == st[1]['h'], f'{theme}: same size as an untouched icon ({st[0]["w"]}x{st[0]["h"]})')
+    # Collapsed-card regression: only the uploaded icon may remain visible.
+    pg.evaluate("() => document.querySelector('#sekce-1').classList.add('is-collapsed')")
+    pg.wait_for_timeout(100)
+    collapsed = pg.evaluate("""() => {
+      const svg = document.querySelector('#sekce-1 .polozky-obr svg');
+      const img = svg.querySelector('image.ap-icon-img');
+      const originals = [...svg.children].filter((n) => !n.classList.contains('ap-icon-img'));
+      return { originalVisible: originals.some((n) => getComputedStyle(n).display !== 'none'),
+        customVisible: !!img && getComputedStyle(img).display !== 'none' };
+    }""")
+    check(not collapsed['originalVisible'] and collapsed['customVisible'], 'collapsed card: only the custom icon is visible')
+    pg.evaluate("() => document.querySelector('#sekce-1').classList.remove('is-collapsed')")
     cat = pg.evaluate("async () => (await chrome.storage.local.get('cardIcons')).cardIcons")
     check(cat and [c['id'] for c in cat['cards']] == ['sekce-1', 'sekce-2'], 'cards recorded for the settings page')
     check(cat and 'circle' in __import__('urllib.parse').parse.unquote(cat['cards'][0]['icon']) and '<image' not in __import__('urllib.parse').parse.unquote(cat['cards'][0]['icon']), 'recorded icon is the original drawing, symbol inlined')
@@ -58,7 +75,7 @@ with sync_playwright() as p:
     errors = []
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.add_init_script('window.__AP_STORE__ = ' + json.dumps(store) + ';\n' + (HERE / 'chrome-stub.js').read_text())
-    pg.goto((ROOT / 'options/options.html').as_uri() + '#domov')
+    pg.goto((ROOT / 'options/options.html').as_uri() + '#navigacia')
     pg.wait_for_timeout(500)
     tiles = lambda: pg.evaluate("() => [...document.querySelectorAll('#iconGrid .icon-tile')].map((t) => ({ title: t.querySelector('strong').textContent, state: t.querySelector('small').textContent, buttons: [...t.querySelectorAll('button')].map((x) => x.textContent), img: t.querySelector('img').getAttribute('src') || '' }))")
     t = tiles()

@@ -69,9 +69,17 @@
 
   /** Repaints only the digits, so the panel is not rebuilt once a second. */
   function paint() {
+    const value = clock(remaining());
     const out = document.getElementById('ap-pomo-clock');
-    if (out) out.textContent = clock(remaining());
+    const focusOut = document.getElementById('ap-focus-clock');
+    if (out) out.textContent = value;
+    if (focusOut) focusOut.textContent = value;
   }
+
+  AP.pomodoroPanel = {
+    running, remaining, clock: () => clock(remaining()),
+    toggle: () => (running() ? pause() : start(AP.page.S)),
+  };
 
   function render() {
     const panel = home.slot('ap-pomodoro');
@@ -133,6 +141,7 @@
       if (running() && remaining() <= 0) finish(page.S);
       await home.loadCollapsed();
       render();
+      window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'pomodoro' } }));
       clearInterval(timer);
       timer = setInterval(tick, 1000);
     },

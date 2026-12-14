@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     store = {'local': {'settings': {'theme': 'classic', 'mode': 'light'}}, 'sync': {}}
     pg.add_init_script('window.__AP_STORE__ = ' + json.dumps(store) + ';\n' + (HERE / 'chrome-stub.js').read_text())
-    pg.goto((ROOT / 'options/options.html').as_uri())
+    pg.goto((ROOT / 'options/options.html').as_uri() + '#pozadie')
     pg.wait_for_timeout(500)
     vis = lambda: pg.evaluate("() => !document.getElementById('bgCard').hidden")
     check(vis(), 'card visible for a general theme')

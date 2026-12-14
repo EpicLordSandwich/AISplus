@@ -13,6 +13,8 @@
   const root = document.documentElement;
   const isTop = window.top === window;
   const BOOT_KEY = 'ap:boot';
+  const THEME_PREVIEW_KEY = 'ap:theme-preview';
+  let focusActive = false;
 
   function pagePath() {
     try { if (!isTop && window.top.location.origin === location.origin) return window.top.location.pathname; } catch (_) { /* cross-origin parent */ }
@@ -24,6 +26,7 @@
     path: pagePath(),
     S: AP.normalize(null),
     profile: AP.normalizeProfile(null),
+    themePreview: null,
     computed: null,
     ready: false,
     get demo() { return !!this.profile.demo; },
@@ -34,6 +37,12 @@
     get features() { return !this.disabled && !this.login; },
     /** Retro themes replace the AIS header and want no AIS+ UI of our own on the page. */
     get bare() { return !!(this.computed && this.computed.retro); },
+    setFocusMode(enabled) {
+      if (!isTop) return false;
+      focusActive = !!enabled && !!document.getElementById('menitko');
+      setAttr('data-ap-focus', focusActive ? '' : null);
+      return focusActive;
+    },
   };
   AP.page = page;
 
@@ -76,9 +85,10 @@
       'data-ap-logo-invert': restyle && S.ui.aisLogo && !S.logo && AP.luminance(headerBg) < 0.3 ? '' : null,
       'data-ap-hide-operinfo': S.ui.hideOperinfo ? '' : null,
       'data-ap-hide-crumb-buttons': S.ui.hideCrumbButtons ? '' : null,
+      'data-ap-notices': S.ui.noticesVisibility !== 'show' ? S.ui.noticesVisibility : null,
       'data-ap-layout': S.ui.layout,
-      // The big panel of the 'wide' and 'side' layouts; 'none' when that panel is switched off.
-      'data-ap-featured': S.ui[S.ui.featured] ? S.ui.featured : 'none',
+      'data-ap-focus': focusActive ? '' : null,
+      'data-ap-badge-override': S.ui.badgeColor !== 'off' ? '' : null,
       'data-ap-cb': computed.colorblind !== 'off' ? computed.colorblind : null,
       'data-ap-avatar': profile.demo ? 'custom' : profile.avatar.mode,
       // How much blur this machine can afford, picked automatically; glass themes scale to it.
@@ -86,7 +96,6 @@
     };
     for (const comp of AP.COMPONENTS) attrs['data-ap-v-' + comp.id.toLowerCase()] = state.variants[comp.id] || null;
     const vars = Object.assign({}, computed.vars);
-    S.ui.order.forEach((id, i) => { vars['--ap-o-' + id] = String(i + 1); });
     if (computed.font) vars['--font'] = computed.font;
     // A custom wallpaper only makes sense where AIS+ owns the page background: most fun themes
     // paint their own (OS Y's stripes, …) and skinless/retro themes leave AIS's own page alone on
@@ -227,8 +236,15 @@
     page.path = pagePath();
     const demoChanged = lastDemo !== null && lastDemo !== page.demo;
     lastDemo = page.demo;
-    page.computed = AP.computeWithWallpaper(page.S, (mode) => page.profile.background[mode]);
-    const d = describe(page.S, page.profile, page.computed, page.path);
+    // A draft from the options page temporarily overrides only the theme. It is not saved
+    // into the user's settings and disappears when the editor closes or clears its preview.
+    let effective = page.S;
+    if (page.themePreview) {
+      const customThemes = Object.assign({}, page.S.customThemes, { '__ap_live_preview': page.themePreview });
+      effective = AP.normalize(Object.assign({}, page.S, { theme: '__ap_live_preview', customThemes }));
+    }
+    page.computed = AP.computeWithWallpaper(effective, (mode) => page.profile.background[mode]);
+    const d = describe(effective, page.profile, page.computed, page.path);
     paint(d);
     // The boot cache lives in AIS's own localStorage (a few MB, shared with AIS), so the wallpaper
     // stays out of it: the first paint shows the tint, the picture follows with the settings.
@@ -251,7 +267,11 @@
   function onMutations(records) {
     for (const r of records) {
       const t = r.target;
-      if (t.nodeType === 1 && t.closest && t.closest('.ap-ui')) continue;
+      // AIS+ notification UI is mounted directly under <body> / #ap-ctl rather than
+      // inside .ap-ui. Its own render() replaces drawer children, which would otherwise
+      // trigger this observer, call runFeatures('update'), and render the drawer again
+      // indefinitely. Ignore mutations originating inside that owned UI as well.
+      if (t.nodeType === 1 && t.closest && t.closest('.ap-ui, .ap-notice-overlay, .ap-notice-trigger')) continue;
       clearTimeout(pending);
       pending = setTimeout(() => { markSemantic(); runFeatures('update'); }, 200);
       return;
@@ -281,7 +301,20 @@
     if (changes[AP.PROFILE_KEY]) { page.profile = AP.normalizeProfile(changes[AP.PROFILE_KEY].newValue); changed = true; }
     if (changed) apply();
   });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes[THEME_PREVIEW_KEY]) return;
+    const raw = changes[THEME_PREVIEW_KEY].newValue;
+    page.themePreview = raw ? AP.validateTheme(raw) : null;
+    apply();
+  });
   if (typeof matchMedia === 'function') {
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (page.S.mode === 'auto') apply(); });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (page.S.mode === 'auto' && !page.S.modeSchedule.enabled) apply(); });
   }
+  // The time plan must also update a tab that has stayed open across a schedule boundary.
+  setInterval(() => {
+    if (page.S.mode !== 'auto' || !page.computed) return;
+    const theme = AP.getTheme(page.S.theme, page.S.customThemes) || AP.THEMES.classic;
+    if (theme.mode || theme.skinless) return;
+    if (AP.resolveMode('auto', page.S.modeSchedule) !== page.computed.mode) apply();
+  }, 15000);
 })();

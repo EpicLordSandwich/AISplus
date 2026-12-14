@@ -10,9 +10,18 @@
   let lastRun = 0;
   function once() { const now = performance.now(); if (now - lastRun < 300) return false; lastRun = now; return true; }
 
+  function toggleHomePanel(id) {
+    const order = Array.isArray(page.S.ui.order) ? page.S.ui.order.slice() : [];
+    const next = order.includes(id) ? order.filter((x) => x !== id) : order.concat(id);
+    const ui = Object.assign({}, page.S.ui, { order: next });
+    for (const panel of ['today', 'mail', 'schedule', 'todo', 'pomodoro']) ui[panel] = next.includes(panel);
+    page.saveSettings({ ui });
+  }
+
   function runAction(action) {
     switch (action) {
       case 'palette': palette.toggle(); return;
+      case 'toggleNotifications': if (AP.notificationCenter) AP.notificationCenter.toggle(); return;
       case 'toggleMode': AP.toggleMode(page); return;
       case 'openSettings': ui.openSettings(); return;
       case 'addPage': AP.addCurrentPage(page); return;
@@ -36,9 +45,9 @@
       }
       case 'reloadMail': if (AP.mailPanel) AP.mailPanel.refresh(); return;
       case 'reloadSchedule': if (AP.schedulePanel) AP.schedulePanel.refresh(); return;
-      case 'toggleMailPanel': page.saveSettings({ ui: Object.assign({}, page.S.ui, { mail: !page.S.ui.mail }) }); return;
-      case 'toggleSchedulePanel': page.saveSettings({ ui: Object.assign({}, page.S.ui, { schedule: !page.S.ui.schedule }) }); return;
-      case 'toggleTodoPanel': page.saveSettings({ ui: Object.assign({}, page.S.ui, { todo: !page.S.ui.todo }) }); return;
+      case 'toggleMailPanel': toggleHomePanel('mail'); return;
+      case 'toggleSchedulePanel': toggleHomePanel('schedule'); return;
+      case 'toggleTodoPanel': toggleHomePanel('todo'); return;
       case 'dump': if (AP.devtools) AP.devtools.dump(); return;
       case 'pick': if (AP.devtools) AP.devtools.pick(); return;
       default:
@@ -207,9 +216,12 @@
     if (!combo) return;
     const t = e.target;
     const editing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if (editing && !combo.includes('Mod')) return;
     const kb = page.S.keybinds.find((k) => k.combo === combo);
+    // The notification drawer shortcut is deliberately usable while typing in AIS search,
+    // forms or task fields. Other non-Command shortcuts stay suppressed in editable controls.
+    if (editing && !combo.includes('Mod') && (!kb || kb.action !== 'toggleNotifications')) return;
     if (!kb) return;
+    if (kb.action === 'toggleNotifications' && !page.S.ui.notifications) return;
     e.preventDefault();
     if (once()) runAction(kb.action);
   }, true);

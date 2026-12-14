@@ -22,6 +22,8 @@ if (typeof importScripts === 'function') importScripts('core/ap.js', 'core/theme
   async function checkUpdate(force) {
     const S = await AP.load();
     if (!S.updateCheck) { await chrome.storage.local.remove(UPDATE_KEY); return { ok: false, status: 'off' }; }
+    const hasPermission = await chrome.permissions.contains({ origins: ['https://api.github.com/*'] }).catch(() => false);
+    if (!hasPermission) return { ok: false, status: 'permission' };
     const cached = (await chrome.storage.local.get(UPDATE_KEY).catch(() => ({})))[UPDATE_KEY];
     if (!force && cached && Date.now() - cached.at < UPDATE_TTL) return Object.assign({ ok: true }, cached);
     const ctrl = new AbortController();

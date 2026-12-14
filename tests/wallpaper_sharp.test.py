@@ -25,7 +25,7 @@ with sync_playwright() as p:
     size = lambda u: pg.evaluate("(u) => new Promise((r) => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = u; })", u)
     pg.set_input_files('#bgFile-light', str(big)); pg.wait_for_timeout(2500)
     u = stored(); s = size(u)
-    check(s == [2560, 1707], f'3000 px picture on a 2560 px screen is stored at the screen size {s}')
+    check(s == [3000, 2000], f'a 3000 px picture is stored at its own size, not resized to the screen {s}')
     pg.set_input_files('#bgFile-light', str(small)); pg.wait_for_timeout(1500)
     u = stored()
     check(u == 'data:image/jpeg;base64,' + base64.b64encode(small.read_bytes()).decode(), 'a picture that fits is stored byte for byte')

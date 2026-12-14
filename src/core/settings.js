@@ -21,6 +21,7 @@
   /* ---------- keybinds ---------- */
   const ACTIONS = [
     { id: 'palette', name: 'Otvoriť alebo zavrieť hľadanie', group: 'Všeobecné' },
+    { id: 'toggleNotifications', name: 'Otvoriť alebo zavrieť notifikačný panel', group: 'Všeobecné' },
     { id: 'toggleMode', name: 'Prepnúť tmavý a svetlý režim', group: 'Všeobecné' },
     { id: 'openSettings', name: 'Otvoriť nastavenia', group: 'Všeobecné' },
     { id: 'addPage', name: 'Pridať stránku do lišty', group: 'Všeobecné' },
@@ -140,18 +141,20 @@
     enabled: true,
     theme: 'classic',
     mode: 'light',
+    modeSchedule: { enabled: false, lightAt: '07:00', darkAt: '19:00' },
     pastel: '#be185d',
     biosColor: '#e11d35',
     custom: { accent: '', link: '', radius: '', font: '' },
     logo: '',
     ui: {
-      aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, mail: true, schedule: true, todo: true,
+      aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, noticesVisibility: 'show', mail: true, schedule: true, todo: true,
       pomodoro: false,
+      today: true, notifications: true, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'],
       layout: 'wide',
-      // Order the home panels are laid out in, and which one is the big one in the 'wide' and 'side' layouts.
-      order: ['mail', 'todo', 'pomodoro', 'schedule'],
-      featured: 'schedule',
-      colorblind: 'off', badgeColor: 'off',
+      // Ordered list of visible home panels. Notifications are deliberately not a dashboard tile.
+      order: ['today', 'mail', 'schedule', 'todo'],
+      featured: 'schedule', // retained for compatibility with older exports; no longer used by layout.
+      colorblind: 'off', badgeColor: 'off', badgeCustomColor: '#3f74d9',
       scheduleDay: 'today', scheduleFormat: 'compact', scheduleGroups: '',
     },
     // Minutes. Kept out of ui because they are the widget's own numbers, not its placement.
@@ -162,6 +165,7 @@
     keybinds: [
       { id: 'kb-palette', combo: 'Mod+K', action: 'palette' },
       { id: 'kb-mode', combo: 'Mod+Shift+M', action: 'toggleMode' },
+      { id: 'kb-notifications', combo: 'Alt+Shift+N', action: 'toggleNotifications' },
     ],
     disabledPages: [],
     customThemes: {},
@@ -171,7 +175,7 @@
   };
   const PROFILE_DEFAULTS = {
     nick: '', avatar: { mode: 'original', dataUrl: '', url: '', source: '', crop: null },
-    background: { mode: 'off', dataUrl: '', dim: 55, tint: '', glass: false, glassQuality: 'auto' },
+    background: { mode: 'off', dataUrl: '', dim: 22, tint: '', glass: false, glassQuality: 'auto' },
     demo: false,
   };
 
@@ -180,12 +184,22 @@
   const bool = (v, def) => (typeof v === 'boolean' ? v : def);
   const num = (v, lo, hi, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
   const oneOf = (v, list, def) => (list.includes(v) ? v : def);
-  // The home panels, in their default order. A stored order keeps what is valid in the sequence
-  // it was saved in and puts back anything missing at the end, so it is always a permutation.
-  const PANELS = ['mail', 'todo', 'pomodoro', 'schedule'];
+  // Ordered list of home widgets. Missing entries mean that a panel is intentionally hidden.
+  // The retired notifications tile is filtered out when reading settings from older versions.
+  const PANELS = ['today', 'mail', 'todo', 'pomodoro', 'schedule'];
+  const NOTIFICATION_BLOCKS = ['alerts', 'schedule', 'tasks', 'mail'];
+  function notificationBlockOrder(value) {
+    if (!Array.isArray(value)) return DEFAULTS.ui.notificationBlocks.slice();
+    return value.filter((id, i, all) => NOTIFICATION_BLOCKS.includes(id) && all.indexOf(id) === i).slice(0, NOTIFICATION_BLOCKS.length);
+  }
   const panelOrder = (v) => {
-    const seen = Array.isArray(v) ? v.filter((x, i) => PANELS.includes(x) && v.indexOf(x) === i) : [];
-    return seen.concat(PANELS.filter((x) => !seen.includes(x)));
+    if (!Array.isArray(v)) return DEFAULTS.ui.order.slice();
+    const seen = [];
+    for (const x of v) if (PANELS.includes(x) && !seen.includes(x)) seen.push(x);
+    // Older layouts predate the Today summary. Add it only when migrating a non-empty legacy list;
+    // an intentionally empty list in the new editor must remain empty.
+    if (seen.length && !seen.includes('today') && !v.includes('notifications')) seen.unshift('today');
+    return seen.slice(0, PANELS.length);
   };
   const hex = (v, def) => (AP.HEX.test(String(v || '')) ? String(v).toLowerCase() : def);
   const str = (v, max) => String(v == null ? '' : v).slice(0, max);
@@ -203,6 +217,16 @@
     const dark = validatePalette(colors.dark), light = validatePalette(colors.light);
     if (!dark || !light) return null;
     const r = Number(raw.radius);
+    const tokens = {};
+    const rawTokens = isObj(raw.tokens) ? raw.tokens : {};
+    for (const mode of ['light', 'dark']) {
+      const modeTokens = isObj(rawTokens[mode]) ? rawTokens[mode] : {};
+      const cleanTokens = {};
+      for (const key of AP.THEME_TOKEN_KEYS || []) {
+        if (AP.HEX.test(String(modeTokens[key] || ''))) cleanTokens[key] = String(modeTokens[key]).toLowerCase();
+      }
+      if (Object.keys(cleanTokens).length) tokens[mode] = cleanTokens;
+    }
     return {
       name: str(raw.name || 'Vlastná téma', 40).replace(/[<>]/g, '').trim() || 'Vlastná téma',
       tagline: str(raw.tagline, 80).replace(/[<>]/g, ''),
@@ -210,6 +234,7 @@
       font: str(raw.font, 160).replace(/[;{}<>]/g, ''),
       group: 'custom',
       dark, light,
+      tokens,
       // The theme's own CSS (shapes, decoration), applied while the theme is active. A list of
       // lines is accepted too, which is easier to write by hand than one escaped JSON string.
       css: AP.sanitizeCss(Array.isArray(raw.css) ? raw.css.map(String).join('\n') : raw.css, 60000).trim(),
@@ -264,11 +289,19 @@
           && (ACTION_IDS.has(k.action) || (k.action.startsWith('goLink:') && links.some((l) => l.id === k.action.slice(7)))))
         .filter((k, i, arr) => arr.findIndex((x) => x.combo === k.combo) === i)
       : DEFAULTS.keybinds.map((k) => Object.assign({}, k));
+    const order = panelOrder(ui.order).filter((id) => bool(ui[id], DEFAULTS.ui[id]));
     return {
       schema: SCHEMA,
       enabled: bool(s.enabled, DEFAULTS.enabled),
       theme,
       mode: oneOf(s.mode, ['dark', 'light', 'auto'], DEFAULTS.mode),
+      modeSchedule: (() => {
+        const m = isObj(s.modeSchedule) ? s.modeSchedule : {};
+        const time = (v, def) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : def;
+        const lightAt = time(m.lightAt, DEFAULTS.modeSchedule.lightAt);
+        const darkAt = time(m.darkAt, DEFAULTS.modeSchedule.darkAt);
+        return { enabled: bool(m.enabled, false) && lightAt !== darkAt, lightAt, darkAt };
+      })(),
       pastel: hex(s.pastel, DEFAULTS.pastel),
       biosColor: hex(s.biosColor, DEFAULTS.biosColor),
       custom: {
@@ -282,16 +315,22 @@
         aisLogo: bool(ui.aisLogo, DEFAULTS.ui.aisLogo),
         hideOperinfo: bool(ui.hideOperinfo, DEFAULTS.ui.hideOperinfo),
         hideCrumbButtons: bool(ui.hideCrumbButtons, DEFAULTS.ui.hideCrumbButtons),
+        noticesVisibility: oneOf(ui.noticesVisibility, ['show', 'hide-warnings', 'hide-all'], DEFAULTS.ui.noticesVisibility),
         // How the panels above the cards are arranged. 'wide' is the long-standing one.
         layout: oneOf(ui.layout, ['wide', 'side', 'two', 'stack'], DEFAULTS.ui.layout),
-        order: panelOrder(ui.order),
+        order,
         featured: oneOf(ui.featured, PANELS, DEFAULTS.ui.featured),
-        pomodoro: bool(ui.pomodoro, DEFAULTS.ui.pomodoro),
-        mail: bool(ui.mail, DEFAULTS.ui.mail),
-        schedule: bool(ui.schedule, DEFAULTS.ui.schedule),
-        todo: bool(ui.todo, DEFAULTS.ui.todo),
+        pomodoro: order.includes('pomodoro'),
+        today: order.includes('today'),
+        notifications: bool(ui.notifications, DEFAULTS.ui.notifications),
+        notificationTile: false,
+        notificationBlocks: notificationBlockOrder(ui.notificationBlocks),
+        mail: order.includes('mail'),
+        schedule: order.includes('schedule'),
+        todo: order.includes('todo'),
         colorblind: oneOf(ui.colorblind, ['off', 'deuteranopia', 'protanopia', 'tritanopia', 'achromatopsia'], 'off'),
-        badgeColor: oneOf(ui.badgeColor, ['off', 'accent', 'warn', 'crit'], 'off'),
+        badgeColor: oneOf(ui.badgeColor, ['off', 'accent', 'warn', 'crit', 'custom'], 'off'),
+        badgeCustomColor: hex(ui.badgeCustomColor, DEFAULTS.ui.badgeCustomColor),
         scheduleDay: oneOf(ui.scheduleDay, ['today', 'tomorrow', 'week'], DEFAULTS.ui.scheduleDay),
         scheduleFormat: oneOf(ui.scheduleFormat, ['compact', 'grid'], DEFAULTS.ui.scheduleFormat),
         scheduleGroups: str(ui.scheduleGroups, 200),
@@ -334,7 +373,7 @@
       return {
         dataUrl,
         // null and '' would read as 0 through Number() and clamp instead of falling to the default.
-        dim: num(r.dim == null || r.dim === '' ? undefined : r.dim, 0, 90, 55),
+        dim: num(r.dim == null || r.dim === '' ? undefined : r.dim, 0, 90, 22),
         // Empty means the theme's own page colour, which is what keeps text readable by default.
         tint: isHex(r.tint) ? String(r.tint).toLowerCase() : '',
         // Average colour of the picture and of its darkest and brightest tenth, measured when it is
@@ -471,7 +510,7 @@
     SCHEMA, KEY, PROFILE_KEY, SYNC_CORE, SYNC_COMP, SYNC_THEME, SYNC_ITEM_MAX,
     ACTIONS, isValidCombo, isReservedCombo, comboFromEvent, findKeybindConflict,
     ICONS, ICON_LABELS, PRESETS, cleanUrl, cleanLink,
-    PANELS, DEFAULTS, PROFILE_DEFAULTS, normalize, normalizeProfile, validateTheme,
+    PANELS, NOTIFICATION_BLOCKS, DEFAULTS, PROFILE_DEFAULTS, normalize, normalizeProfile, validateTheme,
     toSyncItems, fromSyncItems, readSync, load, save, loadProfile, saveProfile, exportState,
   });
 })(self);

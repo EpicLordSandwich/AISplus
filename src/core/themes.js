@@ -1,7 +1,7 @@
 // AIS+ themes: palettes, color math and the computation of CSS variables.
-// A theme only supplies a palette (12 colors per mode) and a few metadata fields.
-// Everything visual is done by the shared component CSS; fun themes add a CSS
-// layer in src/styles/themes/<id>.css that overrides tokens and decoration.
+// Themes supply a light/dark palette and optional whitelisted component colour tokens.
+// Shared component CSS consumes semantic variables; custom themes never need arbitrary CSS.
+// Special built-in looks can add a dedicated CSS layer for shape and decoration.
 (function (g) {
   'use strict';
   const AP = g.AP;
@@ -10,6 +10,53 @@
   const P = (bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit) =>
     ({ bg0, bg, bg2, bg3, border, text, muted, link, accent, info, warn, crit });
   const PALETTE_KEYS = ['bg0', 'bg', 'bg2', 'bg3', 'border', 'text', 'muted', 'link', 'accent', 'info', 'warn', 'crit'];
+  // Optional per-component colour overrides for the built-in custom theme editor.
+  // Keys are CSS variable names without the leading `--`; only these can enter a theme.
+  const THEME_TOKEN_GROUPS = [
+    { id: 'surfaces', label: 'Povrchy a text', fields: [
+      ['surface', 'Základná plocha'], ['surface-raised', 'Zvýraznená plocha'], ['surface-hover', 'Plocha pri prejdení'],
+      ['heading', 'Nadpisy'], ['border-strong', 'Výrazný okraj'], ['chip-bg', 'Pozadie štítkov'], ['accent-soft', 'Jemný akcent'], ['focus-ring-color', 'Farba indikátora fokusu'],
+    ] },
+    { id: 'header', label: 'Hlavička', fields: [
+      ['header-bg', 'Pozadie hlavičky'], ['header-fg', 'Text hlavičky'], ['header-border', 'Okraj hlavičky'],
+      ['ctl-bg', 'Pozadie ovládania v hlavičke'], ['ctl-fg', 'Text ovládania v hlavičke'], ['ctl-border', 'Okraj ovládania v hlavičke'],
+    ] },
+    { id: 'breadcrumb', label: 'Drobčeková navigácia', fields: [
+      ['nav-bg', 'Pozadie breadcrumb'], ['nav-fg', 'Text breadcrumb'], ['nav-border', 'Okraj breadcrumb'],
+    ] },
+    { id: 'cards', label: 'Karty a ich hlavičky', fields: [
+      ['card-bg', 'Pozadie kariet'], ['card-border', 'Okraj kariet'], ['card-head-bg', 'Pozadie hlavičky karty'], ['card-head-fg', 'Text hlavičky karty'],
+    ] },
+    { id: 'buttons', label: 'Tlačidlá', fields: [
+      ['button-bg', 'Pozadie tlačidiel'], ['button-fg', 'Text tlačidiel'], ['button-border', 'Okraj tlačidiel'], ['button-hover-border', 'Okraj pri prejdení'] ,
+    ] },
+    { id: 'fields', label: 'Polia a výbery', fields: [
+      ['field-bg', 'Pozadie polí'], ['field-fg', 'Text polí'], ['field-border', 'Okraj polí'],
+    ] },
+    { id: 'controls', label: 'Ovládacie prvky', fields: [
+      ['control-bg', 'Pozadie ovládacích prvkov'], ['control-fg', 'Text ovládacích prvkov'], ['control-border', 'Okraj ovládacích prvkov'],
+      ['pressed-bg', 'Pozadie aktívneho prvku'], ['pressed-fg', 'Text aktívneho prvku'], ['pressed-border', 'Okraj aktívneho prvku'],
+      ['seg-bg', 'Pozadie segmentovaného prepínača'], ['seg-border', 'Okraj segmentovaného prepínača'], ['seg-item-fg', 'Text možností prepínača'],
+    ] },
+    { id: 'tables', label: 'Tabuľky', fields: [
+      ['table-head-bg', 'Pozadie hlavičky tabuľky'], ['table-head-fg', 'Text hlavičky tabuľky'], ['table-border', 'Okraje tabuľky'],
+      ['table-stripe', 'Striedavé riadky'], ['table-hover', 'Zvýraznenie riadka'],
+    ] },
+    { id: 'tabs', label: 'Záložky', fields: [
+      ['tab-fg', 'Neaktívna záložka'], ['tab-active', 'Aktívna záložka'], ['tab-active-bg', 'Pozadie aktívnej záložky'],
+    ] },
+    { id: 'popup', label: 'Vyskakovacie okná', fields: [
+      ['popup-bg', 'Pozadie okien'], ['popup-border', 'Okraj okien'], ['overlay-bg', 'Farba prekrytia dialógov'],
+    ] },
+    { id: 'badges', label: 'Počítadlá a štítky', fields: [
+      ['badge-bg', 'Pozadie počítadiel'], ['badge-fg', 'Text počítadiel'],
+      ['link-chip-bg', 'Pozadie odkazov'], ['link-chip-fg', 'Text odkazov'], ['link-chip-border', 'Okraj odkazov'],
+    ] },
+    { id: 'status', label: 'Stavové prvky', fields: [
+      ['ok', 'Úspech'], ['lecture', 'Prednáška'], ['seminar', 'Cvičenie'],
+    ] },
+  ];
+  const THEME_TOKEN_KEYS = THEME_TOKEN_GROUPS.flatMap((group) => group.fields.map(([key]) => key));
 
   const SYSTEM_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace';
@@ -20,6 +67,14 @@
       name: 'Default', tagline: 'Teplé neutrálne tóny', group: 'general', radius: 12, font: '',
       dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#3f74d9', '#5b9bf0', '#e0a73e', '#e8756c'),
       light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1f5fbf', '#3f74d9', '#2e6ccb', '#966319', '#c53b30'),
+    },
+    gruvbox: {
+      // Gruvbox's paired light/dark palette: warm paper by day, charcoal earth tones at night.
+      // Palette roles follow the upstream morhetz/gruvbox scheme; a slightly lifted error red
+      // keeps AIS status text readable on the darkest panel surfaces.
+      name: 'Gruvbox', tagline: 'Teplé retro farby, krémový papier a uhlíková tmavá', group: 'general', radius: 6, font: SYSTEM_FONT,
+      dark: P('#1d2021', '#282828', '#32302f', '#3c3836', '#504945', '#ebdbb2', '#bdae93', '#8ec07c', '#fe8019', '#83a598', '#fabd2f', '#ff6655'),
+      light: P('#f9f5d7', '#fbf1c7', '#f9f5d7', '#ebdbb2', '#d5c4a1', '#3c3836', '#665c54', '#076678', '#af3a03', '#076678', '#8a5a00', '#9d0006'),
     },
     minimal: {
       name: 'Minimal (OLED)', tagline: 'Čiernobiela, OLED čierna, bez farebného akcentu', group: 'general', radius: 4, font: SYSTEM_FONT,
@@ -65,7 +120,7 @@
       dark: P('#000a00', '#000f00', '#001700', '#002200', '#00a000', '#33ff66', '#00d090', '#66ff99', '#00ff66', '#66ffaa', '#aaff88', '#ff7043'),
     },
     amber: {
-      name: 'Jantárový terminál', tagline: 'Jantár na čiernej a jemné riadkovanie', group: 'fun', radius: 0, mode: 'dark', font: MONO,
+      name: 'Jantárový terminál', tagline: 'Teplý monochromatický terminál bez CRT riadkovania', group: 'fun', radius: 0, mode: 'dark', font: MONO,
       dark: P('#0a0700', '#0f0a00', '#171000', '#221800', '#6b4a00', '#ffb000', '#d09000', '#ffd24d', '#ffb000', '#ffcc66', '#ffdd88', '#ff7043'),
     },
     green8: {
@@ -205,8 +260,22 @@
     if (id && String(id).startsWith('c-')) return (customThemes && customThemes[id]) || null;
     return THEMES[id] || null;
   }
-  function resolveMode(mode) {
+  function scheduledMode(schedule, now) {
+    if (!schedule || schedule.enabled !== true) return null;
+    const light = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.lightAt || '') ? schedule.lightAt : '07:00';
+    const dark = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(schedule.darkAt || '') ? schedule.darkAt : '19:00';
+    if (light === dark) return null;
+    const date = now instanceof Date ? now : (typeof now === 'number' ? new Date(now) : new Date());
+    const minute = date.getHours() * 60 + date.getMinutes();
+    const toMin = (v) => Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5));
+    const l = toMin(light), d = toMin(dark);
+    const isDark = d < l ? minute >= d && minute < l : minute >= d || minute < l;
+    return isDark ? 'dark' : 'light';
+  }
+  function resolveMode(mode, schedule, now) {
     if (mode === 'auto') {
+      const timed = scheduledMode(schedule, now);
+      if (timed) return timed;
       return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     return mode === 'dark' ? 'dark' : 'light';
@@ -218,7 +287,7 @@
    */
   function compute(s) {
     const theme = getTheme(s.theme, s.customThemes) || THEMES.classic;
-    const mode = theme.mode || resolveMode(s.mode);
+    const mode = theme.mode || resolveMode(s.mode, s.modeSchedule);
     const dark = mode === 'dark';
     const p = s.theme === 'pastel' ? pastelPalette(s.pastel, dark) : Object.assign({}, theme[mode] || theme.light || theme.dark);
 
@@ -236,9 +305,32 @@
       p.accent = readable(cb.accent, p.bg, 3);
     }
     const onAccent = onColor(p.accent);
-    const radius = s.custom.radius === '' || theme.skinless ? theme.radius : s.custom.radius;
-    const badge = s.ui.badgeColor !== 'off' ? p[s.ui.badgeColor] || p.warn : p.warn;
+    const radius = theme.group === 'custom' || s.custom.radius === '' || theme.skinless ? theme.radius : s.custom.radius;
+    const badge = s.ui.badgeColor === 'custom' ? s.ui.badgeCustomColor : (s.ui.badgeColor !== 'off' ? p[s.ui.badgeColor] || p.warn : p.warn);
     const locked = theme.group === 'fun' && !s.funUnlocked;
+    const vars = {
+      '--bg-0': p.bg0, '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3,
+      '--border': p.border, '--text': p.text, '--muted': p.muted,
+      '--link': p.link, '--accent': p.accent, '--on-accent': onAccent,
+      '--on-header': onColor(p.bg0),
+      '--info': p.info, '--warn': p.warn, '--crit': p.crit,
+      '--badge': badge, '--on-badge': onColor(badge),
+      '--radius': radius + 'px', '--radius-sm': Math.max(2, Math.round(radius / 2)) + 'px',
+    };
+    // Imported or editor-created themes may independently colour component surfaces. The
+    // whitelist is enforced again here so old or malformed stored data cannot set arbitrary CSS.
+    const tokenSet = theme.tokens && theme.tokens[mode];
+    if (tokenSet && typeof tokenSet === 'object') {
+      for (const key of THEME_TOKEN_KEYS) {
+        const value = tokenSet[key];
+        if (HEX.test(String(value || ''))) vars['--' + key] = String(value).toLowerCase();
+      }
+    }
+    // The global badge override remains authoritative when the user explicitly chose one.
+    if (s.ui.badgeColor !== 'off') {
+      vars['--badge-bg'] = badge;
+      vars['--badge-fg'] = onColor(badge);
+    }
 
     return {
       theme: s.theme,
@@ -251,17 +343,9 @@
       // Where a custom wallpaper may go: the general themes and fun themes built for one.
       allowsWallpaper: !theme.skinless && (theme.group !== 'fun' || !!theme.wallpaper),
       locked,
-      font: (theme.skinless ? '' : s.custom.font) || theme.font || '',
+      font: theme.group === 'custom' ? (theme.font || '') : (theme.skinless ? '' : s.custom.font) || theme.font || '',
       colorblind: s.ui.colorblind,
-      vars: {
-        '--bg-0': p.bg0, '--bg': p.bg, '--bg-2': p.bg2, '--bg-3': p.bg3,
-        '--border': p.border, '--text': p.text, '--muted': p.muted,
-        '--link': p.link, '--accent': p.accent, '--on-accent': onAccent,
-        '--on-header': onColor(p.bg0),
-        '--info': p.info, '--warn': p.warn, '--crit': p.crit,
-        '--badge': badge, '--on-badge': onColor(badge),
-        '--radius': radius + 'px', '--radius-sm': Math.max(2, Math.round(radius / 2)) + 'px',
-      },
+      vars,
     };
   }
 
@@ -328,9 +412,9 @@
   }
 
   Object.assign(AP, {
-    P, PALETTE_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
+    P, PALETTE_KEYS, THEME_TOKEN_GROUPS, THEME_TOKEN_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
     luminance, contrastRatio, onColor, blend, readable, pastelPalette,
-    getTheme, resolveMode, compute,
+    getTheme, scheduledMode, resolveMode, compute,
     WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats,
   });
 })(self);
