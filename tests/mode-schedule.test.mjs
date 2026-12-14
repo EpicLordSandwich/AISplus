@@ -1,17 +1,9 @@
 // Unit tests for local-time automatic theme switching.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
+import { loadCore } from './helpers/core.mjs';
 
-const SRC = process.env.AP_SRC || new URL('..', import.meta.url).pathname;
-const ctx = { console };
-ctx.self = ctx;
-vm.createContext(ctx);
-for (const f of ['src/core/ap.js', 'src/core/themes.js', 'src/core/components.js', 'src/core/settings.js']) {
-  vm.runInContext(fs.readFileSync(`${SRC}/${f}`, 'utf8'), ctx, { filename: f });
-}
-const AP = ctx.AP;
+const AP = loadCore();
 const at = (hour, minute) => new Date(2026, 11, 11, hour, minute, 0, 0).getTime();
 
 test('scheduled theme follows light and dark boundaries in local time', () => {

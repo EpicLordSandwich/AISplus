@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+import { read } from './helpers/core.mjs';
 
 test('notification centre is an independent drawer with a configurable keyboard shortcut, not a dashboard tile', () => {
   const settings = read('src/core/settings.js');

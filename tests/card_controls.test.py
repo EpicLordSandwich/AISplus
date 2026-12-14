@@ -2,25 +2,13 @@
 red closes (AIS's own close), yellow folds to the heading and is remembered, green unfolds and
 shows all items. Outside OSY there are no lights and nothing stays folded; without the AIS+ look
 AIS's box is left exactly as it was."""
-import json, os, pathlib, re, sys, threading
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'helpers'))
+from browser import HERE, LAUNCH, check, done, open_ais, cleanup
 from playwright.sync_api import sync_playwright
-LAUNCH = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent).resolve()
-HERE = pathlib.Path(__file__).resolve().parent
-scripts = json.loads((ROOT / 'manifest.json').read_text())['content_scripts'][0]['js']
-class H(SimpleHTTPRequestHandler):
-    def __init__(s, *a, **k): super().__init__(*a, directory=str(ROOT), **k)
-    def log_message(s, *_): pass
-srv = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-fails = []
-def check(c, m):
-    print(('ok   ' if c else 'FAIL ') + m)
-    if not c: fails.append(m)
 fix = (HERE / 'fixtures/home-cards.html').read_text()
 cards = re.search(r'<div id="vsechny-polozky">.*</div>\s*</body>', fix, re.S).group(0).replace('</body>', '')
 style = re.search(r'<style>.*?</style>', fix, re.S).group(0)
-tags = '\n'.join(f'<script src="/{s}"></script>' for s in scripts)
 # Stand-ins for AIS's handlers: the close box removes the card, the "v" link marks it expanded.
 AIS_JS = """<script>document.addEventListener('click', (e) => {
   const close = e.target.closest('.menusectionclose'); if (close) { e.preventDefault(); window.__closed = close.closest('.polozky-obal').id; close.closest('.polozky-obal').remove(); }
@@ -29,13 +17,7 @@ AIS_JS = """<script>document.addEventListener('click', (e) => {
 def open_page(b, theme, folded=None):
     store = {'local': {'settings': {'theme': theme, 'mode': 'light', 'ui': {'order': ['today'], 'today': True}}}, 'sync': {}}
     if folded: store['local']['ap:folded-cards'] = folded
-    f = HERE / 'fixtures/_cc.html'
-    f.write_text(f'''<!doctype html><html><head><meta charset="utf-8">{style}<link rel="stylesheet" href="/build/ais-plus.css">
-<script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="/tests/chrome-stub.js"></script>{AIS_JS}</head><body>
-<div id="stranka"><main><div id="menitko"></div>{cards}</main></div>{tags}</body></html>''')
-    pg = b.new_page(viewport={'width': 1300, 'height': 900})
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/tests/fixtures/_cc.html?lang=sk'); pg.wait_for_timeout(1500)
-    return pg
+    return open_ais(b, store, f'<div id="stranka"><main><div id="menitko"></div>{cards}</main></div>', '_cc', '?lang=sk', head=style + AIS_JS)
 SET = "async (t) => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = t; await chrome.storage.local.set({ settings: s }); }"
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH, args=['--no-sandbox'])
@@ -73,5 +55,5 @@ with sync_playwright() as p:
       return { label: a.getAttribute('aria-label'), mark: getComputedStyle(a, '::before').content, orig: getComputedStyle(a.firstElementChild).visibility, lights: document.querySelectorAll('.ap-lights').length }; }""")
     check(n['label'] is None and n['mark'] in ('none', 'normal') and n['orig'] == 'visible' and n['lights'] == 0, f'Bez vzhľadu: AIS close box untouched {n}')
     pg.close()
-    (HERE / 'fixtures/_cc.html').unlink(missing_ok=True)
-sys.exit(1 if fails else 0)
+    cleanup('_cc')
+done()

@@ -26,8 +26,4 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: playwright install --with-deps chromium
-      - run: |
-          for test in tests/*.test.py; do
-            echo "Running $test"
-            python "$test"
-          done
+      - run: npm run test:browser

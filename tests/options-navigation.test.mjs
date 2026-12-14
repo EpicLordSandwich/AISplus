@@ -1,11 +1,10 @@
 // Static regression checks for the settings navigation and its task-oriented sections.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { read } from './helpers/core.mjs';
 
-const ROOT = new URL('..', import.meta.url).pathname;
-const html = fs.readFileSync(`${ROOT}/options/options.html`, 'utf8');
-const js = fs.readFileSync(`${ROOT}/options/options.js`, 'utf8');
+const html = read('options/options.html');
+const js = read('options/options.js');
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const nav = (html.match(/<nav\b[\s\S]*?<\/nav>/) || [''])[0];

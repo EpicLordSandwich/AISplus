@@ -1,17 +1,9 @@
 // Node tests for per-mode wallpapers and the contrast-driven palette choice.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
+import { loadCore, read } from './helpers/core.mjs';
 
-const SRC = process.env.AP_SRC || new URL('..', import.meta.url).pathname;
-const ctx = { console };
-ctx.self = ctx;
-vm.createContext(ctx);
-for (const f of ['src/core/ap.js', 'src/core/themes.js', 'src/core/components.js', 'src/core/settings.js']) {
-  vm.runInContext(fs.readFileSync(`${SRC}/${f}`, 'utf8'), ctx, { filename: f });
-}
-const AP = ctx.AP;
+const AP = loadCore();
 const IMG = 'data:image/webp;base64,AAAA';
 
 test('slots are independent and null dim falls back to the default', () => {
@@ -85,4 +77,14 @@ test('Cloud City has both modes', () => {
   assert.equal(AP.compute(S('cloudcity', 'dark')).mode, 'dark');
   assert.equal(AP.compute(S('cloudcity', 'dark')).fixedMode, false);
   assert.equal(AP.compute(S('crt', 'light')).fixedMode, true);
+});
+
+test('background upload stores the original data URL without resizing or re-encoding', () => {
+  const options = read('options/options.js');
+  const manifest = JSON.parse(read('manifest.json'));
+  const block = options.match(/async function encodeBackground\(file\) \{[\s\S]*?\n  \}/)?.[0] || '';
+  assert.match(block, /return readFile\(file\)/);
+  assert.doesNotMatch(block, /canvas|toDataURL|toBlob|createImageBitmap|drawImage|resize/i);
+  assert.ok(manifest.permissions.includes('unlimitedStorage'));
+  assert.match(options, /file\.size > 20 \* 1024 \* 1024/);
 });

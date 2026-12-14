@@ -9,7 +9,8 @@
     "check:css": "node tools/build-css.mjs --check",
     "check:manifest": "node tools/check-manifest.mjs",
     "test:unit": "node --test tests/*.test.mjs",
-    "test": "npm run check:js && npm run check:css && npm run check:manifest && npm run test:unit"
+    "test": "npm run check:js && npm run check:css && npm run check:manifest && npm run test:unit",
+    "test:browser": "fail=0; for t in tests/*.test.py; do echo \"== $t\"; python3 -I \"$t\" || fail=1; done; exit $fail"
   },
   "engines": {
     "node": ">=20"

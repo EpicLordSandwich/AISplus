@@ -1,26 +1,12 @@
 """Editing your own theme on the AIS page: opened by link, every change shows on the page at once
 without saving, Zrušiť and Escape put the page back, Uložiť stores and switches to the theme, and
 editing it again updates the same theme. Settings open the editor on AIS."""
-import json, os, pathlib, sys, threading
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'helpers'))
+from browser import ROOT, HERE, LAUNCH, check, done, open_ais, cleanup
 from playwright.sync_api import sync_playwright
-LAUNCH = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent).resolve()
-HERE = pathlib.Path(__file__).resolve().parent
-scripts = json.loads((ROOT / 'manifest.json').read_text())['content_scripts'][0]['js']
-class H(SimpleHTTPRequestHandler):
-    def __init__(s, *a, **k): super().__init__(*a, directory=str(ROOT), **k)
-    def log_message(s, *_): pass
-srv = ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-fails = []
-def check(c, m):
-    print(('ok   ' if c else 'FAIL ') + m)
-    if not c: fails.append(m)
-tags = '\n'.join(f'<script src="/{s}"></script>' for s in scripts)
 store = {'local': {'settings': {'theme': 'classic', 'mode': 'light'}}, 'sync': {}}
-(HERE / 'fixtures/_te.html').write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/build/ais-plus.css">
-<script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="/tests/chrome-stub.js"></script></head><body>
-<div id="header"><div class="right"></div></div><div id="stranka"><main><div id="menitko"></div></main></div>{tags}</body></html>''')
+BODY = '<div id="header"><div class="right"></div></div><div id="stranka"><main><div id="menitko"></div></main></div>'
 VAR = "(n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()"
 SETTINGS = "async () => (await chrome.storage.local.get('settings')).settings"
 def pick(pg, key, value):
@@ -28,9 +14,9 @@ def pick(pg, key, value):
     pg.wait_for_timeout(150)
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH, args=['--no-sandbox'])
-    pg = b.new_page(viewport={'width': 1300, 'height': 900})
-    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/tests/fixtures/_te.html#ap-theme-editor'); pg.wait_for_timeout(1500)
+    errors = []
+    pg = open_ais(b, store, BODY, '_te', '#ap-theme-editor')
+    pg.on('pageerror', lambda e: errors.append(str(e)))
     check(pg.locator('#ap-theme-editor').count() == 1 and pg.evaluate('location.hash') == '', 'the link opens the editor and the address is tidied')
     before = pg.evaluate(VAR, '--accent')
     pick(pg, 'accent', '#c0306a')
@@ -71,7 +57,7 @@ with sync_playwright() as p:
     check(pg.evaluate(VAR, '--accent') == '#1f5f3c', 'and goes away when the settings editor closes')
     check(not errors, f'no page errors {errors}')
     pg.close()
-    (HERE / 'fixtures/_te.html').unlink(missing_ok=True)
+    cleanup('_te')
     # Settings: the main action opens AIS with the editor.
     op = b.new_page()
     op.add_init_script('window.__AP_STORE__ = {"local": {"ap:last-origin": "https://is.uniag.sk"}, "sync": {}};\n' + (HERE / 'chrome-stub.js').read_text()
@@ -79,4 +65,4 @@ with sync_playwright() as p:
     op.goto((ROOT / 'options/options.html').as_uri() + '#vzhlad'); op.wait_for_timeout(700)
     op.click('#editOnAis'); op.wait_for_timeout(300)
     check(op.evaluate('window.__opened') == 'https://is.uniag.sk/auth/?lang=sk#ap-theme-editor', f'settings open the editor on the school site used last ({op.evaluate("window.__opened")})')
-sys.exit(1 if fails else 0)
+done()

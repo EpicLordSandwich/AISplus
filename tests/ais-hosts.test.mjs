@@ -1,15 +1,9 @@
 // AIS+ runs on the sites that use the same university information system, and only on those.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-const SRC = new URL('..', import.meta.url).pathname;
-const manifest = JSON.parse(fs.readFileSync(`${SRC}/manifest.json`, 'utf8'));
-const load = (location) => {
-  const ctx = { console, location }; ctx.self = ctx; vm.createContext(ctx);
-  for (const f of ['src/core/ap.js', 'src/core/text.js', 'src/core/schedule.js']) vm.runInContext(fs.readFileSync(`${SRC}/${f}`, 'utf8'), ctx, { filename: f });
-  return ctx.AP;
-};
+import { loadCore, read } from './helpers/core.mjs';
+const manifest = JSON.parse(read('manifest.json'));
+const load = (location) => loadCore(['src/core/ap.js', 'src/core/text.js', 'src/core/schedule.js'], { location });
 test('manifest matches exactly the supported AIS sites', () => {
   for (const cs of manifest.content_scripts) assert.deepEqual(cs.matches, ['https://is.stuba.sk/*', 'https://is.uniag.sk/*']);
 });
@@ -26,4 +20,16 @@ test('only known AIS hosts are trusted', () => {
   assert.equal(AP.text.isAisHost('is.uniag.sk'), true);
   assert.equal(AP.text.isAisHost('is.stuba.sk.evil.example'), false);
   assert.equal(AP.text.isAisHost('evil.example'), false);
+});
+
+// The quick links in the breadcrumb are for signed-in pages only.
+const pub = (h, p) => load(undefined).text.isPublicAisPage(h, p);
+test('public AIS pages hide the quick links', () => {
+  assert.equal(pub('is.stuba.sk', '/'), true);
+  assert.equal(pub('is.stuba.sk', '/system/login.pl'), true);
+});
+test('signed-in pages and other hosts keep them', () => {
+  assert.equal(pub('is.stuba.sk', '/auth/'), false);
+  assert.equal(pub('is.stuba.sk', '/auth/dok_server/index.pl'), false);
+  assert.equal(pub('localhost', '/tests/fixtures/x.html'), false);
 });

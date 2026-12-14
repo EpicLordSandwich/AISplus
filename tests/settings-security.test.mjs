@@ -1,17 +1,9 @@
 // Regression tests for user-controlled settings that can create navigation targets or CSS themes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
+import { loadCore } from './helpers/core.mjs';
 
-const SRC = process.env.AP_SRC || new URL('..', import.meta.url).pathname;
-const ctx = { console, URL };
-ctx.self = ctx;
-vm.createContext(ctx);
-for (const f of ['src/core/ap.js', 'src/core/themes.js', 'src/core/components.js', 'src/core/settings.js']) {
-  vm.runInContext(fs.readFileSync(`${SRC}/${f}`, 'utf8'), ctx, { filename: f });
-}
-const AP = ctx.AP;
+const AP = loadCore();
 
 test('custom links reject executable and malformed schemes', () => {
   for (const value of ['javascript:alert(1)', 'data:text/html,hi', 'file:///etc/passwd', '//evil.example/path', 'https://bad host']) {

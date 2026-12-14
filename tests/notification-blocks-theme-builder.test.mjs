@@ -1,16 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+import { loadCore, read } from './helpers/core.mjs';
 
-const ctx = { console, URL };
-ctx.self = ctx;
-vm.createContext(ctx);
-for (const file of ['src/core/ap.js', 'src/core/themes.js', 'src/core/components.js', 'src/core/settings.js']) {
-  vm.runInContext(read(file), ctx, { filename: file });
-}
-const AP = ctx.AP;
+const AP = loadCore();
 
 function palette(fill) { return Object.fromEntries(AP.PALETTE_KEYS.map((key) => [key, fill])); }
 

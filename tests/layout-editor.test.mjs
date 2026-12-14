@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+import { read } from './helpers/core.mjs';
 
 test('home editor is one visual composition with no duplicate widget visibility switches', () => {
   const html = read('options/options.html');
