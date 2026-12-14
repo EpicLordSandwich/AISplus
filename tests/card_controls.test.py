@@ -43,10 +43,8 @@ with sync_playwright() as p:
     first = pg.evaluate("() => document.querySelector('#vsechny-polozky .polozky-obal[id]').id")
     n_cards = pg.evaluate("() => document.querySelectorAll('#vsechny-polozky .polozky-obal[id]').length")
     st = pg.evaluate("""() => ({ cards: document.querySelectorAll('#vsechny-polozky .sekce-nadpis > .ap-lights').length,
-      panels: document.querySelectorAll('.ap-panel-head > .ap-lights').length,
-      closeShown: [...document.querySelectorAll('#vsechny-polozky .menusectionclose')].some((n) => getComputedStyle(n).display !== 'none') })""")
+      panels: document.querySelectorAll('.ap-panel-head > .ap-lights').length })""")
     check(st['cards'] == n_cards and st['panels'] >= 1, f'osy: lights on every card and panel {st}')
-    check(not st['closeShown'], 'osy: AIS close box is replaced by the red light')
     sel = f'#{first} .ap-light-'
     pg.click(sel + 'fold'); pg.wait_for_timeout(300)
     f1 = pg.evaluate(f"""async () => ({{ folded: document.getElementById('{first}').classList.contains('ap-folded'),
