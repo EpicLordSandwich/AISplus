@@ -129,6 +129,14 @@
 
 [hidden].ap-ui, .ap-ui [hidden] { display: none !important; }
 
+/* Small things that follow the theme everywhere on a restyled page: selected text, the scrollbar,
+   the text cursor, placeholders and native checkboxes. Themes with their own take on any of these
+   override them with their more specific rules. */
+:root[data-ap] { scrollbar-color: color-mix(in srgb, var(--text) 26%, transparent) var(--bg); accent-color: var(--accent); }
+:root[data-ap] ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: inherit; }
+:root[data-ap] :is(input, textarea, [contenteditable="true"]) { caret-color: var(--accent); }
+:root[data-ap] ::placeholder { color: var(--muted); opacity: 1; }
+
 /* Own card icons (settings → Domovská stránka → Ikony kariet): the picture is an <image> inside
    the icon's svg and the original drawing next to it is hidden. In every theme, also without the
    AIS+ look. */
