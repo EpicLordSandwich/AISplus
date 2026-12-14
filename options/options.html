@@ -82,18 +82,18 @@
 <div class="panel-heading"><h2>Voliteľné funkcie</h2><p>Na jednom mieste zapni alebo vypni doplnky AIS+. Vypnuté funkcie sa na stránke AIS nebudú zobrazovať.</p></div>
 <div class="card" id="optionalFeatureControls">
 <h2>Domovská stránka a nástroje</h2>
-<div class="row"><div class="info"><strong>Panel Dnes</strong><small>Prehľad dňa a najbližšie udalosti.</small></div><label class="switch"><input data-optional-setting="today" type="checkbox"/><span>Zapnúť</span></label></div>
-<div class="row"><div class="info"><strong>Pošta</strong><small>Náhľad posledných správ a neprečítaných e-mailov.</small></div><label class="switch"><input data-optional-setting="mail" type="checkbox"/><span>Zapnúť</span></label></div>
-<div class="row"><div class="info"><strong>Rozvrh</strong><small>Náhľad najbližších hodín a rozvrhu.</small></div><label class="switch"><input data-optional-setting="schedule" type="checkbox"/><span>Zapnúť</span></label></div>
-<div class="row"><div class="info"><strong>Úlohy</strong><small>Lokálne úlohy a termíny.</small></div><label class="switch"><input data-optional-setting="todo" type="checkbox"/><span>Zapnúť</span></label></div>
-<div class="row"><div class="info"><strong>Pomodoro</strong><small>Časovač sústredenia na stránke AIS.</small></div><label class="switch"><input data-optional-setting="pomodoro" type="checkbox"/><span>Zapnúť</span></label></div>
-<div class="row"><div class="info"><strong>Notifikačné centrum</strong><small>Bočný panel s upozorneniami.</small></div><label class="switch"><input data-optional-setting="notifications" type="checkbox"/><span>Zapnúť</span></label></div>
+<div class="row"><div class="info"><strong>Panel Dnes</strong><small>Prehľad dňa a najbližšie udalosti.</small></div><label class="switch"><input data-optional-setting="today" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="row"><div class="info"><strong>Pošta</strong><small>Náhľad posledných správ a neprečítaných e-mailov.</small></div><label class="switch"><input data-optional-setting="mail" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="row"><div class="info"><strong>Rozvrh</strong><small>Náhľad najbližších hodín a rozvrhu.</small></div><label class="switch"><input data-optional-setting="schedule" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="row"><div class="info"><strong>Úlohy</strong><small>Lokálne úlohy a termíny.</small></div><label class="switch"><input data-optional-setting="todo" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="row"><div class="info"><strong>Pomodoro</strong><small>Časovač sústredenia na stránke AIS.</small></div><label class="switch"><input data-optional-setting="pomodoro" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="row"><div class="info"><strong>Notifikačné centrum</strong><small>Bočný panel s upozorneniami.</small></div><label class="switch"><input data-optional-setting="notifications" type="checkbox"/><span>Zapnuté</span></label></div>
 </div>
 <div class="card">
 <h2>Doplnky rozhrania AIS</h2>
 <div class="row"><div class="info"><strong>Logo AIS+</strong><small>Vlastné logo v hlavičke stránky.</small></div><label class="switch"><input data-optional-setting="aisLogo" type="checkbox"/><span>Zobraziť</span></label></div>
-<div class="row"><div class="info"><strong>Prevádzkové informácie</strong><small>Skryť oznamovaciu lištu AIS.</small></div><label class="switch"><input data-optional-setting="hideOperinfo" type="checkbox"/><span>Skryť</span></label></div>
-<div class="row"><div class="info"><strong>Lupa a otáznik v navigácii</strong><small>Skryť pôvodné vyhľadávanie a pomocníka AIS.</small></div><label class="switch"><input data-optional-setting="hideCrumbButtons" type="checkbox"/><span>Skryť</span></label></div>
+<div class="row"><div class="info"><strong>Prevádzkové informácie</strong><small>Oznamovacia lišta AIS o odstávkach a zmenách.</small></div><label class="switch"><input data-optional-setting="hideOperinfo" data-invert="" type="checkbox"/><span>Zobraziť</span></label></div>
+<div class="row"><div class="info"><strong>Lupa a otáznik v navigácii</strong><small>Pôvodné vyhľadávanie a pomocník AIS.</small></div><label class="switch"><input data-optional-setting="hideCrumbButtons" data-invert="" type="checkbox"/><span>Zobraziť</span></label></div>
 <p class="note">Podrobné nastavenia jednotlivých funkcií zostávajú v príslušných sekciách.</p>
 </div>
 </section>
@@ -137,8 +137,8 @@
 <input accept="application/json,.json,text/css,.css,application/zip,.zip" hidden="" id="themeFile" multiple="" type="file"/>
 </div>
 <p class="note">Téma je súbor <code>theme.json</code>, k nemu môže patriť <code>theme.css</code>. Nahraj samotný JSON, oba súbory naraz alebo zip, v ktorom sú.</p>
-<div class="custom-theme-editor" id="customThemeEditor">
-  <div class="custom-theme-editor-heading"><div><h3>Vytvoriť alebo upraviť vlastnú tému</h3><p class="note">Nastav farby pre svetlý aj tmavý režim vrátane hlavičky, navigácie, kariet, tlačidiel a tabuliek. Náhľad sa mení priebežne; do uloženej témy sa zmeny zapíšu po stlačení tlačidla.</p></div></div>
+<details class="custom-theme-editor" id="customThemeEditor">
+  <summary class="custom-theme-editor-heading"><div><h3>Vytvoriť alebo upraviť vlastnú tému</h3><p class="note">Nastav farby pre svetlý aj tmavý režim vrátane hlavičky, navigácie, kariet, tlačidiel a tabuliek. Náhľad sa mení priebežne; do uloženej témy sa zmeny zapíšu po stlačení tlačidla.</p></div></summary>
   <div class="grid2 custom-theme-meta">
     <label class="field">Názov témy <input id="customThemeName" maxlength="40" placeholder="Moja AIS+ téma"/></label>
     <label class="field">Upravovaná paleta <select id="customThemeMode"><option value="light">Svetlý režim</option><option value="dark">Tmavý režim</option></select></label>
@@ -163,7 +163,7 @@
   <div id="customThemeEditorFields" class="custom-theme-fields"></div>
   <div class="inline custom-theme-actions"><button class="primary" id="saveCustomTheme" type="button">Uložiť vlastnú tému</button><button class="ghost" id="resetCustomThemeDraft" type="button">Obnoviť predvolené hodnoty</button></div>
   <p class="note" id="customThemeSaveNote" aria-live="polite">Uložením sa vytvorí vlastná téma. Ak už upravuješ vlastnú tému, aktualizuje sa jej uložená verzia.</p>
-</div>
+</details>
 </div>
 <div class="card" id="bgCard">
 <h2>Vlastné pozadie</h2>
@@ -221,7 +221,7 @@
 <div class="grid2" hidden="" id="bgGlassBox">
 <div class="row wide">
 <div class="info"><strong>Priehľadné karty a panely</strong><small>Pozadie presvitá cez karty, panely a rozvrh.</small></div>
-<label class="switch"><input id="bgGlass" type="checkbox"/><span>Zapnúť</span></label>
+<label class="switch"><input id="bgGlass" type="checkbox"/><span>Zapnuté</span></label>
 </div>
 <label class="field wide" id="bgQualityRow">Náročnosť na výkon
             <select id="bgGlassQuality">
@@ -410,7 +410,7 @@ Jakub Bystrý" rows="3"></textarea>
 <div class="card">
 <h2>Prezývka</h2>
 <p class="sub">Zobrazí sa v hlavičke namiesto mena. Ukladá sa len v tomto prehliadači.</p>
-<input id="nick" maxlength="40" placeholder="napr. Oliver" type="text"/>
+<input aria-label="Prezývka" id="nick" maxlength="40" placeholder="napr. Oliver" type="text"/>
 </div>
 <div class="card">
 <h2>Profilová fotka</h2>

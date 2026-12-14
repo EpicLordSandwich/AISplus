@@ -447,6 +447,9 @@
     const host = $('customThemeEditorFields');
     if (!host) return;
     ensureThemeDraft();
+    // Picking one of your own themes unfolds the editor once, since editing it is the likely next step.
+    const editor = $('customThemeEditor');
+    if (editor && S.theme.startsWith('c-') && editor.dataset.openedFor !== S.theme) { editor.open = true; editor.dataset.openedFor = S.theme; }
     $('customThemeName').value = themeDraft.name;
     $('customThemeMode').value = themeDraftMode;
     const fontSelect = $('customThemeFont');
@@ -573,7 +576,8 @@
   function renderOptionalFeatures() {
     document.querySelectorAll('[data-optional-setting]').forEach((input) => {
       const key = input.dataset.optionalSetting;
-      input.checked = HOME_PANEL_IDS.includes(key) ? S.ui.order.includes(key) : !!S.ui[key];
+      // data-invert: the setting hides something, the box reads "Zobraziť", so ticked means shown.
+      input.checked = HOME_PANEL_IDS.includes(key) ? S.ui.order.includes(key) : (input.hasAttribute('data-invert') ? !S.ui[key] : !!S.ui[key]);
     });
   }
 
@@ -1653,7 +1657,7 @@
           const order = S.ui.order.slice().filter((id) => HOME_PANEL_IDS.includes(id));
           const next = input.checked ? (order.includes(key) ? order : order.concat(key)) : order.filter((id) => id !== key);
           saveHomeOrder(next);
-        } else setUi(key, input.checked, renderOptionalFeatures);
+        } else setUi(key, input.hasAttribute('data-invert') ? !input.checked : input.checked, renderOptionalFeatures);
       });
     });
     $('badgeColor').addEventListener('change', (e) => { setUi('badgeColor', e.target.value, renderTweaks); $('badgeCustomColor').hidden = e.target.value !== 'custom'; });
@@ -1875,7 +1879,9 @@
       await commitProfile({ demo: AP.PROFILE_DEFAULTS.demo });
       return;
     } else return;
-    if (!confirm('Obnoviť predvolené hodnoty ' + RESET_LABELS[id] + '?')) return;
+    const own = id === 'vzhlad' ? Object.keys(S.customThemes || {}).length : 0;
+    const extra = own ? ' Zmažú sa aj tvoje vlastné témy (' + own + '). Ak ich chceš zachovať, najprv ich exportuj.' : '';
+    if (!confirm('Obnoviť predvolené hodnoty ' + RESET_LABELS[id] + '?' + extra)) return;
     commit(patch, { render: renderAll });
   }
   async function awaitProfileDefaults() {

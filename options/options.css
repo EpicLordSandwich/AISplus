@@ -64,6 +64,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-3); }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }
+:is(input, select, textarea):disabled { opacity: .5; cursor: not-allowed; }
 button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 button.ghost { background: transparent; }
 button.danger { background: var(--crit); color: #fff; border-color: var(--crit); }
@@ -738,7 +739,14 @@ input[type="text"], input[type="search"], input:not([type]), select, textarea { 
 }
 
 /* Built-in custom theme editor */
-.custom-theme-editor { display: grid; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.custom-theme-editor { display: block; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.custom-theme-editor > :not(summary) { margin-top: 12px; }
+/* The editor is long, so it stays folded until asked for; the heading is the button. */
+.custom-theme-editor > summary { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; list-style: none; }
+.custom-theme-editor > summary::-webkit-details-marker { display: none; }
+.custom-theme-editor > summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s ease; }
+.custom-theme-editor[open] > summary::before { transform: rotate(45deg); }
+.custom-theme-editor > summary:hover h3 { color: var(--link); }
 .custom-theme-editor-heading h3 { margin: 0 0 4px; font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--text); }
 .custom-theme-editor-heading .note { max-width: 82ch; }
 .custom-theme-meta { margin: 0; }
