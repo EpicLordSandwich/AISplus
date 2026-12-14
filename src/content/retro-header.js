@@ -163,7 +163,7 @@
     const ema = box.querySelector('.ap-n-counts');
     const parts = [
       [c.mail, '/auth/posta/?lang=sk', plural(c.mail, 'správa', 'správy', 'správ')],
-      [c.docs, '/auth/dok_server/index.pl?lang=sk', plural(c.docs, 'dokument', 'dokumenty', 'dokumentov')],
+      [c.docs, '/auth/dok_server/nove_dok.pl?lang=sk', plural(c.docs, 'dokument', 'dokumenty', 'dokumentov')],
       [c.todo, '/auth/todo/?lang=sk', plural(c.todo, 'úloha', 'úlohy', 'úloh')],
     ];
     const signature = JSON.stringify(parts);

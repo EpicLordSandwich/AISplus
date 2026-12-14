@@ -212,7 +212,7 @@
   function renderLinks(page) {
     const ol = document.querySelector('nav[aria-label="breadcrumb"] ol.breadcrumb');
     let li = ol && ol.querySelector('li.ap-links');
-    if (!ol || !page.S.links.length) { if (li) li.remove(); return; }
+    if (!ol || !page.S.links.length || (!page.demo && AP.text.isPublicAisPage(location.hostname, location.pathname))) { if (li) li.remove(); return; }
     const mailCount = page.demo ? String(AP.demo.mails(Date.now()).filter((m) => m.unread).length) : menuBadge('usermenu-email');
     const docsCount = page.demo ? '' : menuBadge('usermenu-ds');
     const signature = JSON.stringify([page.S.links, mailCount, docsCount, location.pathname]);

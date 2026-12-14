@@ -27,7 +27,7 @@ class H(http.server.BaseHTTPRequestHandler):
             store = {'local': {'settings': {'theme': 'classic'}, 'profile': {}}, 'sync': {}}
             tags = '\n'.join(f'<script src="/ap/{s}"></script>' for s in scripts)
             body = f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/ap/build/ais-plus.css"><script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="/ap/chrome-stub.js"></script>{tags}</head>
-<body><div id="stranka"><main><div id="menitko"></div><a id="docs" href="/auth/dok_server/nove_dok.pl?lang=sk">Dokumenty</a><script>if (location.hash === '#go') setTimeout(() => document.getElementById('docs').click(), 3000);</script></main></div></body></html>'''
+<body><div id="stranka"><main><div id="menitko"></div><a id="docs" href="/auth/dok_server/index.pl?lang=sk">Dokumenty</a><script>if (location.hash === '#go') setTimeout(() => document.getElementById('docs').click(), 3000);</script></main></div></body></html>'''
         self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers(); self.wfile.write(body.encode())
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{srv.server_port}'
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as prof:
     except Exception: proc.kill()
 check('pre=true' in reports, f'the document page ran as a prerender {reports}')
 check('activated' in reports, f'the click activated the prerendered page {reports}')
-clicked = [h for h in hits if 'nove_dok.pl' in h[0]]
+clicked = [h for h in hits if "index.pl" in h[0]]
 check(len(clicked) == 1, f'the clicked page was requested once, not again on the click {hits}')
 srv.shutdown()
 sys.exit(1 if fails else 0)

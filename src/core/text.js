@@ -74,5 +74,11 @@
     return /^\/system\/login\.pl/i.test(String(path || ''));
   }
 
-  AP.text = { fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage };
+  // The public pages of is.stuba.sk (the root, the login) have no signed-in area behind them, so the
+  // AIS+ quick links (mail, documents) would only lead to a login. Anywhere else the links stay.
+  function isPublicAisPage(host, path) {
+    return /(^|\.)is\.stuba\.sk$/i.test(String(host || '')) && !/^\/auth\//i.test(String(path || ''));
+  }
+
+  AP.text = { isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage };
 })(self);

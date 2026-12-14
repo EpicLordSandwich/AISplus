@@ -11,10 +11,8 @@
   const ID = 'ap-preload';
   const RULES = {
     prerender: [
-      // Explicitly warm the document-server landing page requested by the user.
+      // Only the document tree is warmed up; the other document pages load on click as usual.
       { urls: ['/auth/dok_server/index.pl?lang=sk'], eagerness: 'immediate' },
-      // Also prerender other document-server links encountered in AIS.
-      { where: { href_matches: { pathname: '/auth/dok_server/*', search: '*' } }, eagerness: 'immediate' },
     ],
   };
 
