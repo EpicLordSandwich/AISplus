@@ -6,6 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>AIS+: nastavenia</title>
 <link href="options.css" rel="stylesheet"/>
+<link href="onboarding.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="wrap">
@@ -17,7 +18,7 @@
 </button>
 <div class="history-actions" aria-label="História zmien">
 <button type="button" class="ghost" id="undoSettings" aria-label="Vrátiť poslednú zmenu" disabled title="Vrátiť poslednú zmenu (Ctrl+Z)">Späť</button>
-<button type="button" class="ghost" id="redoSettings" aria-label="Zopakovať poslednú vrátenú zmenu" disabled title="Zopakovať zmenu (Ctrl+Shift+Z)">Znova</button>
+<button type="button" class="ghost" id="redoSettings" aria-label="Zopakovať poslednú vrátenú zmenu" disabled title="Zopakovať zmenu (Ctrl+Y)">Znova</button>
 </div>
 <span aria-live="polite" class="save-indicator" data-state="loading" id="saveIndicator" role="status">
 <span aria-hidden="true" class="save-dot"></span><span id="saveLabel">Načítavam…</span>
@@ -423,7 +424,7 @@ Jakub Bystrý" rows="3"></textarea>
 <div class="card">
 <h2>Prezývka</h2>
 <p class="sub">Zobrazí sa v hlavičke namiesto mena. Ukladá sa len v tomto prehliadači.</p>
-<input aria-label="Prezývka" id="nick" maxlength="40" placeholder="napr. Oliver" type="text"/>
+<input aria-label="Prezývka" id="nick" maxlength="40" placeholder="napr. Akademik" type="text"/>
 </div>
 <div class="card">
 <h2>Profilová fotka</h2>
@@ -533,6 +534,11 @@ Jakub Bystrý" rows="3"></textarea>
 </section>
 <!-- ===================== Pomocník ===================== -->
 <section class="panel" id="pomocnik"><div class="panel-heading"><h2>Pomocník</h2><p>Vysvetlenia funkcií AIS+ a postupy pri riešení problémov.</p></div>
+<div class="card" id="tourCard">
+<h2>Sprievodca nastaveniami</h2>
+<p class="sub">Krátka prehliadka toho, čo kde v nastaveniach nájdeš. Trvá asi minútu.</p>
+<div class="inline"><button id="replayTour" type="button">Spustiť sprievodcu</button></div>
+</div>
 <div class="card" id="reportCard">
 <h2>Nahlásiť problém</h2>
 <p class="sub">Niečo nefunguje alebo vyzerá zle? Popíš, čo si robil a čo sa stalo, a prilož snímku obrazovky. Diagnostika obsahuje verziu, prehliadač a tvoje nastavenia AIS+, žiadne údaje z AIS. Pred odoslaním si ju môžeš pozrieť.</p>
@@ -633,5 +639,6 @@ Jakub Bystrý" rows="3"></textarea>
 <script src="../src/core/text.js"></script>
 <script src="../src/core/demo.js"></script>
 <script src="options.js"></script>
+<script src="onboarding.js"></script>
 </body>
 </html>

@@ -17,3 +17,8 @@ $ .menitko-all a { color: var(--link) !important; font-size: var(--text-sm); }
 
 :root[data-ap-v-cards="glass"] #closed-sections .closed-section { background: color-mix(in srgb, var(--chip-bg) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 :root[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }
+
+/* A closed card keeps the look chosen for cards (Rám, Vystúpené, Zasunuté), like the open ones. */
+:root[data-ap-v-cards="outline"] #closed-sections .closed-section { background: transparent !important; border-color: var(--border-strong) !important; box-shadow: none !important; }
+:root[data-ap-v-cards="raised"] #closed-sections .closed-section { box-shadow: var(--shadow-2) !important; border-color: transparent !important; }
+:root[data-ap-v-cards="inset"] #closed-sections .closed-section { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 13%, transparent) !important; }

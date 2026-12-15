@@ -1,6 +1,9 @@
 // Minimal chrome.* stand-in for running the extension's scripts on a file:// fixture.
 (() => {
   const data = window.__AP_STORE__ || {};
+  // The settings page greets a first visit with a welcome and a tour. Tests of other things start
+  // as a returning user; a test of the welcome itself sets __AP_ONBOARDING__.
+  if (!window.__AP_ONBOARDING__) { data.local = data.local || {}; if (!('ap:onboarding' in data.local)) data.local['ap:onboarding'] = { done: true }; }
   const listeners = [];
   const area = (name) => ({
     async get(keys) {

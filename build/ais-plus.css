@@ -585,8 +585,10 @@
 :root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .menusectionclose a:hover { --ap-close-mark: var(--crit); }
 
 /* A card folded with OSY's yellow light keeps only its heading. */
-:root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal.ap-folded :is(.polozky ul, .sekce-drive) { display: none !important; }
-:root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal.ap-folded .polozky { height: auto !important; }
+/* Everything under the heading goes, not only the list: an empty card body is not "minimised". */
+:root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal.ap-folded :is(.polozky ul, .sekce-drive, .polozky-obr) { display: none !important; }
+:root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal.ap-folded :is(.polozky, .ramecek-boky, .ramecek-boky > div) { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; }
+:root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal.ap-folded { height: auto !important; min-height: 0 !important; align-self: start !important; }
 
 :root[data-ap]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky ul li a {
   display: inline-block;
@@ -639,6 +641,11 @@
 
 :root[data-ap-v-cards="glass"] #closed-sections .closed-section { background: color-mix(in srgb, var(--chip-bg) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 :root[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }
+
+/* A closed card keeps the look chosen for cards (Rám, Vystúpené, Zasunuté), like the open ones. */
+:root[data-ap-v-cards="outline"] #closed-sections .closed-section { background: transparent !important; border-color: var(--border-strong) !important; box-shadow: none !important; }
+:root[data-ap-v-cards="raised"] #closed-sections .closed-section { box-shadow: var(--shadow-2) !important; border-color: transparent !important; }
+:root[data-ap-v-cards="inset"] #closed-sections .closed-section { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 13%, transparent) !important; }
 
 /* appIcons – rows of large application icons (.rada-ikon > a.app-ikona). */
 

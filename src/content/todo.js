@@ -170,7 +170,7 @@
     id: 'todo',
     top: true,
     chrome: true,
-    enabled: (page) => (page.S.ui.todo || page.demo) && !!document.getElementById('menitko'),
+    enabled: (page) => page.S.ui.todo && !!document.getElementById('menitko'),
     async start() { editing = null; await Promise.all([load(), home.loadCollapsed()]); render(); window.dispatchEvent(new CustomEvent('ap:data', { detail: { source: 'todo' } })); },
     update() { if (!document.getElementById('ap-todo')) render(); },
     stop() { home.remove('ap-todo'); },

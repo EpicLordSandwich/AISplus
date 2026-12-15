@@ -142,7 +142,7 @@
     custom: { accent: '', link: '', radius: '', font: '' },
     logo: '',
     ui: {
-      aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, noticesVisibility: 'show', hiddenNoticeTypes: [], mail: true, schedule: true, todo: true,
+      aisLogo: true, hideOperinfo: false, hideCrumbButtons: true, noticesVisibility: 'show', hiddenNoticeTypes: [], mail: true, schedule: true, todo: true,
       pomodoro: false,
       today: false, notifications: false, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'], hiddenAisCards: [],
       layout: 'wide',

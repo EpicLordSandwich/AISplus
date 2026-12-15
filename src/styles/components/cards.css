@@ -47,8 +47,10 @@ $ #vsechny-polozky .menusectionclose a::after { transform: translate(-50%, -50%)
 $ #vsechny-polozky .menusectionclose a:hover { --ap-close-mark: var(--crit); }
 
 /* A card folded with OSY's yellow light keeps only its heading. */
-$ #vsechny-polozky .polozky-obal.ap-folded :is(.polozky ul, .sekce-drive) { display: none !important; }
-$ #vsechny-polozky .polozky-obal.ap-folded .polozky { height: auto !important; }
+/* Everything under the heading goes, not only the list: an empty card body is not "minimised". */
+$ #vsechny-polozky .polozky-obal.ap-folded :is(.polozky ul, .sekce-drive, .polozky-obr) { display: none !important; }
+$ #vsechny-polozky .polozky-obal.ap-folded :is(.polozky, .ramecek-boky, .ramecek-boky > div) { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; }
+$ #vsechny-polozky .polozky-obal.ap-folded { height: auto !important; min-height: 0 !important; align-self: start !important; }
 
 $ #vsechny-polozky .polozky ul li a {
   display: inline-block;

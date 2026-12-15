@@ -2,6 +2,16 @@
 
 ## 2.6.0
 
+### Uvítanie a sprievodca
+- Pri prvom otvorení nastavení sa zobrazí uvítanie „ahoj“ napísané ťahom na jemnom farebnom pozadí a krátky sprievodca nastaveniami (Ďalší / Predošlý krok v strede dole, Preskočiť vpravo dole, šípky a Esc). Znova sa dá spustiť v časti Pomocník.
+- Ctrl+Z vráti a Ctrl+Y (alebo Ctrl+Shift+Z) zopakuje zmenu v nastaveniach aj po kliknutí na prepínač.
+- Lupa a otáznik AIS v navigácii sú predvolene skryté.
+- Opravené: v demo profile sa odobraté widgety vracali na domovskú stránku; demo profil teraz rešpektuje vlastnú prezývku a fotku a panel Dnes už nemá štítok DEMO.
+- Opravené: do prezývky sa dala napísať medzera iba s ťažkosťami.
+- Opravené: žltý gombík v téme OS Y zbalí kartu na jej nadpis, namiesto prázdneho okna.
+- Zatvorené karty AIS majú rovnaký vzhľad (Rám, Vystúpené, Zasunuté) ako otvorené.
+- Vybraná položka v menu nastavení je rovnako široká ako hľadanie a oddeľovače.
+
 ### Úpravy po testovaní
 - Opravené: veľké tapety (napr. 5K JPG alebo 4K PNG) sa uložili, ale na stránke sa nezobrazili. Chromium zahodí hodnotu CSS premennej nad 2 MB, preto sa tapeta teraz vždy uloží pod tento limit (do 3840 px, WebP). Príliš veľký starší obrázok nastavenia označia a stačí ho nahrať znova.
 - Vlastné pozadie a priehľadnosť sú iba na domovskej stránke; voľba „Všetky stránky AIS“ bola odstránená.

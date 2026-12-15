@@ -128,7 +128,7 @@
     id: 'mail',
     top: true,
     chrome: true,
-    enabled: (page) => (page.S.ui.mail || page.demo) && !!document.getElementById('menitko'),
+    enabled: (page) => page.S.ui.mail && !!document.getElementById('menitko'),
     async start(page) {
       state = { items: [], unread: 0, time: 0, status: '', error: '' };
       await home.loadCollapsed();

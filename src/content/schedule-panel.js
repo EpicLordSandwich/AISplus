@@ -307,7 +307,7 @@
     id: 'schedule',
     top: true,
     chrome: true,
-    enabled: (p) => (p.S.ui.schedule || p.demo) && !!document.getElementById('menitko'),
+    enabled: (p) => p.S.ui.schedule && !!document.getElementById('menitko'),
     async start(p) {
       state = { html: '', url: '', time: 0, status: '', error: '', detail: '' };
       await home.loadCollapsed();

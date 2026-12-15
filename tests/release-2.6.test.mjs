@@ -68,3 +68,18 @@ test('home panels are managed only in the layout editor, not duplicated in optio
   const optional = (html.match(/<section\b[^>]*id="volitelne"[\s\S]*?<\/section>/) || [''])[0];
   for (const key of ['today', 'mail', 'schedule', 'todo', 'pomodoro']) assert.doesNotMatch(optional, new RegExp('data-optional-setting="' + key + '"'));
 });
+
+test('demo mode respects the widgets the user removed, and their own name and photo', () => {
+  for (const file of ['mail', 'todo', 'pomodoro', 'schedule-panel']) assert.doesNotMatch(read('src/content/' + file + '.js'), /\|\| p(age)?\.demo\)/, file);
+  const header = read('src/content/header.js');
+  assert.match(header, /const shown = page\.profile\.nick \|\| \(page\.demo \? AP\.demo\.profile\.name : ''\);/);
+  assert.match(header, /const src = ownPhoto \|\| \(page\.demo \? AP\.demo\.profile\.avatar : ''\);/);
+  assert.doesNotMatch(read('src/content/today.js'), /'DEMO'/);
+});
+
+test('settings: Ctrl+Z / Ctrl+Y work after clicking a control, AIS search and help are hidden by default', () => {
+  const options = read('options/options.js');
+  assert.match(options, /const redo = key === 'y' \|\| \(key === 'z' && event\.shiftKey\);/);
+  assert.match(read('src/core/settings.js'), /hideCrumbButtons: true/);
+  assert.match(read('options/options.html'), /placeholder="napr\. Akademik"/);
+});

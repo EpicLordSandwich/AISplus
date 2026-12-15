@@ -125,7 +125,7 @@
     id: 'pomodoro',
     top: true,
     chrome: true,
-    enabled: (page) => (page.S.ui.pomodoro || page.demo) && !!document.getElementById('menitko'),
+    enabled: (page) => page.S.ui.pomodoro && !!document.getElementById('menitko'),
     async start(page) {
       const r = await chrome.storage.local.get(KEY).catch(() => ({}));
       const saved = r[KEY];

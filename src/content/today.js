@@ -135,7 +135,7 @@
     actions.push(refresh);
     panel.toggleAttribute('data-collapsed', home.isCollapsed('ap-today'));
     const head = home.header(Object.assign({
-      title: 'Dnes', badge: AP.page.demo ? 'DEMO' : '', status: 'Údaje z AIS a lokálnych úloh', actions,
+      title: 'Dnes', status: 'Údaje z AIS a lokálnych úloh', actions,
     }, home.collapsible('ap-today', render)));
     const body = el('div', 'ap-panel-body ap-today');
     body.hidden = home.isCollapsed('ap-today');

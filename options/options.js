@@ -216,6 +216,22 @@
     toggleAdminMode();
   }, true);
 
+  // Ctrl/Cmd+Z undoes the last settings change, Ctrl/Cmd+Y or Ctrl/Cmd+Shift+Z redoes it, like the
+  // Späť / Znova buttons. A text field keeps its own typing undo.
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    const redo = key === 'y' || (key === 'z' && event.shiftKey);
+    if (key !== 'z' && !redo) return;
+    const target = event.target;
+    const typing = target && (target.isContentEditable || target.tagName === 'TEXTAREA'
+      || (target.tagName === 'INPUT' && !/^(checkbox|radio|range|color|button|submit|file)$/i.test(target.type)));
+    if (typing) return;
+    event.preventDefault();
+    if (redo) { if (redoStack.length) redoChange(); }
+    else if (undoStack.length) undoChange();
+  });
+
   // chrome.commands are relayed by the background worker to the active tab.
   // The AIS content script is not injected into this extension-owned settings page,
   // so handle the mode command here as well.
@@ -1220,7 +1236,9 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   async function renderProfile() {
-    $('nick').value = P.nick;
+    // Never rewrite the field while typing: the stored value is trimmed, so a space just typed
+    // between two words would vanish on the next save.
+    if (document.activeElement !== $('nick') && $('nick').value !== P.nick) $('nick').value = P.nick;
     const av = P.avatar;
     const img = $('avatarPreview');
     const isGif = /^data:image\/gif/.test(av.dataUrl);
@@ -2116,13 +2134,7 @@
         e.preventDefault();
         input.focus();
         input.select();
-        return;
       }
-      const target = e.target;
-      const editing = target && (target.matches('input, textarea, select') || target.isContentEditable);
-      if (editing || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
-      e.preventDefault();
-      if (e.shiftKey) redoChange(); else undoChange();
     });
   }
   function addBackgroundPanel() {

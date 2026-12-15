@@ -37,8 +37,8 @@
   }
 
   function userName(page) {
-    if (page.demo) return AP.demo.profile.name;
     if (page.profile.nick) return page.profile.nick;
+    if (page.demo) return AP.demo.profile.name;
     const divs = infoDivs();
     return divs.length ? divs[divs.length - 1].textContent.trim() : '';
   }

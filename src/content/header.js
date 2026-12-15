@@ -39,7 +39,8 @@
     const { nameDay, name } = infoParts();
     const link = profileLink();
     const ident = document.querySelector('#menu-popup .user-info .ident');
-    const shown = page.demo ? AP.demo.profile.name : page.profile.nick;
+    // Demo hides the real identity; the user's own nickname and photo still win over the stand-ins.
+    const shown = page.profile.nick || (page.demo ? AP.demo.profile.name : '');
     for (const node of [name, link]) { if (shown) setText(node, shown); else restoreText(node); }
     if (page.demo) {
       setText(ident, AP.demo.profile.study);
@@ -93,8 +94,8 @@
     // A fun theme is a whole look of its own; a photo from outside it would break the illusion,
     // so the AIS photo stays. Demo mode still swaps it, because that is about hiding real data.
     const ownPhoto = !page.computed.fun && (av.mode === 'custom' ? av.dataUrl : av.mode === 'url' ? av.url : '');
-    const src = page.demo ? AP.demo.profile.avatar : ownPhoto;
-    const crop = !page.demo && av.mode === 'custom' && av.crop && /^data:image\/gif/.test(av.dataUrl) ? av.crop : { zoom: 1, x: 0, y: 0 };
+    const src = ownPhoto || (page.demo ? AP.demo.profile.avatar : '');
+    const crop = ownPhoto && av.mode === 'custom' && av.crop && /^data:image\/gif/.test(av.dataUrl) ? av.crop : { zoom: 1, x: 0, y: 0 };
     const id = ownId();
     if (!page.demo) rememberOriginalPhoto(id);
     for (const img of photoImages(id)) {

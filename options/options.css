@@ -604,7 +604,7 @@ header.top {
   gap: 7px;
 }
 .nav-group {
-  padding: 7px 10px 9px 0;
+  padding: 7px 0 9px;
   border-bottom: 1px solid var(--border);
   gap: 2px;
 }
@@ -931,6 +931,6 @@ input[type="radio"]:focus-visible { outline: 2px solid var(--accent); outline-of
 
 /* Quiet scrollbars that follow the theme; the navigation shows its own only while hovered. */
 html { scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent; }
-.nav { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.nav { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .nav:hover, .nav:focus-within { scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent; }
 @media (max-width: 480px) { .cb-option { grid-template-columns: auto minmax(0, 1fr); } .cb-swatches { grid-column: 2; } }
