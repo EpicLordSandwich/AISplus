@@ -74,13 +74,13 @@
   --icon-btn-radius: 999px;
   --seg-bg: var(--surface-raised);
   --seg-border: var(--border);
-  --seg-radius: 999px;
+  --seg-radius: 4px;
   --seg-pad: 2px;
   --seg-gap: 2px;
   --seg-item-bg: transparent;
   --seg-item-fg: var(--muted);
   --seg-item-border: transparent;
-  --seg-item-radius: 999px;
+  --seg-item-radius: 3px;
   --pressed-bg: var(--accent);
   --pressed-fg: var(--on-accent);
   --pressed-border: transparent;
@@ -162,11 +162,14 @@
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn),
 :root[data-ap-ui] .ap-ui .ap-seg > button {
   font: inherit; font-size: var(--text-sm); color: var(--control-fg);
-  background: var(--control-bg); border: 1px solid var(--control-border); border-radius: var(--control-radius);
+  background: var(--control-bg); border: 1px solid var(--control-border); border-radius: min(var(--control-radius), 5px);
   padding: 4px 10px; min-height: 28px; cursor: pointer; transition: border-color .12s, background-color .12s, color .12s;
 }
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):hover,
-:root[data-ap-ui] .ap-ui .ap-seg > button:hover { border-color: var(--accent); }
+:root[data-ap-ui] .ap-ui .ap-seg > button:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--control-border));
+  background-color: color-mix(in srgb, var(--accent) 5%, var(--control-bg));
+}
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):focus-visible,
 :root[data-ap-ui] .ap-ui .ap-seg > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 :root[data-ap-ui] .ap-ui .ap-btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -230,23 +233,23 @@
   background-repeat: no-repeat;
 }
 
-/* "Priehľadné karty a panely": the wallpaper shows through the surfaces that sit on the page, so
-   it reads as one picture rather than a strip behind opaque boxes. Only the tokens change, so
-   every rule that paints a surface follows along. Popups, menus and dialogs are deliberately left
-   opaque: they carry text over whatever happens to be under them, and a photo behind a dropdown
-   is where this stops being readable. */
-/* --card-bg alone carries this: AIS's own wrappers are already made transparent by the page
-   component, so the surfaces still painting over the wallpaper are the cards and the AIS+ panels,
-   and both take their fill from this one token. --surface is deliberately left alone, because
-   --popup-bg is built from it and a see-through dropdown over a photo is unreadable. */
-:root[data-ap-bg][data-ap-bg-glass] { --card-bg: color-mix(in srgb, var(--bg-2) 62%, transparent); }
-/* The transparency above costs nothing. The blur does: the browser repaints whatever shows
-   through each surface as the page moves, which is where an older machine loses its frames. So
-   the level decides the radius, and "low" leaves it out entirely rather than scaling it down to
-   something that still costs. A touch more fill at "low" makes up for the missing softening. */
-:root[data-ap-bg][data-ap-bg-glass="low"] { --card-bg: color-mix(in srgb, var(--bg-2) 72%, transparent); }
-:root[data-ap-bg][data-ap-bg-glass="medium"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(2px); }
-:root[data-ap-bg][data-ap-bg-glass="high"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(6px); }
+/* "Priehľadné karty a panely": surfaces on the page let the wallpaper (or the page colour) show
+   through. page.js mixes the transparency into --card-bg, so a custom card tint stays the base
+   colour. Popups, menus and dialogs stay opaque: they carry text over whatever is under them.
+   The level decides only the blur, which is what costs frames on an older machine; "low" has none. */
+:root[data-ap-bg-glass] { --ap-glass-blur: none; }
+:root[data-ap-bg-glass="medium"] { --ap-glass-blur: blur(2px); }
+:root[data-ap-bg-glass="high"] { --ap-glass-blur: blur(6px); }
+:root[data-ap-bg-glass] :is(.ap-panel, .ap-focus-box, #vsechny-polozky .polozky-obal, #closed-sections .closed-section, .uis-masonry-box, .uisLegend) {
+  background: var(--card-bg) !important;
+  -webkit-backdrop-filter: var(--ap-glass-blur) !important;
+  backdrop-filter: var(--ap-glass-blur) !important;
+}
+/* Content tables get the same fill, without blur: AIS nests tables, and a blur per level would
+   multiply the cost. Only outermost tables, never tabs, notices or the timetable's own colours. */
+:root[data-ap-bg-glass] #stranka table:not(table table, .portal_menu, .zasadky-crit, .zasadky-warning, .zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background: var(--card-bg) !important;
+}
 
 /* Element picker highlight (diagnostics). */
 :root [data-ap-picking] { outline: 2px dashed #e5484d !important; outline-offset: 1px !important; cursor: crosshair !important; }
@@ -256,6 +259,14 @@
    even when the user turns off AIS+ styling for the notices component. */
 :root[data-ap-notices="hide-all"] .zasadky-container { display: none !important; }
 :root[data-ap-notices="hide-warnings"] .zasadky-container :is(.zasadky-warning, table.zasadky-warning):not(.zasadky-crit) { display: none !important; }
+
+
+/* Per-kind notice visibility (Nastavenia → Voliteľné funkcie → Dôležité oznamy AIS). */
+:root[data-ap-notices-hidden~="critical"] :is(.zasadky-crit, table.zasadky-crit) { display: none !important; }
+:root[data-ap-notices-hidden~="warning"] :is(.zasadky-warning, table.zasadky-warning) { display: none !important; }
+:root[data-ap-notices-hidden~="info"] :is(.zasadky-info, table.zasadky-info) { display: none !important; }
+/* Native AIS cards the user hid completely (not the same as folding them). */
+#vsechny-polozky .polozky-obal.ap-user-hidden-card { display: none !important; }
 
 /* page – background, text, links, headings, separators, scrollbars.
    `:root[data-ap]:not([data-ap-skip~="page"])` is expanded by tools/build-css.mjs to the component scope. */
@@ -279,6 +290,26 @@
   color: inherit !important;
   border-color: var(--border) !important;
 }
+
+/* Content/detail tables must not become see-through just because a wallpaper is active.
+   AIS renders many detail pages as plain tables without .zahlavi or .form-edit classes, so
+   the page reset above otherwise removes every readable surface from those pages. Keep the
+   normal table surface opaque; the explicit glass setting opts these tables into translucency.
+   Navigation, timetable grids and semantic notice cards keep their own dedicated styling. */
+:root[data-ap]:not([data-ap-skip~="page"]) :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+:root[data-ap][data-ap-bg-glass] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background-color: var(--card-bg) !important;
+}
+:root[data-ap][data-ap-bg-glass="medium"] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+:root[data-ap][data-ap-bg-glass="high"] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
 :root[data-ap]:not([data-ap-skip~="page"]) :where(#stranka) :where(td, th)[bgcolor]:not(.ap-keep) {
   background-color: var(--surface-raised) !important;
   color: var(--text) !important;
@@ -307,6 +338,10 @@
 @media print {
   :root[data-ap]:not([data-ap-skip~="page"]), :root[data-ap]:not([data-ap-skip~="page"]) body { background: #ffffff !important; color: #000000 !important; }
 }
+
+
+/* Global glass applies to compact AIS closed-card chips as well as full cards. */
+:root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }
 
 /* header – #header: logo, date, name day, user name and photo. */
 
@@ -338,6 +373,10 @@
   border-bottom: 2px solid var(--accent) !important;
 }
 :root[data-ap]:not([data-ap-skip~="header"])[data-ap-v-header="line"] { --header-fg: var(--text); }
+
+:root[data-ap]:not([data-ap-skip~="header"])[data-ap-v-header="glass"] #header { background: color-mix(in srgb, var(--header-bg) 76%, transparent) !important; backdrop-filter: blur(10px); border-bottom-color: color-mix(in srgb, var(--header-fg) 18%, transparent) !important; }
+:root[data-ap]:not([data-ap-skip~="header"])[data-ap-v-header="raised"] #header { box-shadow: 0 5px 16px color-mix(in srgb, var(--text) 13%, transparent) !important; border-bottom-color: transparent !important; }
+:root[data-ap]:not([data-ap-skip~="header"])[data-ap-v-header="inset"] #header { box-shadow: inset 0 -3px 8px color-mix(in srgb, var(--text) 14%, transparent) !important; }
 
 /* usermenu – #menu-popup (opened with data-active="true"). */
 
@@ -391,6 +430,23 @@
 :root[data-ap]:not([data-ap-skip~="breadcrumb"])[data-ap-hide-crumb-buttons] nav[aria-label="breadcrumb"] .buttonsinbreadcrumbs { display: none !important; }
 
 :root[data-ap]:not([data-ap-skip~="breadcrumb"])[data-ap-v-breadcrumb="plain"] nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; }
+:root[data-ap]:not([data-ap-skip~="breadcrumb"])[data-ap-v-breadcrumb="glass"] nav[aria-label="breadcrumb"] {
+  background: color-mix(in srgb, var(--nav-bg) 74%, transparent) !important;
+  border-top-color: color-mix(in srgb, var(--nav-border) 65%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--nav-border) 65%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+/* Keep the selected glass material above the generic breadcrumb surface rule. */
+:root:root:root[data-ap-v-breadcrumb="glass"] nav[aria-label="breadcrumb"] {
+  background: color-mix(in srgb, var(--nav-bg) 38%, transparent) !important;
+  border-top-color: color-mix(in srgb, var(--nav-border) 52%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--nav-border) 52%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+}
 
 /* title – #titulek: page heading, subtitle (inline 11px) and separator. */
 
@@ -442,6 +498,14 @@
   background: var(--surface-raised) !important;
 }
 :root[data-ap]:not([data-ap-skip~="tabs"])[data-ap-v-tabs="boxed"] table.portal_menu td.odsazena.active a { background: var(--surface) !important; border-color: var(--border-strong); }
+:root[data-ap]:not([data-ap-skip~="tabs"])[data-ap-v-tabs="glass"] :where(.portal_menu_wrapper, table.portal_menu) {
+  background: color-mix(in srgb, var(--surface) 72%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+}
+:root[data-ap]:not([data-ap-skip~="tabs"])[data-ap-v-tabs="glass"] table.portal_menu td.odsazena a { border-bottom-color: color-mix(in srgb, var(--tab-fg) 30%, transparent); }
+:root[data-ap]:not([data-ap-skip~="tabs"])[data-ap-v-tabs="glass"] table.portal_menu td.odsazena.active a { background: color-mix(in srgb, var(--accent) 15%, transparent) !important; border-bottom-color: var(--accent); }
 
 /* paginator – page numbers under long lists. */
 
@@ -542,6 +606,20 @@
 :root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-cards="compact"] #vsechny-polozky .polozky ul li { line-height: 1.25; }
 :root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-cards="compact"] #vsechny-polozky .polozky ul li a { padding-block: 0; }
 
+:root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-cards="inset"] #vsechny-polozky .polozky-obal { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 13%, transparent) !important; }
+:root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-cards="glass"] #vsechny-polozky .polozky-obal {
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--card-border) 70%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+:root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-tabs="raised"] table.portal_menu { box-shadow: 0 3px 9px color-mix(in srgb, var(--text) 12%, transparent); border-radius: var(--radius); }
+:root[data-ap]:not([data-ap-skip~="cards"])[data-ap-v-tabs="inset"] table.portal_menu { box-shadow: inset 0 2px 5px color-mix(in srgb, var(--text) 10%, transparent); border-radius: var(--radius); }
+
+:root[data-ap-bg-glass][data-ap-v-cards="glass"] #vsechny-polozky .polozky-obal {
+  background: var(--card-bg) !important;
+}
+
 /* closedSections – #closed-sections (icons of closed cards) and the open/close all links. */
 
 :root[data-ap]:not([data-ap-skip~="closedSections"]) #closed-sections .closed-section {
@@ -554,6 +632,13 @@
 :root[data-ap]:not([data-ap-skip~="closedSections"]) #closed-sections .closed-section:hover { border-color: var(--accent) !important; }
 :root[data-ap]:not([data-ap-skip~="closedSections"]) #closed-sections .closed-section svg { color: var(--accent); fill: currentColor; }
 :root[data-ap]:not([data-ap-skip~="closedSections"]) .menitko-all a { color: var(--link) !important; font-size: var(--text-sm); }
+
+:root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }
+:root[data-ap-bg-glass="medium"] #closed-sections .closed-section { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+:root[data-ap-bg-glass="high"] #closed-sections .closed-section { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+:root[data-ap-v-cards="glass"] #closed-sections .closed-section { background: color-mix(in srgb, var(--chip-bg) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+:root[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }
 
 /* appIcons – rows of large application icons (.rada-ikon > a.app-ikona). */
 
@@ -644,6 +729,16 @@
 :root[data-ap]:not([data-ap-skip~="tables"])[data-ap-v-tables="zebra"] table:has(tr.zahlavi) > tbody > tr:nth-child(even) > td:not(.ap-keep) { background-color: var(--table-stripe) !important; }
 :root[data-ap]:not([data-ap-skip~="tables"])[data-ap-v-tables="grid"] table:has(tr.zahlavi) :where(td, th) { border: 1px solid var(--table-border) !important; }
 :root[data-ap]:not([data-ap-skip~="tables"])[data-ap-v-tables="compact"] table:has(tr.zahlavi) :where(td, th) { padding: 2px 6px !important; }
+:root[data-ap]:not([data-ap-skip~="tables"])[data-ap-v-tables="glass"] :where(#stranka, #uisFixedBox) table:has(tr.zahlavi) {
+  background: color-mix(in srgb, var(--surface) 76%, transparent) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+:root[data-ap]:not([data-ap-skip~="tables"])[data-ap-v-tables="glass"] table:has(tr.zahlavi) > tbody > tr > td { background-color: transparent !important; }
+
+:root[data-ap-bg-glass][data-ap-v-tables="glass"] :where(#stranka, #uisFixedBox) table:has(tr.zahlavi) {
+  background: var(--card-bg) !important;
+}
 
 /* tableTools – AIS table manager toolbox (.jstm-toolbox, tm.js) and column toggles (.clm_main). */
 
@@ -700,20 +795,32 @@
   color: var(--button-fg) !important;
   border: 1px solid var(--button-border) !important;
   border-radius: var(--button-radius) !important;
-  padding: 5px 14px;
-  min-height: 30px;
+  padding: 5px 12px;
+  min-height: 31px;
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color .12s, border-color .12s;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
 }
 :root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *):hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--button-bg)) !important;
   border-color: var(--button-hover-border) !important;
+}
+:root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *):active {
+  background: color-mix(in srgb, var(--accent) 10%, var(--button-bg)) !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .08) !important;
+  transform: none !important;
 }
 :root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="submit"], input[type="button"], button):not(.ap-ui *):disabled { opacity: .55; cursor: default; }
 
 :root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="solid"] { --button-bg: var(--accent); --button-fg: var(--on-accent); --button-border: var(--accent); --button-hover-border: var(--text); }
 :root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="outline"] { --button-bg: transparent; --button-border: var(--accent); --button-fg: var(--link); }
 :root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="pill"] { --button-radius: 999px; }
+
+:root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="raised"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: 0 3px 7px color-mix(in srgb, var(--text) 16%, transparent) !important; transform: translateY(-1px); }
+:root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="inset"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--text) 13%, transparent) !important; }
 
 /* fields – text inputs, selects and textareas. Checkboxes, radios, files and
    images are deliberately excluded (see checks.css). */
@@ -737,6 +844,9 @@
   border-width: 0 0 1px !important;
 }
 :root[data-ap]:not([data-ap-skip~="fields"])[data-ap-v-fields="filled"] { --field-bg: var(--surface-raised); --field-border: transparent; }
+
+:root[data-ap]:not([data-ap-skip~="fields"])[data-ap-v-fields="raised"] :where(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], [type="tel"], [type="url"], [type="date"], [type="datetime-local"], [type="time"], :not([type])), select, textarea):not(.ap-ui *) { box-shadow: 0 2px 6px color-mix(in srgb, var(--text) 10%, transparent) !important; }
+:root[data-ap]:not([data-ap-skip~="fields"])[data-ap-v-fields="inset"] :where(input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], [type="tel"], [type="url"], [type="date"], [type="datetime-local"], [type="time"], :not([type])), select, textarea):not(.ap-ui *) { box-shadow: inset 0 2px 5px color-mix(in srgb, var(--text) 12%, transparent) !important; }
 
 /* checks – only the accent color changes. The browser keeps drawing the controls,
    so custom switches built on checkboxes (label.switch > input + span.slider) keep working. */
@@ -818,6 +928,9 @@
 @supports not (backdrop-filter: blur(1px)) {
   :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="glass"] :where(#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog) { background: var(--popup-bg) !important; }
 }
+
+:root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="raised"] #uisFixedBox .obsah, :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="raised"] #uisFloatingBox, :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="raised"] .ui-dialog { box-shadow: 0 18px 48px color-mix(in srgb, var(--text) 24%, transparent) !important; }
+:root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="inset"] #uisFixedBox .obsah, :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="inset"] #uisFloatingBox, :root[data-ap]:not([data-ap-skip~="dialogs"])[data-ap-v-dialogs="inset"] .ui-dialog { box-shadow: inset 0 2px 8px color-mix(in srgb, var(--text) 13%, transparent) !important; }
 
 /* datepicker – jQuery UI datepicker with the timepicker addon (#ui-datepicker-div). */
 
@@ -982,6 +1095,11 @@
 
 
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-panel { min-width: 0; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--card-radius, var(--radius)); box-shadow: var(--card-shadow); }
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-v-appanels="glass"] .ap-panel {
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-panel-head { display: flex; align-items: center; gap: var(--space-2); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-head-bg); }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-panel[data-collapsed] .ap-panel-head { border-bottom-color: transparent; }
 :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-panel-title { margin: 0; font-size: var(--text-md); font-weight: 600; }
@@ -1154,7 +1272,7 @@
 @media (max-width: 620px) { :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-focus-box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main" "actions"; } :root[data-ap-ui]:not([data-ap-skip~="apPanels"]) .ap-focus-actions { justify-content: flex-start; } }
 
 
-/* Notification centre: accessible right-side drawer, opened with Alt+Shift+N. */
+/* Notification centre: accessible right-side drawer, opened with Ctrl/Cmd+Shift+P. */
 :root[data-ap-ui] .ap-notice-overlay { position: fixed; inset: 0; z-index: 2147482000; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .32); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
 :root[data-ap-ui] .ap-notice-overlay[hidden] { display: none !important; }
 :root[data-ap-ui] .ap-notice-overlay.is-open { opacity: 1; pointer-events: auto; }
@@ -1172,6 +1290,13 @@
 :root[data-ap-ui] .ap-notice-source-status[hidden] { display: none; }
 :root[data-ap-ui] .ap-notice-drawer-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 22px 24px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 16px 12px 17px; margin: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: inset 3px 0 0 var(--info); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-task { box-shadow: inset 3px 0 0 var(--warn); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-schedule { box-shadow: inset 3px 0 0 var(--accent); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-critical { box-shadow: inset 3px 0 0 var(--crit); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-warning { box-shadow: inset 3px 0 0 var(--warn); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-info { box-shadow: inset 3px 0 0 var(--info); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice small { overflow-wrap: anywhere; }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice a { color: var(--link); text-underline-offset: 2px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content { min-width: 0; gap: 5px; padding-left: 4px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content strong { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content small { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
@@ -1208,6 +1333,9 @@
 :root[data-ap-ui] .ap-notice-mail-count { margin: 0 0 6px; color: var(--muted); font-size: var(--text-sm); }
 :root[data-ap-ui] .ap-notice-context-row.is-unread .ap-notice-context-title { font-weight: 700; }
 @media (max-width: 520px) { :root[data-ap-ui] .ap-notice-context-time { flex-basis: 76px; } }
+
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-v-apPanels="raised"] .ap-panel { box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 16%, transparent) !important; border-color: color-mix(in srgb, var(--card-border) 70%, var(--text)) !important; }
+:root[data-ap-ui]:not([data-ap-skip~="apPanels"])[data-ap-v-apPanels="inset"] .ap-panel { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 14%, transparent) !important; }
 
 /* apHeader – AIS+ buttons in the header (#ap-ctl) and custom links in the breadcrumb bar. */
 
@@ -1325,6 +1453,58 @@
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks small { min-width: 9.5em; text-align: right; color: var(--muted); }
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-checks li.is-low small { color: var(--crit); font-weight: 600; }
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-actions { display: flex; gap: 8px; }
+
+
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-section { display: grid; gap: 9px; border-top: 1px solid var(--border); padding-top: 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-section h3 { margin: 0; font-size: var(--text-md); font-weight: 650; color: var(--heading); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-control { display: grid; gap: 5px; font-size: var(--text-sm); font-weight: 600; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-control input[type="range"] { width: 100%; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-control select, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component select, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-css { width: 100%; min-width: 0; box-sizing: border-box; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-inline, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-card-tint, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-wallpaper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-inline input[type="color"], :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-card-tint input[type="color"] { width: 40px; height: 30px; padding: 1px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-wallpaper-preview { width: 100%; max-height: 120px; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-wallpaper-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-check { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-list { display: grid; gap: 6px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component > summary { cursor: pointer; font-size: var(--text-sm); font-weight: 650; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-body { display: grid; gap: 8px; padding-top: 8px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-css { min-height: 88px; resize: vertical; font: 12px/1.45 var(--font-mono, monospace); }
+@media (max-width: 520px) { :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te { top: 6px; right: 6px; bottom: 6px; width: calc(100vw - 12px); padding: 12px; } }
+
+/* The on-page editor must stay inside its own narrow viewport, even with long component names
+   or wide native controls (notably select and textarea at elevated browser zoom). */
+.ap-te, .ap-te * { box-sizing: border-box; }
+.ap-te { min-width: 0; max-width: calc(100vw - 24px); overflow-x: hidden; }
+.ap-te > *, .ap-te-section, .ap-te-component-list, .ap-te-component, .ap-te-component-body,
+.ap-te-control, .ap-te-name, .ap-te-field, .ap-te-note { min-width: 0; max-width: 100%; }
+.ap-te-component > summary { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.ap-te-component-body { width: 100%; }
+.ap-te-component-body :is(input, select, textarea) { width: 100%; min-width: 0; max-width: 100%; }
+.ap-te-component-body textarea { display: block; resize: vertical; }
+.ap-te-css { display: block; width: 100%; max-width: 100%; }
+.ap-te-card-tint select { flex: 1 1 190px; min-width: 0; max-width: 100%; }
+
+
+/* Base-theme selector lives in the same narrow side panel as the colour and component controls. */
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-base-theme select { width: 100%; min-width: 0; max-width: 100%; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-base-theme { min-width: 0; }
+
+
+/* AIS+ 2.6.2 – useful, compact component appearance choices in the theme side panel. */
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-list { display: grid; gap: 8px; min-width: 0; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-group { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-group > summary { cursor: pointer; padding: 9px 10px; font-size: var(--text-sm); font-weight: 650; color: var(--heading); background: var(--surface-raised); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-group-body { display: grid; min-width: 0; padding: 3px 10px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(112px, 42%); align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); min-width: 0; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-row:last-child { border-bottom: 0; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-info { display: grid; gap: 2px; min-width: 0; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-info strong { font-size: var(--text-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-info small { color: var(--muted); font-size: 11px; line-height: 1.3; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-select { width: 100%; min-width: 0; max-width: 100%; }
+@media (max-width: 380px) {
+  :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-row { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+}
 
 /* Nostalgia – the pre-2019 UIS header, rebuilt pixel for pixel from the original stylesheet
    (#hlavicka 170px burgundy, #ie1 82px with the STU banner, #univerzita 3em Tahoma, #menu 25px).

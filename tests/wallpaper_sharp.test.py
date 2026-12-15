@@ -33,7 +33,7 @@ with sync_playwright() as p:
 
     # On the AIS page the wallpaper shows, but the boot cache in AIS's localStorage stays small.
     slot = {'dataUrl': 'data:image/jpeg;base64,' + base64.b64encode(small.read_bytes()).decode(), 'dim': 30}
-    store = {'local': {'settings': {'theme': 'classic'}, 'profile': {'background': {'light': slot}}}, 'sync': {}}
+    store = {'local': {'settings': {'theme': 'classic'}, 'profile': {'background': {'light': slot, 'scope': 'all'}}}, 'sync': {}}
     tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
     f = HERE / 'fixtures' / '_sharp.html'
     f.write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
@@ -43,6 +43,19 @@ with sync_playwright() as p:
     st = pg.evaluate("() => ({ bg: document.documentElement.style.getPropertyValue('--ap-bg-image').startsWith('url(\"data:image/jpeg'), boot: (localStorage.getItem('ap:boot') || '').length, hasImg: (localStorage.getItem('ap:boot') || '').includes('data:image') })")
     check(st['bg'], 'the wallpaper is applied on the page')
     check(not st['hasImg'] and 0 < st['boot'] < 20000, f'the boot cache holds no picture ({st["boot"]} chars)')
+    pg.close()
+
+    # By default the wallpaper is for the dashboard only: a detail page keeps the plain surface.
+    for name, body, want in [('detail page', '<div id="stranka"><main><p>x</p></main></div>', False),
+                             ('dashboard', '<div id="stranka"><main><div id="menitko"></div></main></div>', True)]:
+        store = {'local': {'settings': {'theme': 'classic'}, 'profile': {'background': {'light': slot, 'glass': True}}}, 'sync': {}}
+        f.write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
+<script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
+</head><body>{body}{tags}</body></html>''')
+        pg = b.new_page(); pg.goto(f.as_uri()); pg.wait_for_timeout(700)
+        got = pg.evaluate("() => [document.documentElement.hasAttribute('data-ap-bg'), document.documentElement.hasAttribute('data-ap-bg-glass')]")
+        check(got == [want, want], f'{name}: wallpaper and glass {"on" if want else "off"} with the default scope {got}')
+        pg.close()
     pg.close(); f.unlink(missing_ok=True)
     b.close()
 sys.exit(1 if fails else 0)

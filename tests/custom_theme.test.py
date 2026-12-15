@@ -22,6 +22,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
         return pg
     saved = lambda pg: pg.evaluate("async () => (await chrome.storage.local.get('settings')).settings")
+    # The zip fixture is built here: *.zip files are ignored by git, so it cannot be checked in.
+    import zipfile
+    with zipfile.ZipFile(F / 'theme-test.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+        z.write(F / 'theme-test.json', 'theme-test.json'); z.write(F / 'theme-test.css', 'theme-test.css')
     for label, files in [('JSON alone', [F / 'theme-test.json']), ('JSON + CSS together', [F / 'theme-test.json', F / 'theme-test.css']), ('zip', [F / 'theme-test.zip'])]:
         pg = fresh()
         check(pg.evaluate("() => !document.getElementById('customThemeCard').hidden && document.getElementById('copyPrompt').closest('.panel').id === 'vzhlad'"), f'{label}: card and prompt button are in Vzhľad')

@@ -10,3 +10,10 @@ $ #closed-sections .closed-section {
 $ #closed-sections .closed-section:hover { border-color: var(--accent) !important; }
 $ #closed-sections .closed-section svg { color: var(--accent); fill: currentColor; }
 $ .menitko-all a { color: var(--link) !important; font-size: var(--text-sm); }
+
+:root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }
+:root[data-ap-bg-glass="medium"] #closed-sections .closed-section { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+:root[data-ap-bg-glass="high"] #closed-sections .closed-section { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+:root[data-ap-v-cards="glass"] #closed-sections .closed-section { background: color-mix(in srgb, var(--chip-bg) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+:root[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }

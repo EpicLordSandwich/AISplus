@@ -28,3 +28,11 @@ $[data-ap-v-tabs="boxed"] table.portal_menu td.odsazena a {
   background: var(--surface-raised) !important;
 }
 $[data-ap-v-tabs="boxed"] table.portal_menu td.odsazena.active a { background: var(--surface) !important; border-color: var(--border-strong); }
+$[data-ap-v-tabs="glass"] :where(.portal_menu_wrapper, table.portal_menu) {
+  background: color-mix(in srgb, var(--surface) 72%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+}
+$[data-ap-v-tabs="glass"] table.portal_menu td.odsazena a { border-bottom-color: color-mix(in srgb, var(--tab-fg) 30%, transparent); }
+$[data-ap-v-tabs="glass"] table.portal_menu td.odsazena.active a { background: color-mix(in srgb, var(--accent) 15%, transparent) !important; border-bottom-color: var(--accent); }

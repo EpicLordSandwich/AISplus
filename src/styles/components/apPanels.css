@@ -32,6 +32,11 @@ $ #ap-home > .ap-panel:not([data-ap-slot]) { grid-column: 1 / -1; order: 99; }
 
 
 $ .ap-panel { min-width: 0; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--card-radius, var(--radius)); box-shadow: var(--card-shadow); }
+$[data-ap-v-appanels="glass"] .ap-panel {
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 $ .ap-panel-head { display: flex; align-items: center; gap: var(--space-2); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--card-head-bg); }
 $ .ap-panel[data-collapsed] .ap-panel-head { border-bottom-color: transparent; }
 $ .ap-panel-title { margin: 0; font-size: var(--text-md); font-weight: 600; }
@@ -204,7 +209,7 @@ $[data-ap-focus] #ap-home > #ap-todo { display: none !important; }
 @media (max-width: 620px) { $ .ap-focus-box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main" "actions"; } $ .ap-focus-actions { justify-content: flex-start; } }
 
 
-/* Notification centre: accessible right-side drawer, opened with Alt+Shift+N. */
+/* Notification centre: accessible right-side drawer, opened with Ctrl/Cmd+Shift+P. */
 :root[data-ap-ui] .ap-notice-overlay { position: fixed; inset: 0; z-index: 2147482000; display: flex; justify-content: flex-end; background: rgb(0 0 0 / .32); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
 :root[data-ap-ui] .ap-notice-overlay[hidden] { display: none !important; }
 :root[data-ap-ui] .ap-notice-overlay.is-open { opacity: 1; pointer-events: auto; }
@@ -222,6 +227,13 @@ $[data-ap-focus] #ap-home > #ap-todo { display: none !important; }
 :root[data-ap-ui] .ap-notice-source-status[hidden] { display: none; }
 :root[data-ap-ui] .ap-notice-drawer-body { box-sizing: border-box; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 22px 24px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 16px 12px 17px; margin: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: inset 3px 0 0 var(--info); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-task { box-shadow: inset 3px 0 0 var(--warn); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-schedule { box-shadow: inset 3px 0 0 var(--accent); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-critical { box-shadow: inset 3px 0 0 var(--crit); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-warning { box-shadow: inset 3px 0 0 var(--warn); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice-ais-info { box-shadow: inset 3px 0 0 var(--info); }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice small { overflow-wrap: anywhere; }
+:root[data-ap-ui] .ap-notice-drawer-body .ap-notice a { color: var(--link); text-underline-offset: 2px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content { min-width: 0; gap: 5px; padding-left: 4px; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content strong { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 :root[data-ap-ui] .ap-notice-drawer-body .ap-notice-content small { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
@@ -258,3 +270,6 @@ $[data-ap-focus] #ap-home > #ap-todo { display: none !important; }
 :root[data-ap-ui] .ap-notice-mail-count { margin: 0 0 6px; color: var(--muted); font-size: var(--text-sm); }
 :root[data-ap-ui] .ap-notice-context-row.is-unread .ap-notice-context-title { font-weight: 700; }
 @media (max-width: 520px) { :root[data-ap-ui] .ap-notice-context-time { flex-basis: 76px; } }
+
+$[data-ap-v-apPanels="raised"] .ap-panel { box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 16%, transparent) !important; border-color: color-mix(in srgb, var(--card-border) 70%, var(--text)) !important; }
+$[data-ap-v-apPanels="inset"] .ap-panel { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 14%, transparent) !important; }

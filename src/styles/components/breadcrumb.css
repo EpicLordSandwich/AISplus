@@ -32,3 +32,20 @@ $ nav[aria-label="breadcrumb"] .dropdown-menu {
 $[data-ap-hide-crumb-buttons] nav[aria-label="breadcrumb"] .buttonsinbreadcrumbs { display: none !important; }
 
 $[data-ap-v-breadcrumb="plain"] nav[aria-label="breadcrumb"] { background: transparent !important; border-top: 0 !important; }
+$[data-ap-v-breadcrumb="glass"] nav[aria-label="breadcrumb"] {
+  background: color-mix(in srgb, var(--nav-bg) 74%, transparent) !important;
+  border-top-color: color-mix(in srgb, var(--nav-border) 65%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--nav-border) 65%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+/* Keep the selected glass material above the generic breadcrumb surface rule. */
+:root:root:root[data-ap-v-breadcrumb="glass"] nav[aria-label="breadcrumb"] {
+  background: color-mix(in srgb, var(--nav-bg) 38%, transparent) !important;
+  border-top-color: color-mix(in srgb, var(--nav-border) 52%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--nav-border) 52%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+}

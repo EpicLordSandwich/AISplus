@@ -9,14 +9,14 @@ test('notification centre is an independent drawer with a configurable keyboard 
   assert.match(settings, /notifications: false, notificationTile: false/);
   assert.match(notifications, /AP.features.register/);
   assert.doesNotMatch(notifications, /function renderTile|ap-notifications/);
-  assert.match(settings, /combo: 'Alt\+Shift\+N', action: 'toggleNotifications'/);
+  assert.match(settings, /combo: 'Mod\+Shift\+P', action: 'toggleNotifications'/);
   assert.match(settings, /id: 'toggleNotifications'/);
   assert.match(palette, /case 'toggleNotifications'/);
   assert.match(notifications, /ap-notice-drawer/);
   assert.match(notifications, /drawer\.tabIndex = -1/);
   assert.match(notifications, /aria-controls', 'ap-notice-drawer'/);
   assert.match(notifications, /trigger\.setAttribute\('aria-expanded', 'true'\)/);
-  assert.match(notifications, /shortcutLabel = shortcut\.split\('\+'\)\.join\(' \+ '\)/);
+  assert.match(notifications, /shortcutLabel = shortcut\.replace\(\/\^Mod\\\+\/, modLabel \+ '\+'\)\.split\('\+'\)\.join\(' \+ '\)/);
   assert.match(notifications, /bodyLocked = true/);
   assert.match(notifications, /bodyLocked = false/);
   assert.match(notifications, /let drawerState = 'closed'/);

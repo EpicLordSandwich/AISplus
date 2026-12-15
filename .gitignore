@@ -4,3 +4,4 @@ tools/shots/
 *.zip
 docs/og-uis-reference.png
 docs/og-preview.png
+__pycache__/

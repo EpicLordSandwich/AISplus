@@ -28,8 +28,14 @@ test('notice visibility setting is validated and defaults to showing all notices
   assert.match(css, /:not\(\.zasadky-crit\)/);
   assert.doesNotMatch(read('src/styles/components/notices.css'), /data-ap-notices/); // independent of component style opt-out
   const options = read('options/options.js');
-  assert.match(options, /Zobrazovanie oznamov/);
-  assert.match(options, /Skryť iba bežné upozornenia/);
+  assert.match(options, /function renderNoticePriorityOptions\(\)/);
+  for (const label of ['Kritické oznamy', 'Upozornenia', 'Informačné správy']) assert.ok(options.includes(label), label);
+  // Per-kind visibility replaces the old three-way choice; old saved choices carry over.
+  assert.deepEqual(Array.from(AP.normalize(null).ui.hiddenNoticeTypes), []);
+  assert.deepEqual(Array.from(AP.normalize({ ui: { noticesVisibility: 'hide-warnings' } }).ui.hiddenNoticeTypes), ['warning']);
+  assert.deepEqual(Array.from(AP.normalize({ ui: { noticesVisibility: 'hide-all' } }).ui.hiddenNoticeTypes), ['critical', 'warning', 'info']);
+  assert.deepEqual(Array.from(AP.normalize({ ui: { hiddenNoticeTypes: ['info', 'bogus', 'info'] } }).ui.hiddenNoticeTypes), ['info']);
+  assert.match(css, /data-ap-notices-hidden~="critical"/);
 });
 
 test('custom theme validator accepts only whitelisted component tokens and strict hex colours', () => {
@@ -146,8 +152,11 @@ test('notification shortcut is allowed inside editable controls and the drawer C
   assert.doesNotMatch(builtCss, /:root\[data-ap-ui\]:not\(\[data-ap-skip~="apPanels"\]\) \.ap-notice/);
 });
 
-test('notification shortcut canonicalises Alt+Shift+N and is not swallowed when notifications are disabled', () => {
-  assert.equal(AP.comboFromEvent({ code: 'KeyN', altKey: true, shiftKey: true, ctrlKey: false, metaKey: false }), 'Alt+Shift+N');
+test('notification shortcut canonicalises Mod+Shift+P and is not swallowed when notifications are disabled', () => {
+  assert.equal(AP.comboFromEvent({ code: 'KeyP', altKey: false, shiftKey: true, ctrlKey: true, metaKey: false }), 'Mod+Shift+P');
+  // Untouched 2.5 defaults move to the new ones; a user's own shortcut is kept.
+  const upgraded = AP.normalize({ keybinds: [{ id: 'a', combo: 'Alt+Shift+N', action: 'toggleNotifications' }, { id: 'b', combo: 'Alt+Shift+D', action: 'toggleMode' }, { id: 'c', combo: 'Alt+Shift+Q', action: 'palette' }] });
+  assert.deepEqual(upgraded.keybinds.map((k) => k.combo), ['Mod+Shift+P', 'Shift+M', 'Alt+Shift+Q']);
   const palette = read('src/content/palette.js');
   assert.match(palette, /kb\.action === 'toggleNotifications' && !page\.S\.ui\.notifications/);
 });

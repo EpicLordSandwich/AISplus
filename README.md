@@ -1,16 +1,16 @@
 # AIS+
 
-AIS+ je neoficiálne rozšírenie pre AIS na STU (`is.stuba.sk`). Upravuje vzhľad rozhrania a pridáva nástroje na každodenné používanie. Nie je vytvorené ani podporované Slovenskou technickou univerzitou.
+AIS+ je neoficiálne rozšírenie pre AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Upravuje vzhľad rozhrania a pridáva nástroje na každodenné používanie. Nie je vytvorené ani podporované STU ani SPU.
 
 ## Funkcie
 
 - Domovská stránka s panelmi Dnes, Rozvrh, Pošta, Úlohy a Pomodoro; rozloženie a obsah dlaždíc sa upravujú priamo v náhľade.
 - Panel Dnes zobrazuje údaje načítané z prihláseného AIS a lokálne uložené úlohy. Pri nedostupných údajoch zobrazí stav alebo chybu, nie vymyslený obsah.
 - Focus Mode zvýrazní vybranú úlohu, obmedzí rušivé panely a spolupracuje s existujúcim Pomodoro časovačom.
-- Notifikačné centrum sa vysúva ako bočný panel. Používateľ si vyberá a zoraďuje bloky Upozornenia, Rozvrh, Úlohy a Pošta. Predvolená skratka je `Alt + Shift + N` a možno ju zmeniť.
+- Notifikačné centrum sa vysúva ako bočný panel. Používateľ si vyberá a zoraďuje bloky Upozornenia, Rozvrh, Úlohy a Pošta. Predvolená skratka je `Ctrl/Cmd + Shift + P` a možno ju zmeniť. V bloku Upozornenia sú aj oznamy AIS z domovskej stránky.
 - Automatické prepínanie svetlej a tmavej témy podľa miestneho času v režime Auto.
 - Vstavané témy vrátane Gruvbox (svetlá a tmavá paleta), Minimal OLED, Vysoký kontrast, Pastelová a ďalších špeciálnych tém.
-- Vlastné pozadie pre svetlý a tmavý režim; pôvodné obrazové dáta sa ukladajú bez zmenšovania a prekódovania.
+- Vlastné pozadie pre svetlý a tmavý režim, predvolene iba na domovskej stránke. Bežné obrázky sa ukladajú bez zmien; veľmi veľké sa zmenšia na 3840 px alebo uložia ako WebP.
 - Vlastné témy zo súboru alebo ZIP a vizuálny editor vlastnej témy: hlavička, breadcrumb, karty, tlačidlá, formuláre, ovládacie prvky, tabuľky, dialógy, počítadlá, stavové farby, písmo a zaoblenie.
 - Vlastné ikony kariet, odkazy v hornej lište a farby počítadiel.
 - Klávesové skratky, vyhľadávanie naprieč AIS, režimy pre farbosleposť, export a import nastavení.

@@ -29,14 +29,14 @@
       variants: BASIC, tokens: ['--page-bg', '--text', '--muted', '--link', '--font', '--radius'] },
     { id: 'header', group: 'layout', name: 'Hlavička', selector: '#header',
       description: 'Horný pruh s logom, dátumom, menom a fotkou.',
-      variants: [v('default', 'Plná'), v('accent', 'Farba akcentu'), v('line', 'Priehľadná s linkou')],
+      variants: [v('default', 'Plná'), v('accent', 'Farba akcentu'), v('line', 'Priehľadná s linkou'), v('glass', 'Sklenená'), v('raised', 'Vystúpená'), v('inset', 'Zasunutá')],
       tokens: ['--header-bg', '--header-fg', '--header-border'] },
     { id: 'usermenu', group: 'layout', name: 'Menu pri fotke', selector: '#menu-popup',
       description: 'Rozbaľovacie menu po kliknutí na fotku (pošta, nastavenia, odhlásenie).',
       variants: BASIC, tokens: ['--popup-bg', '--popup-border', '--popup-shadow'] },
     { id: 'breadcrumb', group: 'layout', name: 'Drobčeková navigácia', selector: 'nav[aria-label="breadcrumb"]',
       description: 'Cesta k aktuálnej stránke pod hlavičkou.',
-      variants: [v('default', 'Lišta'), v('plain', 'Bez pozadia')], tokens: ['--nav-bg', '--nav-fg', '--nav-border'] },
+      variants: [v('default', 'Lišta'), v('plain', 'Bez pozadia'), v('glass', 'Sklenená')], tokens: ['--nav-bg', '--nav-fg', '--nav-border'] },
     { id: 'title', group: 'layout', name: 'Nadpis stránky', selector: '#titulek',
       description: 'Veľký nadpis a podnadpis (napríklad Portál študenta).', variants: BASIC, tokens: ['--heading'] },
     { id: 'footer', group: 'layout', name: 'Pätička a šípky', selector: '#rpInfo, #automatic-go-to-container, .operinfo',
@@ -45,7 +45,7 @@
 
     { id: 'tabs', group: 'navigation', name: 'Záložky', selector: 'table.portal_menu',
       description: 'Riadky záložiek nad obsahom (aj dvojúrovňové).',
-      variants: [v('default', 'Podčiarknuté'), v('pills', 'Kapsule'), v('boxed', 'Rámčeky')],
+      variants: [v('default', 'Podčiarknuté'), v('pills', 'Kapsule'), v('boxed', 'Rámčeky'), v('glass', 'Sklenené'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté')],
       tokens: ['--tab-fg', '--tab-active', '--tab-active-bg'] },
     { id: 'paginator', group: 'navigation', name: 'Stránkovanie', selector: '.paginator',
       description: 'Čísla strán pod dlhými zoznamami.', variants: BASIC, tokens: ['--control-bg', '--accent'] },
@@ -55,7 +55,7 @@
 
     { id: 'cards', group: 'home', name: 'Karty aplikácií', selector: '#vsechny-polozky .polozky-obal',
       description: 'Sekcie aplikácií na domovskej stránke. Zbaľovanie a presúvanie riadi AIS.',
-      variants: [v('default', 'Ploché'), v('outline', 'Rám'), v('raised', 'Vystúpené'), v('compact', 'Kompaktné')],
+      variants: [v('default', 'Ploché'), v('outline', 'Rám'), v('glass', 'Sklenené'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté'), v('compact', 'Kompaktné')],
       tokens: ['--card-bg', '--card-border', '--card-shadow', '--card-head-bg', '--card-head-fg'] },
     { id: 'closedSections', group: 'home', name: 'Zatvorené sekcie', selector: '#closed-sections, .menitko-all',
       description: 'Lišta zatvorených sekcií a odkazy Otvoriť všetko a Zatvoriť všetko.', variants: BASIC, tokens: ['--chip-bg'] },
@@ -69,7 +69,7 @@
 
     { id: 'tables', group: 'content', name: 'Dátové tabuľky', selector: 'table:has(tr.zahlavi)',
       description: 'Tabuľky so záhlavím (zoznamy, výsledky, termíny).',
-      variants: [v('default', 'Linky'), v('zebra', 'Pruhy'), v('grid', 'Mriežka'), v('compact', 'Kompaktné')],
+      variants: [v('default', 'Linky'), v('zebra', 'Pruhy'), v('grid', 'Mriežka'), v('glass', 'Sklenené'), v('compact', 'Kompaktné')],
       tokens: ['--table-head-bg', '--table-head-fg', '--table-border', '--table-stripe', '--table-hover'] },
     { id: 'tableTools', group: 'content', name: 'Nástroje tabuliek', selector: '.jstm-toolbox, .clm_main',
       description: 'Radenie, filter a export tabuliek AIS a prepínač stĺpcov.', variants: BASIC, tokens: ['--control-bg'] },
@@ -82,11 +82,11 @@
 
     { id: 'buttons', group: 'controls', name: 'Tlačidlá', selector: 'input[type="submit"], input[type="button"], input[type="reset"], button',
       description: 'Tlačidlá formulárov AIS.',
-      variants: [v('default', 'Jemné'), v('solid', 'Plné'), v('outline', 'Rám'), v('pill', 'Kapsula')],
+      variants: [v('default', 'Jemné'), v('solid', 'Plné'), v('outline', 'Rám'), v('pill', 'Kapsula'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté')],
       tokens: ['--button-bg', '--button-fg', '--button-border', '--button-radius'] },
     { id: 'fields', group: 'controls', name: 'Textové polia a výbery', selector: 'input:is([type="text"], [type="password"], [type="search"], [type="number"], [type="email"], [type="tel"], [type="url"], [type="date"], [type="datetime-local"], [type="time"], :not([type])), select, textarea',
       description: 'Vstupné polia, rozbaľovacie zoznamy a viacriadkové polia.',
-      variants: [v('default', 'Rám'), v('underline', 'Podčiarknuté'), v('filled', 'Vyplnené')],
+      variants: [v('default', 'Rám'), v('underline', 'Podčiarknuté'), v('filled', 'Vyplnené'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté')],
       tokens: ['--field-bg', '--field-fg', '--field-border', '--field-radius'] },
     { id: 'checks', group: 'controls', name: 'Zaškrtávacie polia a prepínače', selector: 'input[type="checkbox"], input[type="radio"]',
       description: 'Mení iba farbu. Vzhľad určuje prehliadač, aby fungovali aj prepínače v cookie lište.',
@@ -103,7 +103,7 @@
 
     { id: 'dialogs', group: 'overlays', name: 'Dialógy', selector: '#uisFixedBox .obsah, #uisFloatingBox, .ui-dialog',
       description: 'Okná, ktoré AIS otvára nad stránkou (napríklad po kliknutí na logo).',
-      variants: [v('default', 'Plné'), v('glass', 'Sklo')], tokens: ['--popup-bg', '--popup-border', '--overlay'] },
+      variants: [v('default', 'Plné'), v('glass', 'Sklo'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté')], tokens: ['--popup-bg', '--popup-border', '--overlay'] },
     { id: 'datepicker', group: 'overlays', name: 'Kalendár a výber času', selector: '#ui-datepicker-div',
       description: 'Kalendár pri poliach s dátumom a posuvníky času.', variants: BASIC, tokens: ['--popup-bg', '--accent'] },
 
@@ -119,7 +119,7 @@
 
     { id: 'apPanels', group: 'aisplus', name: 'Panely pošty, rozvrhu a úloh', selector: '#ap-home, #ap-schedule',
       description: 'Panely AIS+ na domovskej stránke.',
-      variants: [v('default', 'Karty'), v('flat', 'Ploché')], tokens: ['--card-bg', '--card-border', '--lecture', '--seminar'] },
+      variants: [v('default', 'Karty'), v('flat', 'Ploché'), v('glass', 'Sklenené'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté')], tokens: ['--card-bg', '--card-border', '--lecture', '--seminar'] },
     { id: 'apHeader', group: 'aisplus', name: 'Ovládanie AIS+ v hlavičke', selector: '#ap-ctl, .ap-links',
       description: 'Tlačidlá režimu, hľadania a nastavení a vlastné odkazy v lište.', variants: BASIC, tokens: ['--chip-bg'] },
     { id: 'apOverlays', group: 'aisplus', name: 'Hľadanie a hlásenia AIS+', selector: '#ap-palette, #ap-dialog, #ap-toast',
@@ -214,11 +214,18 @@
     return out;
   }
 
+  function compVariantExists(id, variant) {
+    const comp = BY_ID[id];
+    return !!(comp && comp.variants.some((item) => item.id === variant));
+  }
+
   /** Effective config of one component for the given theme (defaults filled in). */
   function componentConfig(settings, id, themeId) {
     const raw = (settings.components && settings.components[id]) || {};
     const css = raw.perTheme ? ((raw.themeCss || {})[themeId] || '') : (raw.css || '');
-    return { variant: raw.variant || 'default', mode: raw.mode || 'default', css, perTheme: !!raw.perTheme };
+    const themeVariant = raw.themeVariants && raw.themeVariants[themeId];
+    const variant = compVariantExists(id, themeVariant) ? themeVariant : (raw.variant || 'default');
+    return { variant, mode: raw.mode || 'default', css, perTheme: !!raw.perTheme };
   }
 
   /**

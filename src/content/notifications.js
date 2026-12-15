@@ -40,6 +40,54 @@
     if (!Array.isArray(raw)) return ['alerts', 'schedule', 'tasks'];
     return raw.filter((id, i, all) => BLOCKS.includes(id) && all.indexOf(id) === i);
   }
+  /* ---------- AIS's own notices ----------
+     The dashboard shows university notices in .zasadky-container (critical, warning, info and
+     possibly other zasadky-* kinds). They are read there and kept per host, so the centre can
+     list them on every page, also when they are hidden on the dashboard itself. */
+  const AIS_NOTICE_KEY = 'notice:ais:' + location.hostname;
+  const AIS_NOTICE_TYPES = { 'zasadky-crit': 'critical', 'zasadky-warning': 'warning', 'zasadky-info': 'info' };
+  const AIS_NOTICE_TITLES = { critical: 'Kritický oznam AIS', warning: 'Upozornenie AIS', info: 'Oznam AIS' };
+  const AIS_NOTICE_ORDER = { critical: 0, warning: 1, info: 2 };
+  let lastAisNotices = null;
+  function textHash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function noticeType(node) {
+    for (const cls of node.classList) if (AIS_NOTICE_TYPES[cls]) return AIS_NOTICE_TYPES[cls];
+    return 'info';
+  }
+  function readAisNotices() {
+    const containers = document.querySelectorAll('.zasadky-container');
+    // No notice box on a page other than the dashboard says nothing; on the dashboard it means none.
+    if (!containers.length) return document.getElementById('menitko') ? [] : null;
+    const items = [];
+    for (const container of containers) {
+      const outermost = (list) => list.filter((node) => !list.some((other) => other !== node && other.contains(node)));
+      // Known kinds first; an unknown zasadky-* kind is taken from the container's own children.
+      let nodes = outermost([...container.querySelectorAll(Object.keys(AIS_NOTICE_TYPES).map((c) => '.' + c).join(','))]);
+      if (!nodes.length) nodes = [...container.children].filter((node) => [...node.classList].some((c) => c.startsWith('zasadky-')));
+      for (const node of nodes.length ? nodes : [container]) {
+        const text = String(node.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+        if (!text) continue;
+        const type = noticeType(node);
+        const link = node.querySelector('a[href]');
+        items.push({ id: 'ais:' + type + ':' + textHash(text), type, text, href: link ? safeHref(link.getAttribute('href')) : '' });
+      }
+    }
+    return items.filter((item, i, all) => all.findIndex((other) => other.id === item.id) === i).slice(0, 20);
+  }
+  function captureAisNotices() {
+    if (!AP.page.isTop || !AP.page.signedIn) return;
+    const items = readAisNotices();
+    if (!items) return;
+    const json = JSON.stringify(items);
+    if (json === lastAisNotices) return;
+    lastAisNotices = json;
+    chrome.storage.local.set({ [AIS_NOTICE_KEY]: { at: Date.now(), items } }).catch((e) => AP.debug('ais notices', e));
+  }
+
   async function loadDismissed() {
     const r = await chrome.storage.local.get(DISMISSED_KEY).catch(() => ({}));
     dismissed = Array.isArray(r[DISMISSED_KEY]) ? r[DISMISSED_KEY].filter((x) => typeof x === 'string').slice(-200) : [];
@@ -103,8 +151,13 @@
       });
     }
 
-    const stored = await chrome.storage.local.get('notice:schedule-change').catch(() => ({}));
+    const stored = await chrome.storage.local.get(['notice:schedule-change', AIS_NOTICE_KEY]).catch(() => ({}));
     if (!started || run !== collectGeneration) return;
+    const aisNotices = stored[AIS_NOTICE_KEY] && Array.isArray(stored[AIS_NOTICE_KEY].items) ? stored[AIS_NOTICE_KEY].items : [];
+    for (const item of aisNotices) {
+      if (!item || typeof item.id !== 'string' || !AIS_NOTICE_TITLES[item.type]) continue;
+      list.push({ id: item.id, kind: 'ais-' + item.type, rank: AIS_NOTICE_ORDER[item.type], title: AIS_NOTICE_TITLES[item.type], detail: String(item.text || '').slice(0, 400), href: safeHref(item.href) });
+    }
     const change = stored['notice:schedule-change'];
     if (change && change.at) list.push({
       id: 'schedule-change:' + change.at, kind: 'schedule',
@@ -113,10 +166,10 @@
     });
 
     sourceStatus = unavailable.length ? 'Nie je dostupné: ' + [...new Set(unavailable)].join(', ') + '. Skontroluj prihlásenie v AIS.' : '';
-    notices = list.filter((item) => !dismissed.includes(item.id)).sort((a, b) => {
-      const order = { schedule: 0, task: 1, mail: 2 };
-      return (order[a.kind] || 0) - (order[b.kind] || 0);
-    });
+    // AIS's own critical notices first, then its warnings and info, then the rest.
+    const order = { schedule: 3, task: 4, mail: 5 };
+    const rank = (item) => item.rank != null ? item.rank : (order[item.kind] != null ? order[item.kind] : 6);
+    notices = list.filter((item) => !dismissed.includes(item.id)).sort((a, b) => rank(a) - rank(b));
     render();
   }
   async function safeCollect() {
@@ -319,8 +372,9 @@
     if (trigger) {
       const badge = trigger.querySelector('.ap-notice-trigger-count');
       if (badge) { badge.textContent = notices.length > 99 ? '99+' : String(notices.length); badge.hidden = notices.length === 0; }
-      const shortcut = (AP.page.S.keybinds.find((item) => item.action === 'toggleNotifications') || {}).combo || 'Alt+Shift+N';
-      const shortcutLabel = shortcut.split('+').join(' + ');
+      const shortcut = (AP.page.S.keybinds.find((item) => item.action === 'toggleNotifications') || {}).combo || 'Mod+Shift+P';
+      const modLabel = /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
+      const shortcutLabel = shortcut.replace(/^Mod\+/, modLabel + '+').split('+').join(' + ');
       trigger.setAttribute('aria-label', 'Otvoriť notifikačné centrum, ' + notices.length + ' upozornení. Skratka ' + shortcutLabel);
       trigger.title = 'Notifikačné centrum · ' + shortcutLabel;
     }
@@ -400,7 +454,7 @@
   }
   function changed(e) { if (!e || !e.detail || ['mail', 'schedule', 'todo'].includes(e.detail.source)) safeCollect(); }
   function storageChanged(changes, area) {
-    if (area === 'local' && (changes['notice:schedule-change'] || changes['cache:mail'] || changes.todo || changes['todo:demo'])) safeCollect();
+    if (area === 'local' && (changes['notice:schedule-change'] || changes[AIS_NOTICE_KEY] || changes['cache:mail'] || changes.todo || changes['todo:demo'])) safeCollect();
   }
 
   AP.notificationCenter = { refresh: safeCollect, items: () => notices.slice(), open, close, toggle };
@@ -411,6 +465,7 @@
       started = true;
       const token = ++generation;
       ensureDrawer();
+      captureAisNotices();
       await Promise.all([
         loadDismissed(),
         AP.mailPanel && AP.mailPanel.loadCache ? AP.mailPanel.loadCache().catch((error) => { AP.warn('notification mail cache', error); }) : Promise.resolve(),
@@ -431,7 +486,7 @@
       clearInterval(timer);
       timer = setInterval(() => { if (started && !document.hidden) safeCollect(); }, 60 * 1000);
     },
-    update() { if (started) { ensureDrawer(); render(); } },
+    update() { if (started) { ensureDrawer(); captureAisNotices(); render(); } },
     stop() {
       started = false;
       generation++;

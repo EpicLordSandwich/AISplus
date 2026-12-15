@@ -28,18 +28,26 @@
     profile: AP.normalizeProfile(null),
     themePreview: null,
     previewMode: null,
+    componentPreview: null,
+    profilePreview: null,
     computed: null,
     ready: false,
     get demo() { return !!this.profile.demo; },
     /** AIS+ is switched off for this page (main switch or per-page). */
     get disabled() { return !this.S.enabled || this.S.disabledPages.includes(this.path); },
-    get login() { return AP.text.isLoginPage(this.path); },
+    get login() { return AP.text.isLoginPage(this.path) || (AP.text.isAuthPage(this.path) && !this.signedIn); },
     get restyle() { return !this.disabled && !(this.computed && this.computed.skinless); },
     get features() { return !this.disabled && !this.login; },
-    /** Signed in to AIS: every signed-in page lives under /auth/. Outside it AIS+ only restyles the
-        page; nothing is read from AIS and none of its own panels, links or the bell is shown.
-        Content scripts only run on AIS hosts; any other host is a local test page. */
-    get signedIn() { return !AP.text.isAisHost(location.hostname) || /^\/auth(?:\/|$)/i.test(this.path); },
+    /** AIS marks the header of a signed-in session with data-a="1" (and "0" when signed out).
+        When the flag is there it decides; while the header is not parsed yet (document_start) or
+        a page renders it without the flag, the /auth/ path is the fallback, so a signed-in page
+        does not first paint as a login page and then flip. */
+    get signedIn() {
+      if (!AP.text.isAisHost(location.hostname)) return true;
+      const info = document.querySelector('#header .info[data-a]');
+      if (info) return info.getAttribute('data-a') === '1';
+      return AP.text.isAuthPage(this.path);
+    },
     /** Retro themes replace the AIS header and want no AIS+ UI of our own on the page. */
     get bare() { return !!(this.computed && this.computed.retro); },
     setFocusMode(enabled) {
@@ -80,7 +88,7 @@
     const headerBg = state.variants.header === 'accent' ? v['--accent'] : state.variants.header === 'line' ? v['--bg'] : v['--bg-0'];
     const attrs = {
       'data-ap': restyle ? '' : null,
-      'data-ap-ui': AP.text.isLoginPage(path) ? null : '',
+      'data-ap-ui': page.login ? null : '',
       'data-ap-theme': computed.theme,
       'data-ap-mode': computed.mode,
       'data-ap-skin': computed.skinless ? 'none' : null,
@@ -91,6 +99,7 @@
       'data-ap-hide-operinfo': S.ui.hideOperinfo ? '' : null,
       'data-ap-hide-crumb-buttons': S.ui.hideCrumbButtons ? '' : null,
       'data-ap-notices': S.ui.noticesVisibility !== 'show' ? S.ui.noticesVisibility : null,
+      'data-ap-notices-hidden': S.ui.hiddenNoticeTypes && S.ui.hiddenNoticeTypes.length ? S.ui.hiddenNoticeTypes.join(' ') : null,
       'data-ap-layout': S.ui.layout,
       'data-ap-focus': focusActive ? '' : null,
       'data-ap-badge-override': S.ui.badgeColor !== 'off' ? '' : null,
@@ -107,7 +116,10 @@
     // purpose. Cloud City, a glass theme, is built to sit on a picture and takes one.
     // computed.wallpaper is the slot of the mode the user picked (see AP.computeWithWallpaper).
     const wall = computed.wallpaper;
-    if (restyle && computed.allowsWallpaper && wall && wall.dataUrl) {
+    // Keep custom imagery and translucent surfaces on the dashboard by default.
+    // The full-site option is explicit because many AIS detail pages contain dense forms/tables.
+    const backgroundScope = profile.background.scope === 'all' || isHomeDashboard(path);
+    if (restyle && backgroundScope && computed.allowsWallpaper && wall && wall.dataUrl) {
       attrs['data-ap-bg'] = '';
       vars['--ap-bg-image'] = `url("${wall.dataUrl}")`;
       vars['--ap-bg-dim'] = wall.dim + '%';
@@ -115,13 +127,23 @@
       // --bg rather than --page-bg: the glass themes that take a wallpaper make their page
       // transparent, which would leave nothing to tint with.
       vars['--ap-bg-tint'] = wall.tint || 'var(--bg)';
-      if (profile.background.glass) attrs['data-ap-bg-glass'] = glassLevel(profile.background.glassQuality);
+    }
+    // Transparency is independent from whether a wallpaper is uploaded. With a wallpaper it
+    // reveals the image; without one it still blends cards with the page surface. Apply it after
+    // theme and per-card tint tokens so the selected colour is preserved as the glass base.
+    const baseCardBg = vars['--card-bg'] || null;
+    if (restyle && backgroundScope && profile.background.glass) {
+      const level = glassLevel(profile.background.glassQuality);
+      attrs['data-ap-bg-glass'] = level;
+      const opacity = level === 'low' ? 78 : (level === 'high' ? 54 : 64);
+      const cardFill = vars['--card-bg'] || 'var(--bg-2)';
+      vars['--card-bg'] = `color-mix(in srgb, ${cardFill} ${opacity}%, transparent)`;
     }
     // An imported theme's own CSS comes after the user's component CSS; it only applies while
     // that theme is the one in use, and only with the AIS+ look.
     const theme = AP.getTheme(S.theme, S.customThemes);
     const themeCss = restyle && theme && theme.group === 'custom' && theme.css ? theme.css : '';
-    return { attrs, vars, css: [state.css, themeCss].filter(Boolean).join('\n') };   // user CSS applies even without the AIS+ look
+    return { attrs, vars, baseCardBg, css: [state.css, themeCss].filter(Boolean).join('\n') };   // user CSS applies even without the AIS+ look
   }
 
   function paint(d) {
@@ -135,10 +157,29 @@
     setUserCss(d.css);
   }
 
+  /** The AIS dashboard: the signed-in landing page, or any page that carries its card grid. */
+  function isHomeDashboard(path) {
+    return (AP.text.isAuthLandingPage(path) && page.signedIn) || !!document.getElementById('menitko');
+  }
+
   // First paint from the previous visit, before settings are read (no flash of the AIS look).
   try {
     const cached = JSON.parse(localStorage.getItem(BOOT_KEY) || 'null');
     if (cached && cached.attrs) {
+      // localStorage is shared by AIS pages on this origin. Never flash a wallpaper/glass
+      // dashboard cache onto a detail page while the real profile is still loading.
+      if (cached.backgroundScope !== 'all' && !AP.text.isAuthLandingPage(page.path)) {
+        cached.attrs = Object.assign({}, cached.attrs);
+        cached.vars = Object.assign({}, cached.vars || {});
+        delete cached.attrs['data-ap-bg'];
+        delete cached.attrs['data-ap-bg-glass'];
+        delete cached.vars['--ap-bg-image'];
+        delete cached.vars['--ap-bg-dim'];
+        delete cached.vars['--ap-bg-tint'];
+        // The glass fill is mixed into --card-bg; restore the solid colour it was made from.
+        if (cached.baseCardBg) cached.vars['--card-bg'] = cached.baseCardBg;
+        else delete cached.vars['--card-bg'];
+      }
       for (const v of Object.keys(cached.vars || {})) VAR_NAMES.add(v);
       paint(cached);
     }
@@ -248,17 +289,25 @@
       // The id must pass the custom-theme check in normalize (c-…), or the preview is silently
       // dropped; it goes first because normalize keeps at most 20 themes.
       const customThemes = Object.assign({ 'c-__live-preview': page.themePreview }, page.S.customThemes);
-      const over = { theme: 'c-__live-preview', customThemes };
+      const over = {
+        theme: 'c-__live-preview', customThemes,
+        custom: Object.assign({}, page.S.custom, { accent: '', link: '', radius: '', font: '' }),
+      };
       // The on-page editor shows the palette being edited, light or dark, whatever the mode setting.
       if (page.previewMode) Object.assign(over, { mode: page.previewMode, modeSchedule: Object.assign({}, page.S.modeSchedule, { enabled: false }) });
       effective = AP.normalize(Object.assign({}, page.S, over));
     }
-    page.computed = AP.computeWithWallpaper(effective, (mode) => page.profile.background[mode]);
-    const d = describe(effective, page.profile, page.computed, page.path);
+    if (page.componentPreview) effective = AP.normalize(Object.assign({}, effective, { components: page.componentPreview }));
+    const effectiveProfile = page.profilePreview || page.profile;
+    page.computed = AP.computeWithWallpaper(effective, (mode) => effectiveProfile.background[mode]);
+    const d = describe(effective, effectiveProfile, page.computed, page.path);
     paint(d);
     // The boot cache lives in AIS's own localStorage (a few MB, shared with AIS), so the wallpaper
     // stays out of it: the first paint shows the tint, the picture follows with the settings.
-    const boot = Object.assign({}, d, { vars: Object.assign({}, d.vars) });
+    const boot = Object.assign({}, d, {
+      vars: Object.assign({}, d.vars),
+      backgroundScope: effectiveProfile.background.scope === 'all' ? 'all' : 'home',
+    });
     delete boot.vars['--ap-bg-image'];
     try { localStorage.setItem(BOOT_KEY, JSON.stringify(boot)); } catch (e) { AP.debug('boot cache write', e); }
     if (page.ready) { markSemantic(); runFeatures(demoChanged ? 'restart' : 'update'); }
@@ -268,12 +317,19 @@
   /** Saves settings changed on the page (mode toggle, page switch) and re-applies them. */
   page.saveSettings = async (patch) => {
     const fresh = await AP.load();
-    page.S = AP.normalize(Object.assign({}, fresh, patch));
+    const next = AP.normalize(Object.assign({}, fresh, patch));
+    const result = await AP.save(next);
+    if (!result || !result.ok) throw new Error('settings-save-failed');
+    page.S = result.state;
     apply();
-    await AP.save(page.S);
+    return result;
   };
 
   let pending = 0;
+  // Only a change of sign-in state or of "is this the dashboard" needs the full apply()
+  // (palette, attributes, boot cache write). Everything else is a feature refresh.
+  let lastContext = '';
+  const pageContext = () => (page.signedIn ? '1' : '0') + (isHomeDashboard(page.path) ? 'h' : '');
   function onMutations(records) {
     for (const r of records) {
       const t = r.target;
@@ -283,16 +339,22 @@
       // indefinitely. Ignore mutations originating inside that owned UI as well.
       if (t.nodeType === 1 && t.closest && t.closest('.ap-ui, .ap-notice-overlay, .ap-notice-trigger')) continue;
       clearTimeout(pending);
-      pending = setTimeout(() => { markSemantic(); runFeatures('update'); }, 200);
+      pending = setTimeout(() => {
+        const context = pageContext();
+        if (context !== lastContext) { lastContext = context; apply(); return; }
+        markSemantic();
+        runFeatures('update');
+      }, 200);
       return;
     }
   }
 
   function start() {
     page.ready = true;
-    markSemantic();
-    runFeatures('update');
-    new MutationObserver(onMutations).observe(document.documentElement, { childList: true, subtree: true });
+    lastContext = pageContext();
+    // The DOM is parsed now: sign-in flag and dashboard are known, so paint once more for them.
+    apply();   // also runs markSemantic() and the features, since page.ready is set
+    new MutationObserver(onMutations).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-a'] });
   }
   page.start = start;
 

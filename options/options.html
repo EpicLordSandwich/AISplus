@@ -12,6 +12,9 @@
 <header class="top">
 <img alt="AIS+" height="32" src="../icons/ais-logo.png" width="86"/>
 <h1><small>nastavenia</small></h1>
+<button type="button" class="ghost mode-quick-toggle" id="modeQuickToggle" title="Prepnúť režim (Shift+M)" aria-label="Prepnúť na tmavý režim">
+<span aria-hidden="true" id="modeQuickIcon" data-icon="moon"><svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span id="modeQuickLabel">Tmavý režim</span>
+</button>
 <div class="history-actions" aria-label="História zmien">
 <button type="button" class="ghost" id="undoSettings" aria-label="Vrátiť poslednú zmenu" disabled title="Vrátiť poslednú zmenu (Ctrl+Z)">Späť</button>
 <button type="button" class="ghost" id="redoSettings" aria-label="Zopakovať poslednú vrátenú zmenu" disabled title="Zopakovať zmenu (Ctrl+Shift+Z)">Znova</button>
@@ -30,14 +33,14 @@
 <p class="banner warn" hidden="" id="syncBanner"></p>
 <nav aria-label="Sekcie nastavení" class="nav">
 <label class="settings-search-label" for="settingsSearch">Hľadať nastavenie <kbd>Ctrl K</kbd></label>
-<input aria-label="Hľadať v nastaveniach" autocomplete="off" id="settingsSearch" placeholder="Napr. tmavý režim, rozvrh, ikony…" type="search"/>
+<input aria-label="Hľadať v nastaveniach" autocomplete="off" id="settingsSearch" placeholder="Napr. tmavý režim, rozvrh…" type="search"/>
 <div aria-live="polite" class="search-results" hidden="" id="settingsSearchResults"></div>
 <div class="nav-group"><span>Začni tu</span><a href="#prehlad">Prehľad</a><a href="#volitelne">Voliteľné funkcie</a></div>
 <div class="nav-group"><span>Vzhľad</span>
 <a href="#vzhlad">Témy a režimy</a><a href="#pozadie">Pozadie a priehľadnosť</a>
 <a href="#upravy">Farby a prvky AIS</a><a href="#sucasti">Komponenty</a>
 </div>
-<div class="nav-group"><span>Domovská stránka</span><a href="#domov">Widgety a rozloženie</a><a href="#sekcie">Manažér sekcií</a></div>
+<div class="nav-group"><span>Domovská stránka</span><a href="#domov">Widgety a rozloženie</a></div>
 <div class="nav-group"><span>Produktivita</span><a href="#produktivita">Úlohy, Pomodoro a Focus</a><a href="#skratky">Klávesové skratky</a></div>
 <div class="nav-group"><span>AIS</span><a href="#rozvrh">Rozvrh</a><a href="#posta">Pošta a správy</a><a href="#navigacia">Odkazy a ikony</a></div>
 <div class="nav-group"><span>Osobné</span><a href="#profil">Profil</a><a href="#pristupnost">Prístupnosť</a></div>
@@ -49,7 +52,7 @@
 <main class="panels"><section class="panel" id="prehlad">
 <div class="panel-heading">
 
-<h2>Všetko dôležité na jednom mieste</h2>
+<h2>Prehľad nastavení</h2>
 <p>Vyber si oblasť, ktorú chceš upraviť. Zmeny sa ukladajú priebežne a ich stav vidíš hore.</p>
 </div>
 <nav class="overview-links" aria-label="Rýchly prístup k nastaveniam">
@@ -88,21 +91,35 @@
 <div class="row"><div class="info"><strong>Úlohy</strong><small>Lokálne úlohy a termíny.</small></div><label class="switch"><input data-optional-setting="todo" type="checkbox"/><span>Zapnuté</span></label></div>
 <div class="row"><div class="info"><strong>Pomodoro</strong><small>Časovač sústredenia na stránke AIS.</small></div><label class="switch"><input data-optional-setting="pomodoro" type="checkbox"/><span>Zapnuté</span></label></div>
 <div class="row"><div class="info"><strong>Notifikačné centrum</strong><small>Bočný panel s upozorneniami.</small></div><label class="switch"><input data-optional-setting="notifications" type="checkbox"/><span>Zapnuté</span></label></div>
+<div class="notification-settings-inline" id="notificationSettingsInline" hidden>
+  <div class="notification-block-settings">
+    <h3>Obsah bočného panela</h3>
+    <p class="note">Vyber bloky, ktoré chceš vidieť, a uprav ich poradie.</p>
+    <div id="notificationBlockList" class="notification-block-list"></div>
+  </div>
+  <div class="row notification-shortcut-row"><div class="info"><strong>Klávesová skratka</strong><small>Otvorenie alebo zatvorenie notifikačného centra.</small></div><button id="notificationShortcut" type="button">Ctrl + Shift + P</button></div>
+  <p class="note" id="notificationShortcutStatus" aria-live="polite"></p>
+</div>
+</div>
+<div class="card" id="noticeSettingsCard">
+<h2>Dôležité oznamy AIS</h2>
+<p class="sub">Vypnuté typy sa na domovskej stránke AIS nezobrazia. Ak máš zapnuté Notifikačné centrum, nájdeš ich v ňom.</p>
+<div id="noticePriorityList" class="notice-priority-list"></div>
 </div>
 <div class="card">
 <h2>Doplnky rozhrania AIS</h2>
-<div class="row"><div class="info"><strong>Logo AIS+</strong><small>Vlastné logo v hlavičke stránky.</small></div><label class="switch"><input data-optional-setting="aisLogo" type="checkbox"/><span>Zobraziť</span></label></div>
+<div class="row"><div class="info"><strong>Vlastné logo v hlavičke</strong><small>Zobrazí vlastné alebo predvolené logo AIS+ v hornej lište.</small></div><label class="switch"><input data-optional-setting="aisLogo" type="checkbox"/><span>Zobraziť</span></label></div>
+<div class="row" id="customLogoControls">
+<div class="info"><strong>Obrázok loga</strong><small>PNG, WebP, JPEG alebo SVG do 40 kB. Uloží sa len v tomto prehliadači.</small></div>
+<span class="inline">
+<img alt="Náhľad loga" height="32" hidden="" id="logoPreview" width="32"/>
+<button id="logoPick" type="button">Vybrať…</button>
+<button class="ghost" id="logoClear" type="button">Odstrániť</button>
+<input accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden="" id="logoFile" type="file"/>
+</span>
+</div>
 <div class="row"><div class="info"><strong>Prevádzkové informácie</strong><small>Oznamovacia lišta AIS o odstávkach a zmenách.</small></div><label class="switch"><input data-optional-setting="hideOperinfo" data-invert="" type="checkbox"/><span>Zobraziť</span></label></div>
 <div class="row"><div class="info"><strong>Lupa a otáznik v navigácii</strong><small>Pôvodné vyhľadávanie a pomocník AIS.</small></div><label class="switch"><input data-optional-setting="hideCrumbButtons" data-invert="" type="checkbox"/><span>Zobraziť</span></label></div>
-<p class="note">Podrobné nastavenia jednotlivých funkcií zostávajú v príslušných sekciách.</p>
-</div>
-</section>
-<section class="panel" id="sekcie">
-<div class="panel-heading"><h2>Manažér sekcií</h2><p>Vyber, ktoré panely sa majú zobrazovať na domovskej stránke AIS. Skryté sekcie zostanú uložené a môžeš ich kedykoľvek znovu zapnúť.</p></div>
-<div class="card">
-<h2>Zobrazenie sekcií</h2>
-<p class="sub">Vypnutím sekciu úplne odstrániš z domovskej stránky. Jej údaje a nastavenia zostanú zachované.</p>
-<div id="sectionManagerList"></div>
 </div>
 </section>
 <!-- ===================== Vzhľad ===================== -->
@@ -176,7 +193,15 @@
 </div>
 <div class="card" id="bgCard">
 <h2>Vlastné pozadie</h2>
-<p class="sub">Vlastný obrázok ako pozadie stránky, zvlášť pre svetlý a tmavý režim. Zobrazí sa len tebe, vo všeobecných témach a v Cloud City. Pri každom obrázku uvidíš, ako dobre sa na ňom bude čítať text.</p>
+<p class="sub">Vlastný obrázok ako pozadie, zvlášť pre svetlý a tmavý režim. Predvolene sa zobrazuje iba na domovskej stránke, aby zostali detaily predmetov, formuláre a tabuľky prehľadné.</p>
+<div class="row bg-scope-row">
+<div class="info"><label for="bgScope"><strong>Kde zobrazovať pozadie</strong></label><small class="note" id="bgScopeNote">Na ostatných stránkach AIS zostane čisté pozadie zvolenej témy. Priehľadnosť kariet sa uplatní iba na domovskej stránke.</small></div>
+<select id="bgScope">
+<option value="home">Iba domovská stránka</option>
+<option value="all">Všetky stránky AIS</option>
+</select>
+</div>
+<p class="note" id="bgSupportNote" hidden></p>
 <div class="bg-slots">
 <section class="bg-slot" data-slot="light">
 <h3>Svetlý režim</h3>
@@ -186,7 +211,7 @@
 <div class="inline">
 <button class="primary" id="bgUpload-light" type="button">Nahrať obrázok…</button>
 <button class="ghost" id="bgRemove-light" type="button">Odstrániť</button>
-<input accept="image/*" hidden="" id="bgFile-light" type="file"/>
+<input accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden="" id="bgFile-light" type="file"/>
 </div>
 </div>
 </div>
@@ -210,7 +235,7 @@
 <div class="inline">
 <button class="primary" id="bgUpload-dark" type="button">Nahrať obrázok…</button>
 <button class="ghost" id="bgRemove-dark" type="button">Odstrániť</button>
-<input accept="image/*" hidden="" id="bgFile-dark" type="file"/>
+<input accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" hidden="" id="bgFile-dark" type="file"/>
 </div>
 </div>
 </div>
@@ -239,7 +264,7 @@
 <option value="medium">Stredná</option>
 <option value="high">Vysoká</option>
 </select>
-<small class="note">Rozostrenie za kartami je to drahé. Na staršom počítači zvoľ Nízku, vtedy ostane len priehľadnosť.</small>
+<small class="note">Rozostrenie za kartami zaťažuje grafiku. Na staršom počítači zvoľ Nízku, karty ostanú priehľadné bez rozostrenia.</small>
 </label>
 </div>
 </div>
@@ -265,18 +290,9 @@
 </div>
 </div>
 <div class="card">
-<h2>Vlastné logo</h2><p class="sub">Zobrazenie loga a ďalších voliteľných prvkov hlavičky spravuje sekcia <a href="#volitelne">Voliteľné funkcie</a>.</p>
+<h2>Počítadlá v lište</h2>
 <div class="row">
-<div class="info"><strong>Vlastné logo</strong><small>PNG, WebP, JPEG alebo SVG do 40 kB. Uloží sa len v tomto prehliadači.</small></div>
-<span class="inline">
-<img alt="Náhľad loga" height="32" hidden="" id="logoPreview" width="32"/>
-<button id="logoPick" type="button">Vybrať…</button>
-<button class="ghost" id="logoClear" type="button">Odstrániť</button>
-<input accept="image/png,image/webp,image/jpeg,image/svg+xml" hidden="" id="logoFile" type="file"/>
-</span>
-</div>
-<div class="row">
-<div class="info"><strong>Počítadlá v lište</strong><small>Farba čísla neprečítaných správ pri odkazoch.</small></div>
+<div class="info"><strong>Farba počítadiel</strong><small>Farba čísla neprečítaných správ pri odkazoch.</small></div>
 <span class="inline badge-color-controls">
 <select id="badgeColor" aria-label="Farba počítadiel v lište">
 <option value="off">Predvolená farba témy</option>
@@ -350,7 +366,13 @@
   <div class="home-add-panel" id="homeAddPanel"></div>
   <p class="note home-editor-note">Notifikačné centrum sa otvára samostatne z bočného panela alebo klávesovou skratkou. Nie je súčasťou rozloženia domovskej stránky.</p>
 </div>
-</section><section class="panel" id="produktivita">
+<div class="card" id="nativeAisCardSettings">
+  <h2>Natívne karty AIS</h2>
+  <p class="sub">Karty, ktoré vytvára priamo AIS (napríklad Moje štúdium), môžeš úplne skryť. Na rozdiel od minimalizovania v AIS ich potom nevidno vôbec. STU a SPU sa nastavujú zvlášť.</p>
+  <div id="nativeAisCardList"><p class="note">Zoznam sa naplní, keď v tomto prehliadači otvoríš domovskú stránku AIS.</p></div>
+</div>
+</section>
+<section class="panel" id="produktivita">
 <div class="panel-heading"><h2>Sústredenie a plánovanie</h2><p>Spravuj lokálne úlohy, časovač a Focus Mode. Tvoje úlohy zostávajú v tomto prehliadači.</p></div>
 <div class="card" id="tasksSettingsCard"><h2>Úlohy</h2><p class="sub">Panel úloh pridáš alebo odstrániš priamo v náhľade domovskej stránky. Tvoje úlohy, termíny a skúšky zostávajú uložené lokálne.</p><a class="text-action" href="#domov">Upraviť panely domovskej stránky</a></div>
 <div class="card" id="pomodoroSettingsCard"><h2>Pomodoro</h2><p class="sub">Nastav dĺžku sústredenia a prestávky. Panel Pomodoro pridáš alebo odstrániš v náhľade domovskej stránky; časovač môže pokračovať aj po prechode na inú stránku AIS.</p><div class="grid2" id="pomodoroTimes">
@@ -361,12 +383,6 @@
 <input id="pomodoroBreak" max="60" min="1" step="1" type="number"/>
 </label>
 </div></div>
-<div class="card" id="notificationSettingsCard"><h2>Notifikačné centrum</h2><p class="sub">Zapnutie alebo vypnutie bočného panela spravuje sekcia <a href="#volitelne">Voliteľné funkcie</a>. Tu si vyberieš, ktoré bloky sa v ňom zobrazia.</p><div class="notification-block-settings">
-  <h3>Bloky v bočnom paneli</h3>
-  <p class="note">Vyber, čo sa má zobrazovať po otvorení notifikačného centra. Poradie upravíš šípkami.</p>
-  <div id="notificationBlockList" class="notification-block-list"></div>
-</div>
-</div>
 <div class="card focus-settings-card"><div class="focus-title"><div><h2>Focus Mode</h2><p class="sub">Sústredenie na jednu otvorenú úlohu bez rušivých panelov.</p></div></div><p aria-live="polite" class="focus-state" id="focusModeStatus" role="status">Načítavam stav Focus Mode…</p><ol class="focus-steps"><li>Na domovskej stránke AIS otvor panel Dnes.</li><li>Vyber existujúcu otvorenú úlohu.</li><li>Zapni Focus Mode. Režim môžeš kedykoľvek ukončiť rovnakým tlačidlom.</li></ol><a class="text-action" href="#domov">Nastaviť panel Dnes</a></div>
 </section><section class="panel" id="rozvrh"><div class="panel-heading"><h2>Rozvrh</h2><p>Predvolené zobrazenie rozvrhu a filtrovanie skupín.</p></div><div class="card">
 <h2>Rozvrh</h2>
@@ -547,19 +563,17 @@ Jakub Bystrý" rows="3"></textarea>
 <p>Všeobecné témy menia farby, písmo a zaoblenie. „Bez vzhľadu“ ponechá AIS v pôvodnej podobe a zachová iba funkcie AIS+. Zábavné témy majú vlastný štýl a pevný svetlý alebo tmavý režim.</p>
 </details>
 <details>
-<summary>Súčasti a vlastné CSS</summary>
-<p>V časti Súčasti má každá časť AIS (hlavička, tabuľky, tlačidlá…) vlastný variant, režim a editor CSS.</p>
-<ul>
-<li><b>Predvolené</b>: štýl AIS+.</li>
-<li><b>Doplniť</b>: štýl AIS+ a tvoje CSS navrch.</li>
-<li><b>Nahradiť</b>: štýl AIS+ sa vypne, platí iba tvoje CSS nad pôvodným AIS.</li>
-<li><b>Pôvodné AIS</b>: súčasť zostane ako v AIS a tvoje CSS sa nepoužije.</li>
-</ul>
-<p>„Kopírovať predvolené“ skopíruje CSS, ktoré AIS+ pre súčasť používa, ako východisko pre vlastné úpravy. Vlastné CSS platí pre všetky témy; prepínačom „len pre aktuálnu tému“ ho viažeš na jednu tému. Vzdialené <code>url()</code> a <code>@import</code> sa odstránia.</p>
+<summary>Komponenty</summary>
+<p>V časti Komponenty si vyberáš hotový vzhľad jednotlivých častí AIS, napríklad sklenenú hlavičku a navigáciu, vystúpené karty alebo zapustené tlačidlá. Výber sa zobrazí hneď a môžeš ho kedykoľvek vrátiť na predvolený vzhľad.</p>
+<p>Pokročilé úpravy CSS sú oddelené v časti „Pre vývojárov“ a na bežné zmeny vzhľadu ich nepotrebuješ.</p>
 </details>
 <details>
 <summary>Hľadanie (Ctrl+K)</summary>
-<p><kbd>Ctrl+K</kbd> otvorí vyhľadávanie v odkazoch a kartách AIS. Diakritika nevadí, „skusky“ nájde „Skúšky“. Šípky vyberajú, Enter otvorí, Esc zavrie.</p>
+<p><kbd>Ctrl+K</kbd> (na Macu <kbd>Cmd+K</kbd>) otvorí vyhľadávanie v odkazoch a kartách AIS. Diakritika nevadí, „skusky“ nájde „Skúšky“. Šípky vyberajú, Enter otvorí, Esc zavrie.</p>
+</details>
+<details>
+<summary>Bočný panel upozornení (Ctrl/Cmd+Shift+P)</summary>
+<p><kbd>Ctrl+Shift+P</kbd> (na Macu <kbd>Cmd+Shift+P</kbd>) otvorí alebo zavrie bočný panel Notifikačného centra. Skratku môžeš zmeniť v časti Klávesové skratky.</p>
 </details>
 <details>
 <summary>Kde sú uložené tvoje údaje</summary>
@@ -568,11 +582,11 @@ Jakub Bystrý" rows="3"></textarea>
 <details>
 <summary>Pomocník samotného AIS</summary>
 <p>AIS má vlastnú dokumentáciu ku každej stránke, tú píše a spravuje jeho dodávateľ. Otvára sa otáznikom v drobčekovej navigácii, prípadne cez <a href="https://is.stuba.sk/auth/dok/help.pl" rel="noopener" target="_blank">Dokumentáciu UIS</a>.</p>
-<p>Ak si ten otáznik skryl v časti Domovská stránka, nastav si na akciu „Otvoriť pomocníka AIS“ skratku, alebo ju vyvolaj cez <kbd>Ctrl+K</kbd>. Otvorí pomocníka k stránke, na ktorej práve si.</p>
+<p>Ak si ten otáznik skryl v časti Domovská stránka, nastav si na akciu „Otvoriť pomocníka AIS“ skratku, alebo ju vyvolaj cez <kbd>Ctrl+K</kbd> (na Macu <kbd>Cmd+K</kbd>). Otvorí pomocníka k stránke, na ktorej práve si.</p>
 </details>
 <details>
 <summary>Keď niečo nefunguje</summary>
-<p>Obnov stránku AIS. Ak sa niektorá časť zobrazuje zle, nastav jej v Súčastiach režim „Pôvodné AIS“ a nahlás chybu s výstupom <kbd>Ctrl+Shift+U</kbd>. AIS+ na konkrétnej stránke vypneš v okne rozšírenia.</p>
+<p>Obnov stránku AIS. Ak sa niektorá časť zobrazuje zle, nastav jej v Komponentoch režim „Pôvodné AIS“ a nahlás chybu s výstupom <kbd>Ctrl+Shift+U</kbd>. AIS+ na konkrétnej stránke vypneš v okne rozšírenia.</p>
 </details>
 </div>
 </section>
@@ -595,7 +609,7 @@ Jakub Bystrý" rows="3"></textarea>
 </details>
 <details>
 <summary>Čo AIS+ robí na pozadí</summary>
-<p>Na domovskej stránke môže AIS+ zobraziť náhľad pošty a rozvrhu. Na tento účel číta príslušné údaje z už prihlásenej stránky AIS; úlohy spravované v AIS+ ukladá lokálne v prehliadači.</p><p>Prehliadač môže tiež vopred načítať stránku dokumentového servera <code>/auth/dok_server/index.pl?lang=sk</code>, aby sa otvorila rýchlejšie po kliknutí. Ide o požiadavku z tvojho prehliadača v rámci tvojej prihlásenej relácie, nie o odoslanie údajov autorovi AIS+.</p>
+<p>Na domovskej stránke môže AIS+ zobraziť náhľad pošty a rozvrhu. Na tento účel číta príslušné údaje z už prihlásenej stránky AIS; úlohy spravované v AIS+ ukladá lokálne v prehliadači.</p>
 </details>
 <details>
 <summary>Vlastné témy, CSS a obrázky</summary>

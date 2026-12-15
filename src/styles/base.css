@@ -72,13 +72,13 @@
   --icon-btn-radius: 999px;
   --seg-bg: var(--surface-raised);
   --seg-border: var(--border);
-  --seg-radius: 999px;
+  --seg-radius: 4px;
   --seg-pad: 2px;
   --seg-gap: 2px;
   --seg-item-bg: transparent;
   --seg-item-fg: var(--muted);
   --seg-item-border: transparent;
-  --seg-item-radius: 999px;
+  --seg-item-radius: 3px;
   --pressed-bg: var(--accent);
   --pressed-fg: var(--on-accent);
   --pressed-border: transparent;
@@ -160,11 +160,14 @@
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn),
 :root[data-ap-ui] .ap-ui .ap-seg > button {
   font: inherit; font-size: var(--text-sm); color: var(--control-fg);
-  background: var(--control-bg); border: 1px solid var(--control-border); border-radius: var(--control-radius);
+  background: var(--control-bg); border: 1px solid var(--control-border); border-radius: min(var(--control-radius), 5px);
   padding: 4px 10px; min-height: 28px; cursor: pointer; transition: border-color .12s, background-color .12s, color .12s;
 }
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):hover,
-:root[data-ap-ui] .ap-ui .ap-seg > button:hover { border-color: var(--accent); }
+:root[data-ap-ui] .ap-ui .ap-seg > button:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--control-border));
+  background-color: color-mix(in srgb, var(--accent) 5%, var(--control-bg));
+}
 :root[data-ap-ui] .ap-ui :is(.ap-btn, .ap-icon-btn):focus-visible,
 :root[data-ap-ui] .ap-ui .ap-seg > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 :root[data-ap-ui] .ap-ui .ap-btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -228,23 +231,23 @@
   background-repeat: no-repeat;
 }
 
-/* "Priehľadné karty a panely": the wallpaper shows through the surfaces that sit on the page, so
-   it reads as one picture rather than a strip behind opaque boxes. Only the tokens change, so
-   every rule that paints a surface follows along. Popups, menus and dialogs are deliberately left
-   opaque: they carry text over whatever happens to be under them, and a photo behind a dropdown
-   is where this stops being readable. */
-/* --card-bg alone carries this: AIS's own wrappers are already made transparent by the page
-   component, so the surfaces still painting over the wallpaper are the cards and the AIS+ panels,
-   and both take their fill from this one token. --surface is deliberately left alone, because
-   --popup-bg is built from it and a see-through dropdown over a photo is unreadable. */
-:root[data-ap-bg][data-ap-bg-glass] { --card-bg: color-mix(in srgb, var(--bg-2) 62%, transparent); }
-/* The transparency above costs nothing. The blur does: the browser repaints whatever shows
-   through each surface as the page moves, which is where an older machine loses its frames. So
-   the level decides the radius, and "low" leaves it out entirely rather than scaling it down to
-   something that still costs. A touch more fill at "low" makes up for the missing softening. */
-:root[data-ap-bg][data-ap-bg-glass="low"] { --card-bg: color-mix(in srgb, var(--bg-2) 72%, transparent); }
-:root[data-ap-bg][data-ap-bg-glass="medium"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(2px); }
-:root[data-ap-bg][data-ap-bg-glass="high"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { backdrop-filter: blur(6px); }
+/* "Priehľadné karty a panely": surfaces on the page let the wallpaper (or the page colour) show
+   through. page.js mixes the transparency into --card-bg, so a custom card tint stays the base
+   colour. Popups, menus and dialogs stay opaque: they carry text over whatever is under them.
+   The level decides only the blur, which is what costs frames on an older machine; "low" has none. */
+:root[data-ap-bg-glass] { --ap-glass-blur: none; }
+:root[data-ap-bg-glass="medium"] { --ap-glass-blur: blur(2px); }
+:root[data-ap-bg-glass="high"] { --ap-glass-blur: blur(6px); }
+:root[data-ap-bg-glass] :is(.ap-panel, .ap-focus-box, #vsechny-polozky .polozky-obal, #closed-sections .closed-section, .uis-masonry-box, .uisLegend) {
+  background: var(--card-bg) !important;
+  -webkit-backdrop-filter: var(--ap-glass-blur) !important;
+  backdrop-filter: var(--ap-glass-blur) !important;
+}
+/* Content tables get the same fill, without blur: AIS nests tables, and a blur per level would
+   multiply the cost. Only outermost tables, never tabs, notices or the timetable's own colours. */
+:root[data-ap-bg-glass] #stranka table:not(table table, .portal_menu, .zasadky-crit, .zasadky-warning, .zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background: var(--card-bg) !important;
+}
 
 /* Element picker highlight (diagnostics). */
 :root [data-ap-picking] { outline: 2px dashed #e5484d !important; outline-offset: 1px !important; cursor: crosshair !important; }
@@ -254,3 +257,11 @@
    even when the user turns off AIS+ styling for the notices component. */
 :root[data-ap-notices="hide-all"] .zasadky-container { display: none !important; }
 :root[data-ap-notices="hide-warnings"] .zasadky-container :is(.zasadky-warning, table.zasadky-warning):not(.zasadky-crit) { display: none !important; }
+
+
+/* Per-kind notice visibility (Nastavenia → Voliteľné funkcie → Dôležité oznamy AIS). */
+:root[data-ap-notices-hidden~="critical"] :is(.zasadky-crit, table.zasadky-crit) { display: none !important; }
+:root[data-ap-notices-hidden~="warning"] :is(.zasadky-warning, table.zasadky-warning) { display: none !important; }
+:root[data-ap-notices-hidden~="info"] :is(.zasadky-info, table.zasadky-info) { display: none !important; }
+/* Native AIS cards the user hid completely (not the same as folding them). */
+#vsechny-polozky .polozky-obal.ap-user-hidden-card { display: none !important; }

@@ -64,9 +64,11 @@
 
   const THEMES = {
     classic: {
-      name: 'Default', tagline: 'Teplé neutrálne tóny', group: 'general', radius: 12, font: '',
-      dark: P('#1f1e1d', '#262624', '#2f2e2c', '#3a3936', '#4a4844', '#f0eee6', '#b8b5aa', '#8cb4e6', '#386ad0', '#5b9bf0', '#e0a73e', '#e8756c'),
-      light: P('#ebe8de', '#f5f4ee', '#ffffff', '#ece9df', '#d9d5c7', '#2b2a27', '#6b675d', '#1a56b0', '#386ad0', '#2e6ccb', '#966319', '#c53b30'),
+      name: 'Default', tagline: 'Čisté neutrálne plochy a tlmený modrý akcent', group: 'general', radius: 7, font: SYSTEM_FONT,
+      // Restrained slate surfaces and one clear blue interaction colour. Warning and error
+      // colours are reserved for status and keep at least 4.5:1 on the light surfaces.
+      dark: P('#15191f', '#1b2027', '#222832', '#29313b', '#3b4652', '#edf1f5', '#a8b2bf', '#9bb9e7', '#4e7fcf', '#75a4e8', '#e8a43a', '#e16b70'),
+      light: P('#eef1f4', '#f6f8fa', '#ffffff', '#eef1f4', '#d5dce4', '#202833', '#657180', '#245ba8', '#346fc4', '#397bc5', '#a35f00', '#bd4147'),
     },
     gruvbox: {
       // Gruvbox's paired light/dark palette: warm paper by day, charcoal earth tones at night.
@@ -239,7 +241,7 @@
       return P(blend(base, '#000000', 0.93), bg, blend(base, '#000000', 0.85), bg3, blend(base, '#ffffff', 0.22),
         readable(blend(base, '#ffffff', 0.72), bg3, 4.5), readable(blend(base, '#ffffff', 0.42), bg3, 4.5),
         readable(blend(base, '#ffffff', 0.85), bg3, 4.5), readable(base, bg, 3),
-        readable('#5b9bf0', bg, 4.5), readable('#e0a73e', bg, 4.5), readable('#e8756c', bg, 4.5));
+        readable('#5b9bf0', bg, 4.5), readable('#fbbf24', bg, 4.5), readable('#e8756c', bg, 4.5));
     }
     const bg = blend(base, '#ffffff', 0.95), bg3 = blend(base, '#ffffff', 0.86);
     return P(blend(base, '#ffffff', 0.90), bg, '#ffffff', bg3, blend(base, '#ffffff', 0.70),
@@ -295,7 +297,7 @@
       p.accent = s.biosColor.toLowerCase();
       p.link = readable(p.accent, p.bg, 4.5);
     }
-    if (!theme.skinless) {
+    if (!theme.skinless && theme.group !== 'custom') {
       if (HEX.test(s.custom.accent)) p.accent = s.custom.accent.toLowerCase();
       if (HEX.test(s.custom.link)) p.link = s.custom.link.toLowerCase();
     }
@@ -398,6 +400,7 @@
     canvas.width = n;
     canvas.height = n;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('canvas-unavailable');
     ctx.drawImage(img, 0, 0, n, n);
     const d = ctx.getImageData(0, 0, n, n).data;
     const px = [];
@@ -411,10 +414,91 @@
     return { lo: avg(px.slice(0, tenth)), hi: avg(px.slice(-tenth)), mean: avg(px) };
   }
 
+  // Some browsers return an empty MIME type (or the non-standard image/jpg alias) for local
+  // files. Trust the file signature, not only File.type, so valid JPG/PNG wallpapers are not
+  // rejected before the browser even tries to decode them.
+  async function imageMime(file, options) {
+    if (!file || typeof file.slice !== 'function' || !file.size) throw new Error('empty-image');
+    const bytes = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+    if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
+    if (bytes.length >= 6 && String.fromCharCode(...bytes.slice(0, 6)).startsWith('GIF8')) return 'image/gif';
+    if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF'
+        && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return 'image/webp';
+    if (bytes.length >= 12 && String.fromCharCode(...bytes.slice(4, 8)) === 'ftyp'
+        && ['avif', 'avis'].includes(String.fromCharCode(...bytes.slice(8, 12)))) return 'image/avif';
+    // SVG is text; it is only accepted where the caller asks for it (icons), never for wallpapers.
+    if (options && options.svg) {
+      const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
+      if (/^(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return 'image/svg+xml';
+    }
+    throw new Error('unsupported-image-type');
+  }
+  const wallpaperMime = (file) => imageMime(file);
+
+  /** Reads an image file as a data URL whose type comes from the file's signature. */
+  async function readImageFile(file, options) {
+    const mime = await imageMime(file, options);
+    return { mime, dataUrl: await fileAsDataUrl(file, mime) };
+  }
+
+  function fileAsDataUrl(file, mime) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const value = String(reader.result || '');
+        const comma = value.indexOf(',');
+        if (comma < 0) { reject(new Error('invalid-image-data')); return; }
+        resolve('data:' + mime + ';base64,' + value.slice(comma + 1));
+      };
+      reader.onerror = () => reject(reader.error || new Error('image-read-failed'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /**
+   * Validates and prepares an uploaded wallpaper for both settings and the in-page editor.
+   * The profile, wallpaper included, is read on every AIS page load, so a very large still image
+   * is scaled to at most 3840 px (sharp on a 4K screen) and stored as high-quality WebP when that
+   * is smaller. Pictures that are already reasonable stay byte for byte. GIFs keep their animation.
+   */
+  const WALLPAPER_MAX_EDGE = 3840;
+  const WALLPAPER_REENCODE_BYTES = 2 * 1024 * 1024;   // data URL length, about 1.5 MB of image
+  async function prepareWallpaper(file) {
+    if (!file || file.size > 20 * 1024 * 1024) throw new Error(file ? 'image-too-large' : 'no-image');
+    const mime = await wallpaperMime(file);
+    let dataUrl = await fileAsDataUrl(file, mime);
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+
+    if (mime !== 'image/gif') {
+      const scale = Math.min(1, WALLPAPER_MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
+      if (scale < 1 || dataUrl.length > WALLPAPER_REENCODE_BYTES) {
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('canvas-unavailable');
+        ctx.drawImage(image, 0, 0, width, height);
+        const optimized = canvas.toDataURL('image/webp', 0.92);
+        if (/^data:image\/webp;base64,/i.test(optimized) && optimized.length < dataUrl.length) {
+          dataUrl = optimized;
+        } else if (scale < 1) {
+          dataUrl = canvas.toDataURL('image/png');
+        }
+      }
+    }
+
+    return { dataUrl, stats: await imageStats(dataUrl), mime, originalBytes: file.size, storedBytes: Math.round(dataUrl.length * 0.75) };
+  }
+
   Object.assign(AP, {
     P, PALETTE_KEYS, THEME_TOKEN_GROUPS, THEME_TOKEN_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
     luminance, contrastRatio, onColor, blend, readable, pastelPalette,
     getTheme, scheduledMode, resolveMode, compute,
-    WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats,
+    WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats, prepareWallpaper, imageMime, readImageFile,
   });
 })(self);

@@ -79,12 +79,26 @@ test('Cloud City has both modes', () => {
   assert.equal(AP.compute(S('crt', 'light')).fixedMode, true);
 });
 
-test('background upload stores the original data URL without resizing or re-encoding', () => {
+test('background upload goes through the shared validator, which keeps 4K sharpness', () => {
   const options = read('options/options.js');
+  const themes = read('src/core/themes.js');
   const manifest = JSON.parse(read('manifest.json'));
   const block = options.match(/async function encodeBackground\(file\) \{[\s\S]*?\n  \}/)?.[0] || '';
-  assert.match(block, /return readFile\(file\)/);
-  assert.doesNotMatch(block, /canvas|toDataURL|toBlob|createImageBitmap|drawImage|resize/i);
+  assert.match(block, /return AP\.prepareWallpaper\(file\)/);
+  assert.match(themes, /WALLPAPER_MAX_EDGE = 3840/);
+  assert.match(themes, /file\.size > 20 \* 1024 \* 1024/);
   assert.ok(manifest.permissions.includes('unlimitedStorage'));
-  assert.match(options, /file\.size > 20 \* 1024 \* 1024/);
+});
+
+test('image type comes from the file signature, not File.type', async () => {
+  const AP = loadCore(undefined, { TextDecoder });
+  const file = (bytes, type = '') => new Blob([new Uint8Array(bytes)], { type });
+  assert.equal(await AP.imageMime(file([0xff, 0xd8, 0xff, 0xe0, 0, 0]), ''), 'image/jpeg');
+  assert.equal(await AP.imageMime(file([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'application/octet-stream')), 'image/png');
+  assert.equal(await AP.imageMime(file([...Buffer.from('GIF89a')])), 'image/gif');
+  const svg = file([...Buffer.from('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"></svg>')]);
+  await assert.rejects(AP.imageMime(svg), /unsupported-image-type/);
+  assert.equal(await AP.imageMime(svg, { svg: true }), 'image/svg+xml');
+  await assert.rejects(AP.imageMime(file([...Buffer.from('hello')]), { svg: true }), /unsupported-image-type/);
+  await assert.rejects(AP.imageMime(file([])), /empty-image/);
 });

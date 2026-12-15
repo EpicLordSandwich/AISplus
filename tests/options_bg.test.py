@@ -48,7 +48,8 @@ with sync_playwright() as p:
     for th in ['crt', 'none', 'nostalgia', 'console06']:
         pg.evaluate("async (t) => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = t; await chrome.storage.local.set({ settings: s }); }", th)
         pg.wait_for_timeout(250)
-        check(not vis(), f'card hidden for {th}')
+        note = pg.evaluate("() => { const n = document.getElementById('bgSupportNote'); return n.hidden ? '' : n.textContent; }")
+        check(vis() and 'zachovaný' in note, f'card stays, with a note that the picture is kept, for {th}')
     pg.evaluate("async () => { const s = (await chrome.storage.local.get('settings')).settings; s.theme = 'minimal'; await chrome.storage.local.set({ settings: s }); }")
     pg.wait_for_timeout(250)
     check(vis(), 'card back for minimal')

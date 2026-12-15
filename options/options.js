@@ -15,6 +15,10 @@
   const ownProfileWrites = new Set();
   const HISTORY_LIMIT = 30;
   const THEME_PREVIEW_KEY = 'ap:theme-preview';
+  const MODE_ICONS = {
+    moon: '<svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    sun: '<svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>',
+  };
   let themeDraft = null;
   let themeDraftSourceId = '';
   let themeDraftMode = 'light';
@@ -170,11 +174,13 @@
       renderIcons();
       setSaveIndicator('saved', 'Uložené');
       toast('Uložené');
+      return true;
     } catch (error) {
       ownProfileWrites.delete(expected);
       AP.warn('profile save', error);
       setSaveIndicator('error', 'Uloženie zlyhalo');
-      toast('Profil sa nepodarilo uložiť');
+      toast('Profil sa nepodarilo uložiť. Skontroluj úložisko prehliadača.');
+      return false;
     }
   }
 
@@ -189,19 +195,35 @@
   }
 
   /* ---------- keyboard commands ---------- */
-  // chrome.commands are relayed by the background worker to the active tab.
-  // The AIS content script is not injected into this extension-owned settings page,
-  // so handle the mode command here as well.
-  chrome.runtime.onMessage.addListener((msg, sender) => {
-    if (!msg || sender.id !== chrome.runtime.id || msg.type !== 'command') return;
-    if (msg.name !== 'toggle-mode') return;
+  async function toggleAdminMode() {
     const theme = AP.getTheme(S.theme, S.customThemes) || AP.THEMES.classic;
     if (theme.mode || theme.skinless) {
       toast('Táto téma má pevný režim');
       return;
     }
     const current = AP.resolveMode(S.mode, S.modeSchedule);
-    commit({ mode: current === 'dark' ? 'light' : 'dark' }, { render: renderAppearance });
+    await commit({ mode: current === 'dark' ? 'light' : 'dark' }, { render: renderAppearance });
+  }
+
+  // The options page is outside the AIS content-script matches. Handle the configured shortcut
+  // here as well, so the mode can be changed while the user is in the admin panel.
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.repeat || event.isComposing) return;
+    const combo = AP.comboFromEvent(event);
+    if (!combo || !S.keybinds.some((binding) => binding.combo === combo && binding.action === 'toggleMode')) return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    event.preventDefault();
+    toggleAdminMode();
+  }, true);
+
+  // chrome.commands are relayed by the background worker to the active tab.
+  // The AIS content script is not injected into this extension-owned settings page,
+  // so handle the mode command here as well.
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!msg || sender.id !== chrome.runtime.id || msg.type !== 'command') return;
+    if (msg.name !== 'toggle-mode') return;
+    toggleAdminMode();
   });
 
   /* ---------- appearance: mode and themes ---------- */
@@ -214,6 +236,20 @@
       b.disabled = !!fixed;
     }
     $('modeNote').textContent = fixed ? 'Táto téma má pevný režim.' : 'Auto sa riadi operačným systémom alebo časovým plánom.';
+    const quickToggle = $('modeQuickToggle');
+    const quickIcon = $('modeQuickIcon');
+    const quickLabel = $('modeQuickLabel');
+    if (quickToggle && quickIcon && quickLabel) {
+      const current = fixed || AP.resolveMode(S.mode, S.modeSchedule);
+      const target = current === 'dark' ? 'light' : 'dark';
+      // Inline SVG (no font glyphs as icons): the sun offers light mode, the moon dark mode.
+      const icon = current === 'dark' ? 'sun' : 'moon';
+      if (quickIcon.dataset.icon !== icon) { quickIcon.dataset.icon = icon; quickIcon.innerHTML = MODE_ICONS[icon]; }
+      quickLabel.textContent = target === 'dark' ? 'Tmavý režim' : 'Svetlý režim';
+      quickToggle.disabled = !!fixed;
+      quickToggle.setAttribute('aria-label', 'Prepnúť na ' + (target === 'dark' ? 'tmavý' : 'svetlý') + ' režim');
+      quickToggle.title = 'Prepnúť režim (' + (S.keybinds.find((binding) => binding.action === 'toggleMode')?.combo || 'Shift+M') + ')';
+    }
     $('modeScheduleEnabled').checked = S.modeSchedule.enabled;
     $('modeLightAt').value = S.modeSchedule.lightAt;
     $('modeDarkAt').value = S.modeSchedule.darkAt;
@@ -513,7 +549,7 @@
   }
 
   const NOTIFICATION_BLOCK_OPTIONS = [
-    { id: 'alerts', name: 'Upozornenia', description: 'Nové správy, blížiace sa hodiny a termíny.' },
+    { id: 'alerts', name: 'Upozornenia', description: 'Oznamy AIS, nové správy, blížiace sa hodiny a termíny.' },
     { id: 'schedule', name: 'Rozvrh', description: 'Dnešné hodiny vrátane času a miestnosti.' },
     { id: 'tasks', name: 'Úlohy', description: 'Otvorené lokálne úlohy a najbližšie termíny.' },
     { id: 'mail', name: 'Pošta', description: 'Posledné správy a počet neprečítaných.' },
@@ -571,6 +607,74 @@
       // data-invert: the setting hides something, the box reads "Zobraziť", so ticked means shown.
       input.checked = HOME_PANEL_IDS.includes(key) ? S.ui.order.includes(key) : (input.hasAttribute('data-invert') ? !S.ui[key] : !!S.ui[key]);
     });
+    const detail = $('notificationSettingsInline');
+    if (detail) detail.hidden = !S.ui.notifications;
+    if (S.ui.notifications) renderNotificationBlocks();
+    renderNotificationShortcut();
+    renderNoticePriorityOptions();
+  }
+
+  function renderNoticePriorityOptions() {
+    const host = $('noticePriorityList');
+    if (!host) return;
+    host.replaceChildren();
+    const hidden = new Set(S.ui.hiddenNoticeTypes || []);
+    for (const [id, label, description] of [
+      ['critical', 'Kritické oznamy', 'Dôležité a naliehavé správy.'],
+      ['warning', 'Upozornenia', 'Bežné upozornenia a varovania.'],
+      ['info', 'Informačné správy', 'Informácie bez varovného charakteru.'],
+    ]) {
+      const row = el('div', 'row notice-priority-row');
+      const info = el('div', 'info'); info.append(el('strong', '', label), el('small', '', description));
+      const input = el('input'); input.type = 'checkbox'; input.checked = !hidden.has(id);
+      input.setAttribute('aria-label', 'Zobraziť: ' + label.toLowerCase());
+      input.addEventListener('change', () => {
+        const next = new Set(S.ui.hiddenNoticeTypes || []);
+        if (input.checked) next.delete(id); else next.add(id);
+        commit({ ui: Object.assign({}, S.ui, { hiddenNoticeTypes: [...next], noticesVisibility: 'show' }) }, { quiet: true, render: renderNoticePriorityOptions });
+      });
+      const toggle = el('label', 'switch'); toggle.append(input, el('span', '', 'Zobraziť'));
+      row.append(info, toggle); host.appendChild(row);
+    }
+  }
+
+  const CARD_CATALOG_PREFIX = 'ais:home-cards:';
+  const HOST_LABELS = { 'is.stuba.sk': 'STU', 'is.uniag.sk': 'SPU' };
+  async function renderNativeAisCards() {
+    const host = $('nativeAisCardList');
+    if (!host) return;
+    const keys = AP.text.AIS_HOSTS.map((h) => CARD_CATALOG_PREFIX + h);
+    const stored = await chrome.storage.local.get(keys).catch(() => ({}));
+    const catalogs = AP.text.AIS_HOSTS
+      .map((aisHost) => ({ aisHost, cards: Array.isArray(stored[CARD_CATALOG_PREFIX + aisHost]) ? stored[CARD_CATALOG_PREFIX + aisHost] : [] }))
+      .filter((catalog) => catalog.cards.length);
+    host.replaceChildren();
+    if (!catalogs.length) {
+      host.appendChild(el('p', 'note', 'Zoznam sa naplní, keď v tomto prehliadači otvoríš domovskú stránku AIS.'));
+      return;
+    }
+    const hidden = new Set(S.ui.hiddenAisCards || []);
+    for (const { aisHost, cards } of catalogs) {
+      host.appendChild(el('h4', 'native-ais-card-host', HOST_LABELS[aisHost] || aisHost));
+      for (const card of cards) {
+        const key = aisHost + ':' + card.id;
+        const row = el('div', 'row native-ais-card-row');
+        const info = el('div', 'info');
+        info.append(el('strong', '', card.name || card.id));
+        const input = el('input'); input.type = 'checkbox';
+        input.checked = !hidden.has(key) && !hidden.has(card.id);
+        input.setAttribute('aria-label', 'Zobraziť kartu ' + (card.name || card.id));
+        input.addEventListener('change', () => {
+          const next = new Set(S.ui.hiddenAisCards || []);
+          // Replace an old shared entry with one for this university only.
+          next.delete(card.id);
+          if (input.checked) next.delete(key); else next.add(key);
+          commit({ ui: Object.assign({}, S.ui, { hiddenAisCards: [...next] }) }, { quiet: true, render: renderNativeAisCards });
+        });
+        const toggle = el('label', 'switch'); toggle.append(input, el('span', '', 'Zobraziť'));
+        row.append(info, toggle); host.appendChild(row);
+      }
+    }
   }
 
   /* ---------- appearance: tweaks ---------- */
@@ -618,6 +722,14 @@
   }
   function updateComponent(id, patch) {
     const cur = Object.assign({}, S.components[id] || {});
+    // A deliberate choice in the shared Components settings overrides the value saved only
+    // for the active custom theme. Other themes keep their own visual choices.
+    if ('variant' in patch && cur.themeVariants) {
+      const themeVariants = Object.assign({}, cur.themeVariants);
+      delete themeVariants[S.theme];
+      if (Object.keys(themeVariants).length) cur.themeVariants = themeVariants;
+      else delete cur.themeVariants;
+    }
     if ('css' in patch) {
       if (cur.perTheme) cur.themeCss = Object.assign({}, cur.themeCss, { [S.theme]: patch.css });
       else cur.css = patch.css;
@@ -669,7 +781,7 @@
       label.appendChild(el('span', '', 'Režim'));
       const seg = el('div', 'seg');
       seg.setAttribute('role', 'group');
-      seg.setAttribute('aria-label', 'Režim súčasti ' + comp.name);
+      seg.setAttribute('aria-label', 'Režim komponentu ' + comp.name);
       for (const mode of AP.COMPONENT_MODES) {
         const b = button(AP.COMPONENT_MODE_LABELS[mode], '', async () => {
           await updateComponent(id, { mode });
@@ -808,25 +920,6 @@
     });
     chips.hidden = !box.checked;
     row.appendChild(off);
-    if (comp.id === 'notices') {
-      const visibility = el('label', 'field notices-visibility-field');
-      visibility.appendChild(el('span', '', 'Zobrazovanie oznamov'));
-      const select = el('select');
-      select.setAttribute('aria-label', 'Zobrazovanie dôležitých oznamov');
-      for (const [value, label] of [
-        ['show', 'Zobraziť všetky'],
-        ['hide-warnings', 'Skryť iba bežné upozornenia'],
-        ['hide-all', 'Skryť celý blok oznamov'],
-      ]) {
-        const option = el('option', '', label); option.value = value; select.appendChild(option);
-      }
-      select.value = S.ui.noticesVisibility || 'show';
-      select.addEventListener('change', () => setUi('noticesVisibility', select.value, renderComponentChoices));
-      visibility.appendChild(select);
-      const hint = el('small', '', 'Pri skrytí bežných upozornení zostanú kritické oznamy viditeľné.');
-      visibility.appendChild(hint);
-      row.appendChild(visibility);
-    }
     return row;
   }
 
@@ -873,7 +966,7 @@
       for (const comp of items) { section.appendChild(componentItem(comp)); shown++; }
       fieldset.appendChild(section);
     }
-    if (!shown) fieldset.appendChild(el('p', 'note', 'Žiadna súčasť nezodpovedá filtru.'));
+    if (!shown) fieldset.appendChild(el('p', 'note', 'Žiadny komponent nezodpovedá filtru.'));
     box.appendChild(fieldset);
   }
 
@@ -979,37 +1072,7 @@
       add.appendChild(el('small', 'note', 'Všetky dostupné panely sú pridané. Ak niektorý nepotrebuješ, odstráň ho priamo z dlaždice.'));
     }
   }
-  function renderSectionManager() {
-    const host = $('sectionManagerList');
-    if (!host) return;
-    host.replaceChildren();
-    for (const id of HOME_PANEL_IDS) {
-      const row = el('div', 'row');
-      const info = el('div', 'info');
-      info.append(el('strong', '', PANEL_NAMES[id]), el('small', '', PANEL_DESCRIPTIONS[id]));
-      const input = el('input');
-      input.type = 'checkbox';
-      input.checked = S.ui.order.includes(id);
-      const label = el('span', '', input.checked ? 'Zobrazená' : 'Skrytá');
-      const updateLabel = () => {
-        label.textContent = input.checked ? 'Zobrazená' : 'Skrytá';
-        input.setAttribute('aria-label', (input.checked ? 'Skryť sekciu ' : 'Zobraziť sekciu ') + PANEL_NAMES[id]);
-      };
-      updateLabel();
-      input.addEventListener('change', () => {
-        updateLabel();
-        const order = S.ui.order.filter((panel) => HOME_PANEL_IDS.includes(panel));
-        saveHomeOrder(input.checked ? order.concat(id) : order.filter((panel) => panel !== id));
-      });
-      const toggle = el('label', 'switch');
-      toggle.append(input, label);
-      row.append(info, toggle);
-      host.appendChild(row);
-    }
-  }
-
   function renderHome() {
-    renderSectionManager();
     $('pomodoroWork').value = S.pomodoro.work;
     $('pomodoroBreak').value = S.pomodoro.brk;
     for (const r of document.querySelectorAll('input[name="layout"]')) r.checked = r.value === S.ui.layout;
@@ -1019,10 +1082,12 @@
     $('scheduleGroups').value = S.ui.scheduleGroups;
     renderCompose();
     renderLinks();
+    renderNativeAisCards();
   }
 
   async function renderProductivity() {
     renderNotificationBlocks();
+    renderNotificationShortcut();
     const status = $('focusModeStatus');
     if (!status) return;
     const stored = await chrome.storage.local.get('ui:focusMode').catch(() => ({}));
@@ -1127,6 +1192,12 @@
     const isGif = /^data:image\/gif/.test(av.dataUrl);
     img.style.objectPosition = av.mode === 'custom' && isGif && av.crop ? (50 + av.crop.x * 50) + '% ' + (50 + av.crop.y * 50) + '%' : '';
     $('avEdit').hidden = av.mode !== 'custom';
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = placeholderAvatar();
+      $('avStatus').textContent = 'Profilový obrázok sa nepodarilo načítať. Skontroluj súbor alebo URL adresu.';
+    };
+    img.referrerPolicy = 'no-referrer';
     if (av.mode === 'custom') { img.src = av.dataUrl; $('avStatus').textContent = 'Vlastný obrázok.'; }
     else if (av.mode === 'url') { img.src = av.url; $('avStatus').textContent = 'Obrázok z adresy ' + av.url; }
     else {
@@ -1184,10 +1255,10 @@
     return commitProfile({ icons });
   }
   let opaqueIcon = false;   // set by encodeIcon: all four corners of the last icon were opaque
-  async function encodeIcon(file) {
+  async function encodeIcon(file, mime) {
     let src = '';
     let blobUrl = '';
-    if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+    if (mime === 'image/svg+xml') {
       const doc = new DOMParser().parseFromString(await readFile(file, 'text'), 'image/svg+xml');
       const root = doc.documentElement;
       if (!root || root.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('svg');
@@ -1200,7 +1271,7 @@
       root.setAttribute('height', String(ICON_SIZE));
       blobUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' }));
       src = blobUrl;
-    } else src = await readFile(file);
+    } else src = (await AP.readImageFile(file)).dataUrl;
     try {
       const img = await loadImage(src);
       const iw = img.naturalWidth || ICON_SIZE;
@@ -1226,11 +1297,12 @@
     const id = iconTarget;
     iconTarget = '';
     if (!file || !id) return;
-    const svgByName = /\.svg$/i.test(file.name);
-    if (!ICON_TYPES.test(file.type) && !svgByName) { toast('Ikona musí byť PNG, JPEG alebo SVG'); return; }
     if (file.size > ICON_MAX) { toast('Ikona môže mať najviac 1 MB'); return; }
+    // The file's content decides, not File.type: some systems report an empty or odd MIME type.
+    const mime = await AP.imageMime(file, { svg: true }).catch(() => '');
+    if (!ICON_TYPES.test(mime)) { toast('Ikona musí byť PNG, JPEG alebo SVG'); return; }
     try {
-      await setIcon(id, await encodeIcon(file));
+      await setIcon(id, await encodeIcon(file, mime));
       if (opaqueIcon) toast('Ikona nemá priehľadné pozadie, preto okolo nej bude viditeľný štvorec. Lepšie je PNG alebo SVG s priehľadným pozadím.', 6000);
     } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
   }
@@ -1261,7 +1333,10 @@
     const c = AP.compute(S);
     // Most fun themes paint their own background and skinless ones leave AIS's page alone, so the
     // option exists for the general themes and the glass fun themes built to sit on a picture.
-    $('bgCard').hidden = !c.allowsWallpaper;
+    $('bgCard').hidden = false;
+    const supportNote = $('bgSupportNote');
+    supportNote.hidden = !!c.allowsWallpaper;
+    supportNote.textContent = c.skinless ? 'Aktuálna téma nemení vzhľad stránky, preto sa tapeta zatiaľ nezobrazuje. Vyber inú tému a uložený obrázok zostane zachovaný.' : 'Aktuálna zábavná téma má vlastné pozadie a nepodporuje tapetu. Uložený obrázok zostane zachovaný pre podporované témy.';
     let any = false;
     for (const mode of BG_MODES) {
       const bg = P.background[mode];
@@ -1293,10 +1368,14 @@
         fix.hidden = true;
       }
     }
+    $('bgScope').value = P.background.scope || 'home';
+    $('bgScopeNote').textContent = P.background.scope === 'all'
+      ? 'Tapeta aj priehľadnosť sa použijú na všetkých stránkach AIS. Na stránkach s hustými tabuľkami alebo formulármi môže byť potrebné upraviť priehľadnosť.'
+      : 'Na ostatných stránkach AIS zostane čisté pozadie zvolenej témy. Priehľadnosť kariet sa uplatní iba na domovskej stránke.';
     $('bgGlass').checked = P.background.glass;
     $('bgGlassQuality').value = P.background.glassQuality;
     $('bgQualityRow').hidden = !P.background.glass;
-    $('bgGlassBox').hidden = !any;
+    $('bgGlassBox').hidden = !S.enabled || c.skinless;
   }
   function setBackground(patch) {
     return commitProfile({ background: Object.assign({}, P.background, patch) });
@@ -1304,12 +1383,10 @@
   function setBackgroundSlot(mode, patch) {
     return setBackground({ [mode]: Object.assign({}, P.background[mode], patch) });
   }
-  /* Keep wallpapers byte-for-byte as uploaded. No canvas resize, format conversion or lossy
-     re-encoding: 4.8 MB images stay 4.8 MB originals. chrome.storage.local has unlimitedStorage
-     permission in the manifest; nothing is synced through the browser account. */
+  // Shared validator detects the actual file signature (not just File.type) and prepares a
+  // compact high-quality copy for browser storage. Animated GIFs remain animated.
   async function encodeBackground(file) {
-    if (!/^image\/(?:jpeg|png|webp|gif|avif)$/i.test(file.type)) throw new Error('unsupported image type');
-    return readFile(file);
+    return AP.prepareWallpaper(file);
   }
 
 
@@ -1460,6 +1537,41 @@
   }
   const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
   const prettyCombo = (c) => c.split('+').map((k) => (k === 'Mod' ? (isMac ? '⌘' : 'Ctrl') : k.replace(/^Digit/, ''))).join(' + ');
+  function renderNotificationShortcut() {
+    const buttonEl = $('notificationShortcut');
+    if (!buttonEl) return;
+    const current = S.keybinds.find((item) => item.action === 'toggleNotifications');
+    buttonEl.textContent = current ? prettyCombo(current.combo) : 'Nastaviť skratku';
+    buttonEl.onclick = () => {
+      const status = $('notificationShortcutStatus');
+      buttonEl.textContent = 'Stlač kombináciu…';
+      if (status) status.textContent = 'Stlač novú kombináciu. Esc zruší zmenu.';
+      const onKey = (event) => {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+        if (event.key === 'Escape') { finish(); renderNotificationShortcut(); return; }
+        const combo = AP.comboFromEvent(event);
+        if (!combo) return;
+        if (!AP.isValidCombo(combo) || AP.isReservedCombo(combo)) {
+          if (status) status.textContent = 'Túto skratku prehliadač nepovoľuje. Vyber inú kombináciu.';
+          finish(); renderNotificationShortcut(); return;
+        }
+        const old = S.keybinds.find((item) => item.action === 'toggleNotifications');
+        const next = S.keybinds.filter((item) => item.action !== 'toggleNotifications');
+        next.push({ id: old ? old.id : 'kb-notifications', combo, action: 'toggleNotifications' });
+        const conflict = AP.findKeybindConflict(next);
+        if (conflict) {
+          if (status) status.textContent = 'Skratka ' + prettyCombo(conflict) + ' je už priradená inej akcii.';
+          finish(); renderNotificationShortcut(); return;
+        }
+        finish();
+        commit({ keybinds: next }, { render: () => { renderKeybinds(); renderNotificationShortcut(); } })
+          .then((ok) => { if (status) status.textContent = ok ? 'Skratka uložená.' : 'Skratku sa nepodarilo uložiť.'; })
+          .catch(() => { if (status) status.textContent = 'Skratku sa nepodarilo uložiť.'; });
+      };
+      const finish = () => document.removeEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+    };
+  }
   function saveKeybinds(list) {
     const conflict = AP.findKeybindConflict(list);
     if (conflict) { $('keybindStatus').textContent = 'Skratka ' + prettyCombo(conflict) + ' je použitá dvakrát.'; return; }
@@ -1655,6 +1767,7 @@
       const b = e.target.closest('button[data-value]');
       if (b && !b.disabled) commit({ mode: b.dataset.value }, { render: renderAppearance });
     });
+    $('modeQuickToggle').addEventListener('click', toggleAdminMode);
     $('modeScheduleEnabled').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { enabled: $('modeScheduleEnabled').checked }) }, { render: renderAppearance }));
     $('modeLightAt').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { lightAt: $('modeLightAt').value }) }, { render: renderAppearance }));
     $('modeDarkAt').addEventListener('change', () => commit({ modeSchedule: Object.assign({}, S.modeSchedule, { darkAt: $('modeDarkAt').value }) }, { render: renderAppearance }));
@@ -1696,7 +1809,7 @@
     $('logoClear').addEventListener('click', () => commit({ logo: '' }, { render: renderTweaks }));
 
     $('unlock').addEventListener('click', () => {
-      if (confirm('Zábavné témy počítajú s vlastným vzhľadom súčastí. Zmeny v súčastiach ich môžu rozbiť. Pokračovať?')) commit({ funUnlocked: true }, { render: renderBothTiers });
+      if (confirm('Zábavné témy počítajú s vlastným vzhľadom súčastí. Zmeny v komponentoch ich môžu rozbiť. Pokračovať?')) commit({ funUnlocked: true }, { render: renderBothTiers });
     });
     $('relock').addEventListener('click', () => commit({ funUnlocked: false }, { render: renderBothTiers }));
     $('compFilter').addEventListener('input', debounce(renderComponents, 150));
@@ -1723,21 +1836,26 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!/^image\//.test(file.type)) { toast('Vyber obrázok'); return; }
-      const gif = file.type === 'image/gif';
-      if (file.size > (gif ? 2 : 15) * 1024 * 1024) { toast(gif ? 'GIF môže mať najviac 2 MB' : 'Obrázok je príliš veľký'); return; }
-      try { await openCropper(await readFile(file), gif, null); } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
+      const mime = await AP.imageMime(file).catch(() => '');
+      if (!mime) { toast('Podporované sú JPG, PNG, WebP, GIF a AVIF'); return; }
+      const gif = mime === 'image/gif';
+      if (file.size > (gif ? 2 : 15) * 1024 * 1024) { toast(gif ? 'GIF môže mať najviac 2 MB' : 'Obrázok môže mať najviac 15 MB'); return; }
+      try { await openCropper((await AP.readImageFile(file)).dataUrl, gif, null); } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
     });
     $('avEdit').addEventListener('click', async () => {
       const av = P.avatar;
       const gif = /^data:image\/gif/.test(av.dataUrl);
       try { await openCropper(gif ? av.dataUrl : av.source || av.dataUrl, gif, av.crop); } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
     });
-    $('avUrl').addEventListener('click', () => {
+    $('avUrl').addEventListener('click', async () => {
       const url = prompt('Adresa obrázka (https://…):', P.avatar.url || '');
       if (url == null) return;
-      if (!/^https:\/\/\S+$/i.test(url.trim())) { toast('Adresa musí začínať https://'); return; }
-      commitProfile({ avatar: { mode: 'url', url: url.trim() } });
+      const value = url.trim();
+      if (!/^https:\/\/[^\s]+$/i.test(value)) { toast('Adresa musí začínať https://'); return; }
+      try {
+        await loadImage(value);
+        await commitProfile({ avatar: { mode: 'url', url: value } });
+      } catch (_) { toast('Z tejto adresy sa obrázok nepodarilo načítať'); }
     });
     $('avOriginal').addEventListener('click', () => commitProfile({ avatar: { mode: 'original' } }));
     bindCropper();
@@ -1748,13 +1866,19 @@
         const file = e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        if (!/^image\//.test(file.type)) { toast('Vyber obrázok'); return; }
-        if (file.size > 20 * 1024 * 1024) { toast('Obrázok je príliš veľký'); return; }
         try {
-          const dataUrl = await encodeBackground(file);
-          const stats = await AP.imageStats(dataUrl);
-          await setBackgroundSlot(mode, { dataUrl, stats });
-        } catch (_) { toast('Obrázok sa nepodarilo načítať'); }
+          const prepared = await encodeBackground(file);
+          const saved = await setBackgroundSlot(mode, { dataUrl: prepared.dataUrl, stats: prepared.stats });
+          if (!saved) toast('Pozadie sa nepodarilo uložiť. Skús menší obrázok alebo skontroluj úložisko.');
+        } catch (error) {
+          AP.warn('wallpaper upload', error);
+          const message = error && error.message === 'image-too-large'
+            ? 'Obrázok môže mať najviac 20 MB.'
+            : error && error.message === 'unsupported-image-type'
+              ? 'Podporované sú JPG, PNG, WebP, GIF a AVIF.'
+              : 'Obrázok sa nepodarilo načítať. Skús iný súbor.';
+          toast(message);
+        }
       });
       // Removing the picture keeps the dim and tint, so putting another one in doesn't mean
       // setting it all up again.
@@ -1766,6 +1890,7 @@
     $('iconFile').addEventListener('change', onIconFile);
     for (const id of ['composeGreeting', 'composeSignature']) $(id).addEventListener('input', saveCompose);
     for (const id of ['composeOnNew', 'composeOnReply']) $(id).addEventListener('change', saveCompose);
+    $('bgScope').addEventListener('change', () => setBackground({ scope: $('bgScope').value }));
     $('bgGlass').addEventListener('change', () => setBackground({ glass: $('bgGlass').checked }));
     $('bgGlassQuality').addEventListener('change', () => setBackground({ glassQuality: $('bgGlassQuality').value }));
 
@@ -1841,6 +1966,7 @@
         }
       }
       if (changes.cardIcons) renderIcons();
+      if (Object.keys(changes).some((key) => key.startsWith(CARD_CATALOG_PREFIX))) renderNativeAisCards();
       if (changes['ui:focusMode']) renderProductivity();
     });
   }
@@ -1861,8 +1987,8 @@
 
   /* ---------- settings search and per-section reset ---------- */
   const RESET_LABELS = {
-    vzhlad: 'vzhľadu a tém', pozadie: 'pozadia', upravy: 'úprav AIS', sucasti: 'komponentov',
-    domov: 'domovskej stránky', sekcie: 'domovskej stránky', produktivita: 'produktivity', rozvrh: 'rozvrhu',
+    vzhlad: 'vzhľadu a tém', pozadie: 'pozadia', volitelne: 'voliteľných funkcií', upravy: 'úprav AIS', sucasti: 'komponentov',
+    domov: 'domovskej stránky', produktivita: 'produktivity', rozvrh: 'rozvrhu',
     posta: 'nastavení pošty', navigacia: 'navigácie a ikon', profil: 'profilu',
     pristupnost: 'prístupnosti', skratky: 'klávesových skratiek', vyvojar: 'vývojárskych nastavení',
   };
@@ -1875,18 +2001,16 @@
       await commitProfile({ background: AP.PROFILE_DEFAULTS.background });
       return;
     }
-    else if (id === 'upravy') Object.assign(patch, { logo: d.logo, custom: Object.assign({}, S.custom, { accent: d.custom.accent, link: d.custom.link, radius: d.custom.radius, font: d.custom.font }), ui: Object.assign({}, S.ui, { aisLogo: d.ui.aisLogo, hideOperinfo: d.ui.hideOperinfo, hideCrumbButtons: d.ui.hideCrumbButtons, badgeColor: d.ui.badgeColor, badgeCustomColor: d.ui.badgeCustomColor }) });
+    else if (id === 'volitelne') Object.assign(patch, { logo: d.logo, ui: Object.assign({}, S.ui, { aisLogo: d.ui.aisLogo, hideOperinfo: d.ui.hideOperinfo, hideCrumbButtons: d.ui.hideCrumbButtons, noticesVisibility: d.ui.noticesVisibility, hiddenNoticeTypes: d.ui.hiddenNoticeTypes.slice(), notifications: d.ui.notifications, notificationBlocks: d.ui.notificationBlocks.slice() }) });
+    else if (id === 'upravy') Object.assign(patch, { custom: Object.assign({}, S.custom, { accent: d.custom.accent, link: d.custom.link, radius: d.custom.radius, font: d.custom.font }), ui: Object.assign({}, S.ui, { badgeColor: d.ui.badgeColor, badgeCustomColor: d.ui.badgeCustomColor }) });
     else if (id === 'sucasti') Object.assign(patch, { components: {}, funUnlocked: d.funUnlocked });
-    else if (id === 'domov' || id === 'sekcie') Object.assign(patch, {
+    else if (id === 'domov') Object.assign(patch, {
       ui: Object.assign({}, S.ui, {
         today: d.ui.today, mail: d.ui.mail, schedule: d.ui.schedule, todo: d.ui.todo, pomodoro: d.ui.pomodoro,
-        notificationTile: false, layout: d.ui.layout, order: d.ui.order.slice(),
+        notificationTile: false, layout: d.ui.layout, order: d.ui.order.slice(), hiddenAisCards: d.ui.hiddenAisCards.slice(),
       }),
     });
-    else if (id === 'produktivita') Object.assign(patch, {
-      ui: Object.assign({}, S.ui, { notifications: d.ui.notifications, notificationBlocks: d.ui.notificationBlocks.slice() }),
-      pomodoro: Object.assign({}, d.pomodoro),
-    });
+    else if (id === 'produktivita') Object.assign(patch, { pomodoro: Object.assign({}, d.pomodoro) });
     else if (id === 'rozvrh') Object.assign(patch, { ui: Object.assign({}, S.ui, {
       scheduleDay: d.ui.scheduleDay, scheduleFormat: d.ui.scheduleFormat, scheduleGroups: d.ui.scheduleGroups,
     }) });

@@ -14,7 +14,7 @@ def check(cond, msg):
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH, args=['--allow-file-access-from-files'])
     slot = {'dataUrl': LIGHT, 'dim': 40, 'tint': '#ffffff', 'stats': {'lo': '#d0c4dc', 'hi': '#f8eefa'}}
-    store = {'local': {'settings': {'theme': 'classic', 'mode': 'dark'}, 'profile': {'background': {'dark': slot}}}, 'sync': {}}
+    store = {'local': {'settings': {'theme': 'classic', 'mode': 'dark'}, 'profile': {'background': {'dark': slot, 'scope': 'all'}}}, 'sync': {}}
     tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
     page_file = HERE / 'fixtures' / '_wallpaper_mode.html'
     page_file.write_text(f'''<!doctype html><html><head><meta charset="utf-8">

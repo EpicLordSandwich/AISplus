@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pick(pg, 'text', '#ffffff')
     low = pg.evaluate("() => [...document.querySelectorAll('.ap-te-checks li.is-low small')].map((s) => s.textContent)")
     check('málo kontrastné' in low, f'unreadable text is pointed out {low}')
-    pg.click('#ap-theme-editor .ap-btn:not(.ap-btn-primary)'); pg.wait_for_timeout(300)
+    pg.click('#ap-theme-editor .ap-te-actions .ap-btn:not(.ap-btn-primary)'); pg.wait_for_timeout(300)
     check(pg.locator('#ap-theme-editor').count() == 0 and pg.evaluate(VAR, '--accent') == before and pg.evaluate("document.documentElement.getAttribute('data-ap-mode')") == 'light', 'Zrušiť puts the page back')
     pg.evaluate("AP.themeEditor.open()"); pg.wait_for_timeout(300)
     pick(pg, 'accent', '#2a7d4f')

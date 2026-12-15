@@ -43,7 +43,7 @@
   // only what's common to both browsers and common enough to be worth blocking outright; the
   // note under "Klikni na skratku…" covers the rest, that this list can't reasonably enumerate
   // (OS shortcuts, other extensions, screen readers, …).
-  // Deliberately NOT here: Mod+K — Chrome's own binding, but AIS+'s search claims it by design.
+  // Mod+K stays with the search palette; Mod+Shift+P is used by the notification side panel.
   // Mod+Shift+M is here: on Windows and Linux Chrome switches profiles with it before a page can react.
   const RESERVED_COMBOS = new Set([
     'Mod+Shift+M',
@@ -142,9 +142,9 @@
     custom: { accent: '', link: '', radius: '', font: '' },
     logo: '',
     ui: {
-      aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, noticesVisibility: 'show', mail: true, schedule: true, todo: true,
+      aisLogo: true, hideOperinfo: false, hideCrumbButtons: false, noticesVisibility: 'show', hiddenNoticeTypes: [], mail: true, schedule: true, todo: true,
       pomodoro: false,
-      today: false, notifications: false, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'],
+      today: false, notifications: false, notificationTile: false, notificationBlocks: ['alerts', 'schedule', 'tasks'], hiddenAisCards: [],
       layout: 'wide',
       // Ordered list of visible home panels. Notifications are deliberately not a dashboard tile.
       // Default: mail on the left, tasks beside it on the right, the timetable below at full width.
@@ -160,8 +160,8 @@
     links: PRESETS,
     keybinds: [
       { id: 'kb-palette', combo: 'Mod+K', action: 'palette' },
-      { id: 'kb-mode', combo: 'Alt+Shift+D', action: 'toggleMode' },
-      { id: 'kb-notifications', combo: 'Alt+Shift+N', action: 'toggleNotifications' },
+      { id: 'kb-mode', combo: 'Shift+M', action: 'toggleMode' },
+      { id: 'kb-notifications', combo: 'Mod+Shift+P', action: 'toggleNotifications' },
     ],
     disabledPages: [],
     customThemes: {},
@@ -171,7 +171,7 @@
   };
   const PROFILE_DEFAULTS = {
     nick: '', avatar: { mode: 'original', dataUrl: '', url: '', source: '', crop: null },
-    background: { mode: 'off', dataUrl: '', dim: 22, tint: '', glass: false, glassQuality: 'auto' },
+    background: { light: {}, dark: {}, scope: 'home', glass: false, glassQuality: 'auto' },
     demo: false,
   };
 
@@ -227,6 +227,10 @@
       font: str(raw.font, 160).replace(/[;{}<>]/g, ''),
       group: 'custom',
       dark, light,
+      // Remember the built-in starting palette so the side-panel editor can show the same base
+      // when this custom theme is opened again. Only general, non-skinless themes are accepted.
+      baseTheme: AP.THEMES[raw.baseTheme] && AP.THEMES[raw.baseTheme].group === 'general' && !AP.THEMES[raw.baseTheme].skinless
+        ? raw.baseTheme : 'classic',
       tokens,
       // The theme's own CSS (shapes, decoration), applied while the theme is active. A list of
       // lines is accepted too, which is easier to write by hand than one escaped JSON string.
@@ -242,6 +246,15 @@
       const entry = {};
       const variant = comp.variants.some((x) => x.id === cfg.variant) ? cfg.variant : 'default';
       if (variant !== 'default') entry.variant = variant;
+      if (isObj(cfg.themeVariants)) {
+        const themeVariants = {};
+        for (const [themeId, selected] of Object.entries(cfg.themeVariants)) {
+          if (/^[\w-]{1,24}$/.test(themeId) && comp.variants.some((x) => x.id === selected)) {
+            themeVariants[themeId] = selected;
+          }
+        }
+        if (Object.keys(themeVariants).length) entry.themeVariants = themeVariants;
+      }
       const mode = oneOf(cfg.mode, AP.COMPONENT_MODES, 'default');
       if (mode !== 'default' && id !== 'global') entry.mode = mode;
       const css = AP.sanitizeCss(cfg.css).trim();
@@ -275,8 +288,16 @@
     const theme = typeof s.theme === 'string' && (AP.THEMES[s.theme] || customThemes[s.theme]) ? s.theme : DEFAULTS.theme;
     const links = Array.isArray(s.links) ? s.links.slice(0, 24).map(cleanLink).filter(Boolean) : DEFAULTS.links.map((l) => Object.assign({}, l));
     const radius = custom.radius === '' || custom.radius == null ? '' : Math.round(Number(custom.radius));
-    const keybinds = Array.isArray(s.keybinds)
-      ? s.keybinds.slice(0, 30)
+    const keybindSource = Array.isArray(s.keybinds) ? s.keybinds.map((k) => {
+      const item = Object.assign({}, k || {});
+      // Upgrade the untouched 2.5.0 defaults without overwriting user-created shortcuts.
+      if (item.action === 'palette' && item.combo === 'Mod+Shift+P') item.combo = 'Mod+K';
+      if (item.action === 'toggleNotifications' && item.combo === 'Alt+Shift+N') item.combo = 'Mod+Shift+P';
+      if (item.action === 'toggleMode' && item.combo === 'Alt+Shift+D') item.combo = 'Shift+M';
+      return item;
+    }) : null;
+    const keybinds = keybindSource
+      ? keybindSource.slice(0, 30)
         .map((k) => ({ id: str(k && k.id, 24) || AP.uid(), combo: str(k && k.combo, 40).trim(), action: str(k && k.action, 40) }))
         .filter((k) => isValidCombo(k.combo) && !isReservedCombo(k.combo)
           && (ACTION_IDS.has(k.action) || (k.action.startsWith('goLink:') && links.some((l) => l.id === k.action.slice(7)))))
@@ -309,6 +330,16 @@
         hideOperinfo: bool(ui.hideOperinfo, DEFAULTS.ui.hideOperinfo),
         hideCrumbButtons: bool(ui.hideCrumbButtons, DEFAULTS.ui.hideCrumbButtons),
         noticesVisibility: oneOf(ui.noticesVisibility, ['show', 'hide-warnings', 'hide-all'], DEFAULTS.ui.noticesVisibility),
+        hiddenNoticeTypes: (() => {
+          const allowed = ['critical', 'warning', 'info'];
+          if (Array.isArray(ui.hiddenNoticeTypes)) return [...new Set(ui.hiddenNoticeTypes.filter((id) => allowed.includes(id)))];
+          if (ui.noticesVisibility === 'hide-all') return allowed.slice();
+          if (ui.noticesVisibility === 'hide-warnings') return ['warning'];
+          return [];
+        })(),
+        hiddenAisCards: Array.isArray(ui.hiddenAisCards)
+          ? [...new Set(ui.hiddenAisCards.map((id) => str(id, 120)).filter((id) => /^[\w:.-]{1,120}$/.test(id)))].slice(0, 100)
+          : [],
         // How the panels above the cards are arranged. 'wide' is the long-standing one.
         layout: oneOf(ui.layout, ['wide', 'side', 'two', 'stack'], DEFAULTS.ui.layout),
         order,
@@ -388,6 +419,8 @@
       background: {
         light: bgSlot(bgRaw.light),
         dark: bgSlot(bgRaw.dark),
+        // Wallpapers and glass surfaces are home-page only by default; all-pages is opt-in.
+        scope: oneOf(bgRaw.scope, ['home', 'all'], 'home'),
         glass: bool(bgRaw.glass, false),
         // How hard the translucency is allowed to work the machine. The blur behind a surface is
         // repainted constantly and is what costs; 'low' drops it and keeps the transparency.

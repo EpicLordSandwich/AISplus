@@ -60,7 +60,7 @@ with sync_playwright() as p:
         # The options page measures a picture on upload; the same measurement is stored here.
         mean = average(HERE / 'fixtures' / f'{pic}.png')
         slot = {'dataUrl': data_url, 'dim': 20, 'stats': {'lo': hexc(lo), 'hi': hexc(hi), 'mean': hexc(mean)}}
-        store = {'local': {'settings': settings, 'profile': {'background': {'light': slot, 'dark': slot}}}, 'sync': {}}
+        store = {'local': {'settings': settings, 'profile': {'background': {'light': slot, 'dark': slot, 'scope': 'all'}}}, 'sync': {}}
         # The dim the settings page would offer for this picture.
         need = advised_dim(settings, slot)
         if need is not None: slot['dim'] = need

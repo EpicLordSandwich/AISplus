@@ -20,6 +20,26 @@ $ :where(#stranka, #header, nav[aria-label="breadcrumb"], #menu-popup, #uisFixed
   color: inherit !important;
   border-color: var(--border) !important;
 }
+
+/* Content/detail tables must not become see-through just because a wallpaper is active.
+   AIS renders many detail pages as plain tables without .zahlavi or .form-edit classes, so
+   the page reset above otherwise removes every readable surface from those pages. Keep the
+   normal table surface opaque; the explicit glass setting opts these tables into translucency.
+   Navigation, timetable grids and semantic notice cards keep their own dedicated styling. */
+$ :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+:root[data-ap][data-ap-bg-glass] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  background-color: var(--card-bg) !important;
+}
+:root[data-ap][data-ap-bg-glass="medium"] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+:root[data-ap][data-ap-bg-glass="high"] :where(#stranka) table:not(.portal_menu):not(.zasadky-crit):not(.zasadky-warning):not(.zasadky-info):not(:has(td.rozvrh-pred, td.rozvrh-cvic)) {
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
 $ :where(#stranka) :where(td, th)[bgcolor]:not(.ap-keep) {
   background-color: var(--surface-raised) !important;
   color: var(--text) !important;
@@ -48,3 +68,7 @@ $[data-ap-hide-operinfo] .operinfo { display: none !important; }
 @media print {
   $, $ body { background: #ffffff !important; color: #000000 !important; }
 }
+
+
+/* Global glass applies to compact AIS closed-card chips as well as full cards. */
+:root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }

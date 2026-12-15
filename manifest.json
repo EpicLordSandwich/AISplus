@@ -30,13 +30,6 @@
     "128": "icons/icon128.png"
   },
   "commands": {
-    "toggle-mode": {
-      "suggested_key": {
-        "default": "Alt+Shift+D",
-        "mac": "Alt+Shift+D"
-      },
-      "description": "Prepnúť tmavý a svetlý režim"
-    },
     "dump": {
       "suggested_key": {
         "default": "Ctrl+Shift+U",
@@ -79,7 +72,6 @@
         "src/content/theme-editor.js",
         "src/content/mail.js",
         "src/content/compose.js",
-        "src/content/preload.js",
         "src/content/todo.js",
         "src/content/focus.js",
         "src/content/pomodoro.js",

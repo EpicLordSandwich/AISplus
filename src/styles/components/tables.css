@@ -28,3 +28,13 @@ $[data-ap-v-tables="zebra"] table:has(tr.zahlavi) > tbody > tr > td { border-bot
 $[data-ap-v-tables="zebra"] table:has(tr.zahlavi) > tbody > tr:nth-child(even) > td:not(.ap-keep) { background-color: var(--table-stripe) !important; }
 $[data-ap-v-tables="grid"] table:has(tr.zahlavi) :where(td, th) { border: 1px solid var(--table-border) !important; }
 $[data-ap-v-tables="compact"] table:has(tr.zahlavi) :where(td, th) { padding: 2px 6px !important; }
+$[data-ap-v-tables="glass"] :where(#stranka, #uisFixedBox) table:has(tr.zahlavi) {
+  background: color-mix(in srgb, var(--surface) 76%, transparent) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+$[data-ap-v-tables="glass"] table:has(tr.zahlavi) > tbody > tr > td { background-color: transparent !important; }
+
+:root[data-ap-bg-glass][data-ap-v-tables="glass"] :where(#stranka, #uisFixedBox) table:has(tr.zahlavi) {
+  background: var(--card-bg) !important;
+}

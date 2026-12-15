@@ -70,9 +70,9 @@
   function isGamePage(path) {
     return /^\/auth\/herna\/(?:housenka|soliter|kamenozrout)\.pl(?:[?;]|$)/i.test(String(path || ''));
   }
-  function isLoginPage(path) {
-    return /^\/system\/login\.pl/i.test(String(path || ''));
-  }
+  function isAuthPage(path) { return /^\/auth(?:\/|$)/i.test(String(path || '')); }
+  function isAuthLandingPage(path) { return /^\/auth\/?$/i.test(String(path || '')); }
+  function isLoginPage(path) { return /^\/system\/login\.pl/i.test(String(path || '')); }
 
   // Sites that run the same university information system. AIS+ only trusts links and requests to these.
   const AIS_HOSTS = ['is.stuba.sk', 'is.uniag.sk'];
@@ -86,5 +86,5 @@
     return isAisHost(host) && !/^\/auth\//i.test(String(path || ''));
   }
 
-  AP.text = { AIS_HOSTS, isAisHost, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage };
+  AP.text = { AIS_HOSTS, isAisHost, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage, isAuthPage, isAuthLandingPage };
 })(self);

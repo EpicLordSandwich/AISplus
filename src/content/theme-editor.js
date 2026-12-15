@@ -10,6 +10,7 @@
   const HASH = '#ap-theme-editor';
   const ORIGIN_KEY = 'ap:last-origin';
   const ID = 'ap-theme-editor';
+  const PREVIEW_THEME_ID = 'c-__live-preview';
   const FIELDS = [
     ['bg0', 'Hlavička', 'Pás s logom a ovládaním navrchu.'],
     ['bg', 'Pozadie stránky', 'Plocha za kartami a panelmi.'],
@@ -46,14 +47,28 @@
     const source = own || (base && base.group === 'general' && !base.skinless ? base : AP.THEMES.classic);
     const colors = {};
     for (const m of ['light', 'dark']) colors[m] = clone(source[m] || source.light || source.dark);
+    const components = clone(S.components || {});
+    const componentDefaults = {};
+    for (const comp of AP.COMPONENTS) {
+      if (comp.variants.length < 2) continue;
+      const current = AP.componentConfig(S, comp.id, S.theme).variant;
+      componentDefaults[comp.id] = current;
+      const entry = Object.assign({}, components[comp.id] || {});
+      entry.themeVariants = Object.assign({}, entry.themeVariants || {}, { [PREVIEW_THEME_ID]: current });
+      components[comp.id] = entry;
+    }
     draft = {
       id: own ? S.theme : '',
       name: own ? own.name : 'Moja téma',
+      baseTheme: own && own.baseTheme ? own.baseTheme : (base && base.group === 'general' && !base.skinless ? S.theme : 'classic'),
       colors,
       tokens: own && own.tokens ? clone(own.tokens) : {},
       css: own ? own.css || '' : '',
       radius: own ? own.radius : (source.radius != null ? source.radius : 12),
       font: own ? own.font || '' : (source.font || ''),
+      components,
+      componentDefaults,
+      background: clone(page.profile.background),
       touched: new Set(),
     };
     mode = page.computed && page.computed.mode === 'dark' ? 'dark' : 'light';
@@ -61,7 +76,53 @@
 
   function raw() {
     return { name: draft.name || 'Moja téma', tagline: 'Vlastná téma upravená na stránke AIS', radius: draft.radius, font: draft.font,
-      colors: clone(draft.colors), tokens: clone(draft.tokens), css: draft.css };
+      baseTheme: draft.baseTheme, colors: clone(draft.colors), tokens: clone(draft.tokens), css: draft.css };
+  }
+
+  const BASE_THEMES = Object.entries(AP.THEMES)
+    .filter(([id, theme]) => theme.group === 'general' && !theme.skinless && id !== 'none')
+    .map(([id, theme]) => ({ id, name: theme.name }));
+
+  function applyBaseTheme(id) {
+    const preset = BASE_THEMES.some((theme) => theme.id === id) ? AP.THEMES[id] : null;
+    if (!preset) return;
+    draft.baseTheme = id;
+    for (const m of ['light', 'dark']) draft.colors[m] = clone(preset[m] || preset.light || preset.dark);
+    draft.tokens = clone(preset.tokens || {});
+    draft.radius = Number.isFinite(preset.radius) ? preset.radius : 12;
+    draft.font = preset.font || '';
+    // Load the selected preset's component defaults into the live preview as well as its palette.
+    // A user override stored for that exact preset wins; otherwise use the preset's baseline.
+    const settings = page.S || AP.normalize(null);
+    for (const comp of AP.COMPONENTS) {
+      if (comp.variants.length < 2) continue;
+      const saved = settings.components && settings.components[comp.id] || {};
+      const baseVariant = saved.themeVariants && saved.themeVariants[id]
+        ? saved.themeVariants[id] : (saved.variant || 'default');
+      const entry = Object.assign({}, draft.components[comp.id] || {});
+      entry.themeVariants = Object.assign({}, entry.themeVariants || {}, { [PREVIEW_THEME_ID]: baseVariant });
+      draft.components[comp.id] = entry;
+      draft.componentDefaults[comp.id] = baseVariant;
+    }
+    draft.touched = new Set(['light', 'dark']);
+    paintFields();
+    preview();
+    AP.ui.toast('Základ témy: ' + preset.name);
+  }
+
+  function makeBaseThemeSection() {
+    const section = el('section', 'ap-te-section ap-te-base-theme');
+    section.append(el('h3', '', 'Základ vlastnej témy'));
+    section.append(el('p', 'ap-te-note', 'Vyber predvolenú tému, z ktorej sa prevezmú farby, povrchy a východiskový vzhľad komponentov. Potom si všetko uprav podľa seba.'));
+    const label = el('label', 'ap-te-control', 'Vychádzať z témy');
+    const select = el('select', 'ap-input');
+    select.dataset.role = 'baseTheme';
+    for (const theme of BASE_THEMES) select.appendChild(new Option(theme.name, theme.id));
+    select.value = BASE_THEMES.some((theme) => theme.id === draft.baseTheme) ? draft.baseTheme : 'classic';
+    select.addEventListener('change', () => applyBaseTheme(select.value));
+    label.append(select);
+    section.append(label);
+    return section;
   }
 
   function preview() {
@@ -69,6 +130,8 @@
     frame = requestAnimationFrame(() => {
       page.themePreview = AP.validateTheme(raw());
       page.previewMode = mode;
+      page.componentPreview = clone(draft.components);
+      page.profilePreview = Object.assign({}, page.profile, { background: clone(draft.background) });
       page.apply();
       paintChecks();
     });
@@ -96,7 +159,165 @@
       box.querySelector('code[data-key="' + key + '"]').textContent = p[key].toUpperCase();
     }
     for (const b of box.querySelectorAll('.ap-te-mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    const baseSelect = box.querySelector('[data-role=baseTheme]');
+    if (baseSelect) baseSelect.value = draft.baseTheme;
     paintChecks();
+    paintWallpaper();
+    paintCardTint();
+    paintComponentControls();
+  }
+
+  function paintCardTint() {
+    if (!box) return;
+    const tokens = draft.tokens[mode] || {};
+    const color = box.querySelector('[data-role=cardTintCustom]');
+    const value = tokens['card-bg'] || '';
+    color.value = value || draft.colors[mode].bg2;
+    color.disabled = false;
+  }
+
+  function paintWallpaper() {
+    if (!box) return;
+    const slot = draft.background[mode] || {};
+    const img = box.querySelector('[data-role=wallpaperPreview]');
+    img.hidden = !slot.dataUrl;
+    if (slot.dataUrl) img.src = slot.dataUrl; else img.removeAttribute('src');
+    box.querySelector('[data-role=wallpaperDim]').value = String(slot.dim == null ? 22 : slot.dim);
+    box.querySelector('[data-role=wallpaperTint]').value = slot.tint || AP.compute(Object.assign({}, page.S, { mode })).vars['--bg'] || '#ffffff';
+    box.querySelector('[data-role=wallpaperRemove]').disabled = !slot.dataUrl;
+    box.querySelector('[data-role=glassEnabled]').checked = !!draft.background.glass;
+    box.querySelector('[data-role=glassQuality]').value = draft.background.glassQuality || 'auto';
+    box.querySelector('[data-role=glassQuality]').disabled = !draft.background.glass;
+  }
+
+  function paintComponentControls() {
+    if (!box) return;
+    for (const node of box.querySelectorAll('[data-component][data-setting="variant"]')) {
+      const cfg = AP.componentConfig({ components: draft.components }, node.dataset.component, PREVIEW_THEME_ID);
+      node.value = cfg.variant;
+    }
+  }
+
+  function setCardTint(value) {
+    draft.tokens[mode] = Object.assign({}, draft.tokens[mode] || {});
+    if (value) draft.tokens[mode]['card-bg'] = value;
+    else delete draft.tokens[mode]['card-bg'];
+    if (!Object.keys(draft.tokens[mode]).length) delete draft.tokens[mode];
+    draft.touched.add(mode);
+    preview();
+  }
+
+  function updateComponentVariant(id, variant) {
+    const comp = AP.COMPONENT_BY_ID[id];
+    if (!comp || !comp.variants.some((item) => item.id === variant)) return;
+    const cur = Object.assign({}, draft.components[id] || {});
+    cur.themeVariants = Object.assign({}, cur.themeVariants || {}, { [PREVIEW_THEME_ID]: variant });
+    draft.components[id] = cur;
+    preview();
+  }
+
+  function makeWallpaperSection() {
+    const section = el('section', 'ap-te-section');
+    section.append(el('h3', '', 'Pozadie a priehľadnosť'));
+    section.append(el('p', 'ap-te-note', 'Tapeta (JPG, PNG, WebP, GIF alebo AVIF do 20 MB), farebné prekrytie a priehľadnosť kariet sa nastavujú samostatne pre svetlý a tmavý režim.'));
+    const previewRow = el('div', 'ap-te-wallpaper');
+    const img = el('img', 'ap-te-wallpaper-preview');
+    img.dataset.role = 'wallpaperPreview'; img.alt = 'Náhľad vlastnej tapety'; img.hidden = true;
+    const controls = el('div', 'ap-te-wallpaper-controls');
+    const file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif'; file.hidden = true;
+    const upload = el('button', 'ap-btn', 'Nahrať tapetu…'); upload.type = 'button'; upload.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      try {
+        const prepared = await AP.prepareWallpaper(f);
+        draft.background[mode] = Object.assign({}, draft.background[mode], { dataUrl: prepared.dataUrl, stats: prepared.stats });
+        preview(); paintWallpaper();
+      } catch (error) {
+        AP.warn('theme wallpaper upload', error);
+        AP.ui.toast(error && error.message === 'image-too-large'
+          ? 'Obrázok môže mať najviac 20 MB'
+          : error && error.message === 'unsupported-image-type'
+            ? 'Podporované sú JPG, PNG, WebP, GIF a AVIF'
+            : 'Tapetu sa nepodarilo načítať');
+      }
+    });
+    const remove = el('button', 'ap-btn', 'Odstrániť tapetu'); remove.type = 'button'; remove.dataset.role = 'wallpaperRemove';
+    remove.addEventListener('click', () => { draft.background[mode] = Object.assign({}, draft.background[mode], { dataUrl: '', stats: null }); preview(); paintWallpaper(); });
+    controls.append(upload, remove, file); previewRow.append(img, controls); section.append(previewRow);
+    const dimLabel = el('label', 'ap-te-control', 'Intenzita prekrytia');
+    const dim = el('input'); dim.type = 'range'; dim.min = '0'; dim.max = '90'; dim.step = '1'; dim.dataset.role = 'wallpaperDim';
+    dim.addEventListener('input', () => { draft.background[mode].dim = Number(dim.value); preview(); });
+    dimLabel.append(dim); section.append(dimLabel);
+    const tintLabel = el('label', 'ap-te-control', 'Farba prekrytia');
+    const tintWrap = el('span', 'ap-te-inline');
+    const tint = el('input'); tint.type = 'color'; tint.dataset.role = 'wallpaperTint';
+    tint.addEventListener('input', () => { draft.background[mode].tint = tint.value; preview(); });
+    const resetTint = el('button', 'ap-btn', 'Farba témy'); resetTint.type = 'button';
+    resetTint.addEventListener('click', () => { draft.background[mode].tint = ''; paintWallpaper(); preview(); });
+    tintWrap.append(tint, resetTint); tintLabel.append(tintWrap); section.append(tintLabel);
+    const glassLabel = el('label', 'ap-te-check');
+    const glass = el('input'); glass.type = 'checkbox'; glass.dataset.role = 'glassEnabled';
+    glass.addEventListener('change', () => { draft.background.glass = glass.checked; paintWallpaper(); preview(); });
+    glassLabel.append(glass, document.createTextNode('Priehľadné karty a panely'));
+    section.append(glassLabel);
+    section.append(el('p', 'ap-te-note', 'Priehľadnosť funguje aj bez tapety. Po nahratí obrázka cez karty a panely presvitá aj pozadie.'));
+    const qualityLabel = el('label', 'ap-te-control', 'Rozostrenie priehľadných plôch');
+    const quality = el('select'); quality.dataset.role = 'glassQuality';
+    for (const [value, label] of [['auto','Automaticky'],['low','Nízke'],['medium','Stredné'],['high','Vysoké']]) quality.appendChild(new Option(label, value));
+    quality.addEventListener('change', () => { draft.background.glassQuality = quality.value; preview(); });
+    qualityLabel.append(quality); section.append(qualityLabel);
+    return section;
+  }
+
+  function makeCardStyleSection() {
+    const section = el('section', 'ap-te-section');
+    section.append(el('h3', '', 'Farba povrchu kariet (voliteľná)'));
+    section.append(el('p', 'ap-te-note', 'Toto mení iba farebný odtieň kariet, nie ich priehľadnosť. Odtieň sa s pozadím zmieša až po zapnutí priehľadných kariet vyššie.'));
+    const row = el('div', 'ap-te-card-tint');
+    const color = el('input'); color.type = 'color'; color.dataset.role = 'cardTintCustom';
+    color.setAttribute('aria-label', 'Vlastná farba povrchu kariet');
+    color.addEventListener('input', () => setCardTint(color.value));
+    const reset = el('button', 'ap-btn', 'Použiť farbu témy'); reset.type = 'button';
+    reset.addEventListener('click', () => { setCardTint(''); paintCardTint(); });
+    row.append(color, reset);
+    section.append(row);
+    return section;
+  }
+
+  function makeComponentsSection() {
+    const section = el('section', 'ap-te-section ap-te-components-section');
+    section.append(el('h3', '', 'Vzhľad komponentov'));
+    section.append(el('p', 'ap-te-note', 'Vyber si vzhľad jednotlivých častí AIS. Zmeny sa týkajú iba tejto vlastnej témy a hneď ich uvidíš na stránke.'));
+    const list = el('div', 'ap-te-component-list');
+    for (const group of AP.COMPONENT_GROUPS) {
+      const components = AP.COMPONENTS.filter((comp) => comp.group === group.id && comp.variants.length > 1);
+      if (!components.length) continue;
+      const groupDetails = el('details', 'ap-te-component-group');
+      groupDetails.open = group.id === 'layout';
+      const summary = el('summary', '', group.name);
+      groupDetails.append(summary);
+      const groupBody = el('div', 'ap-te-component-group-body');
+      for (const comp of components) {
+        const cfg = AP.componentConfig({ components: draft.components }, comp.id, PREVIEW_THEME_ID);
+        const row = el('label', 'ap-te-component-row');
+        const info = el('span', 'ap-te-component-info');
+        info.append(el('strong', '', comp.name), el('small', '', comp.description));
+        const select = el('select', 'ap-te-component-select');
+        select.dataset.component = comp.id;
+        select.dataset.setting = 'variant';
+        select.setAttribute('aria-label', 'Vzhľad: ' + comp.name);
+        for (const variant of comp.variants) select.appendChild(new Option(variant.label, variant.id));
+        select.value = cfg.variant;
+        select.addEventListener('change', () => updateComponentVariant(comp.id, select.value));
+        row.append(info, select);
+        groupBody.append(row);
+      }
+      groupDetails.append(groupBody);
+      list.append(groupDetails);
+    }
+    section.append(list);
+    return section;
   }
 
   function build() {
@@ -156,6 +377,11 @@
       fields.appendChild(row);
     }
 
+    const baseThemeSection = makeBaseThemeSection();
+    const wallpaperSection = makeWallpaperSection();
+    const cardStyleSection = makeCardStyleSection();
+    const componentsSection = makeComponentsSection();
+
     const checks = el('ul', 'ap-te-checks');
     checks.setAttribute('aria-label', 'Kontrast textu');
     checks.setAttribute('aria-live', 'polite');
@@ -170,12 +396,12 @@
     actions.append(save, back);
 
     const more = el('p', 'ap-te-note');
-    const link = el('a', '', 'Podrobné nastavenie v nastaveniach AIS+');
+    const link = el('a', '', 'Ďalšie možnosti v nastaveniach AIS+');
     link.href = '#';
     link.addEventListener('click', (e) => { e.preventDefault(); AP.ui.openSettings(); });
-    more.append('Hlavičku, tlačidlá, tabuľky a ďalšie časti zvlášť doladíš v časti Vzhľad. ', link);
+    more.append('Bežné vizuálne úpravy zvládneš výberom vyššie. ', link);
 
-    panel.append(head, intro, nameField, modeRow, fields, checks, actions, more);
+    panel.append(head, intro, nameField, baseThemeSection, modeRow, fields, wallpaperSection, cardStyleSection, componentsSection, checks, actions, more);
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } });
     return panel;
   }
@@ -198,6 +424,8 @@
     draft = null;
     page.themePreview = null;
     page.previewMode = null;
+    page.componentPreview = null;
+    page.profilePreview = null;
     page.apply();
   }
   function cancel() { close(); }
@@ -219,8 +447,37 @@
     if (!valid) { AP.ui.toast('Tému sa nepodarilo uložiť. Skontroluj farby.'); return; }
     customThemes[id] = valid;
     const editedMode = mode;
+    const components = clone(draft.components);
+    for (const comp of AP.COMPONENTS) {
+      const cfg = components[comp.id];
+      if (!cfg || !cfg.themeVariants) continue;
+      const themeVariants = Object.assign({}, cfg.themeVariants);
+      const selected = themeVariants[PREVIEW_THEME_ID];
+      delete themeVariants[PREVIEW_THEME_ID];
+      const sharedDefault = cfg.variant || 'default';
+      // Back on the shared variant: drop this theme's own exception instead of keeping a stale one.
+      if (selected && selected !== sharedDefault) themeVariants[id] = selected;
+      else if (selected) delete themeVariants[id];
+      if (Object.keys(themeVariants).length) cfg.themeVariants = themeVariants;
+      else delete cfg.themeVariants;
+      if (!Object.keys(cfg).length) delete components[comp.id];
+    }
+    // Two stores are written: the profile (wallpaper) and the settings (theme). If the second
+    // write fails, the first is rolled back so a failed save leaves nothing half-applied.
+    const previousProfile = clone(page.profile);
+    const background = clone(draft.background);
+    try { page.profile = await AP.saveProfile(Object.assign({}, page.profile, { background })); }
+    catch (error) { AP.warn('theme background save', error); AP.ui.toast('Pozadie sa nepodarilo uložiť'); return; }
+    try {
+      await page.saveSettings({ customThemes, components, theme: id, mode: page.S.mode === 'auto' ? 'auto' : editedMode });
+    } catch (error) {
+      AP.warn('theme settings save', error);
+      try { page.profile = await AP.saveProfile(previousProfile); }
+      catch (rollbackError) { AP.warn('theme background rollback', rollbackError); }
+      AP.ui.toast('Tému sa nepodarilo uložiť. Skontroluj úložisko a skús to znova.');
+      return;
+    }
     close();
-    await page.saveSettings({ customThemes, theme: id, mode: page.S.mode === 'auto' ? 'auto' : editedMode });
     AP.ui.toast('Téma „' + name + '“ je uložená a zapnutá');
   }
 

@@ -18,6 +18,60 @@
   const isOsy = (page) => page.restyle && page.computed && page.computed.theme === 'osy'
     && !(document.documentElement.getAttribute('data-ap-skip') || '').split(' ').includes('cards');
   const cards = () => [...document.querySelectorAll('#vsechny-polozky .polozky-obal[id]')];
+  // STU and SPU run the same system, so card ids can repeat across them. The catalog and the
+  // hidden list are kept per host: hidden ids are stored as "host:id". A bare id is an entry from
+  // before 2.6.0, when the list was shared; it still applies on every host until it is toggled.
+  const LEGACY_CATALOG_KEY = 'ais:home-cards';
+  const CARD_CATALOG_KEY = 'ais:home-cards:' + location.hostname;
+  const hostCardId = (id) => location.hostname + ':' + id;
+  let lastCatalog = '';
+  const hiddenCardOriginals = new WeakMap();
+
+  function cardLabel(card) {
+    const title = card.querySelector('.sekce-nadpis b, .sekce-nadpis strong, .sekce-nadpis');
+    return String(title && title.textContent || card.id).replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+  function syncCardCatalog() {
+    const items = cards().map((card) => ({ id: card.id, name: cardLabel(card) })).filter((item) => item.id);
+    const json = JSON.stringify(items);
+    if (!items.length || json === lastCatalog) return;
+    lastCatalog = json;
+    chrome.storage.local.get([CARD_CATALOG_KEY, LEGACY_CATALOG_KEY]).then((stored) => {
+      const writes = [];
+      if (JSON.stringify(stored[CARD_CATALOG_KEY] || []) !== json) writes.push(chrome.storage.local.set({ [CARD_CATALOG_KEY]: items }));
+      if (LEGACY_CATALOG_KEY in stored) writes.push(chrome.storage.local.remove(LEGACY_CATALOG_KEY));
+      return Promise.all(writes);
+    }).catch((e) => AP.debug('home card catalog', e));
+  }
+  function setCardHidden(card, hide) {
+    if (hide) {
+      if (!hiddenCardOriginals.has(card)) {
+        hiddenCardOriginals.set(card, {
+          ariaHidden: card.hasAttribute('aria-hidden') ? card.getAttribute('aria-hidden') : null,
+          inert: !!card.inert,
+        });
+      }
+      card.classList.add('ap-user-hidden-card');
+      card.setAttribute('aria-hidden', 'true');
+      card.inert = true;
+      return;
+    }
+    card.classList.remove('ap-user-hidden-card');
+    const original = hiddenCardOriginals.get(card);
+    if (!original) return;
+    if (original.ariaHidden === null) card.removeAttribute('aria-hidden');
+    else card.setAttribute('aria-hidden', original.ariaHidden);
+    card.inert = original.inert;
+    hiddenCardOriginals.delete(card);
+  }
+  function applyHiddenCards(page) {
+    const hidden = new Set(page.S && page.S.ui && Array.isArray(page.S.ui.hiddenAisCards) ? page.S.ui.hiddenAisCards : []);
+    for (const card of cards()) setCardHidden(card, hidden.has(hostCardId(card.id)) || hidden.has(card.id));
+    syncCardCatalog();
+  }
+  function restoreHiddenCards() {
+    for (const card of cards()) setCardHidden(card, false);
+  }
 
   /* ---------- the close box ---------- */
   function labelClose(page) {
@@ -125,6 +179,7 @@
   function applyAll(page) {
     labelClose(page);
     applyFolds(page);
+    applyHiddenCards(page);
     placeLights(page);
   }
 
@@ -140,7 +195,7 @@
       const root = document.getElementById('stranka') || document.body;
       if (root && !watcher) {
         watcher = new MutationObserver((records) => {
-          if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.classList.contains(LIGHTS) && !n.closest('.' + LIGHTS)))) placeLights(AP.page);
+          if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && !n.classList.contains(LIGHTS) && !n.closest('.' + LIGHTS)))) applyAll(AP.page);
         });
         watcher.observe(root, { childList: true, subtree: true });
       }
@@ -150,6 +205,7 @@
     stop() {
       if (watcher) { watcher.disconnect(); watcher = null; }
       removeLights();
+      restoreHiddenCards();
       for (const card of cards()) card.classList.remove('ap-folded');
       for (const a of document.querySelectorAll('#vsechny-polozky .menusectionclose [data-ap-orig-title], #vsechny-polozky .menusectionclose[data-ap-orig-title]')) restoreClose(a);
     },

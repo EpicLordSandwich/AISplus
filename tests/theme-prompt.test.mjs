@@ -26,8 +26,7 @@ test('resetting the theme editor draft drops custom component overrides and rest
   assert.match(js, /radius: 12,[\s\S]*font: '', colors, tokens, css: ''/);
 });
 
-test('document server landing page is included in prerender rules', () => {
-  const preload = read('src/content/preload.js');
-  assert.match(preload, /\/auth\/dok_server\/index\.pl\?lang=sk/);
-  assert.match(preload, /eagerness: 'immediate'/);
-});
+test('the document server prerender was removed together with its content script', () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.ok(!manifest.content_scripts[0].js.includes('src/content/preload.js'));
+})
