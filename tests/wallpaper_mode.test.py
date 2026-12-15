@@ -14,14 +14,14 @@ def check(cond, msg):
 with sync_playwright() as p:
     b = p.chromium.launch(**LAUNCH, args=['--allow-file-access-from-files'])
     slot = {'dataUrl': LIGHT, 'dim': 40, 'tint': '#ffffff', 'stats': {'lo': '#d0c4dc', 'hi': '#f8eefa'}}
-    store = {'local': {'settings': {'theme': 'classic', 'mode': 'dark'}, 'profile': {'background': {'dark': slot, 'scope': 'all'}}}, 'sync': {}}
+    store = {'local': {'settings': {'theme': 'classic', 'mode': 'dark'}, 'profile': {'background': {'dark': slot}}}, 'sync': {}}
     tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
     page_file = HERE / 'fixtures' / '_wallpaper_mode.html'
     page_file.write_text(f'''<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
 <script>window.__AP_STORE__ = {json.dumps(store)};</script>
 <script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
-{tags}</head><body><div id="stranka"><main><p>Text</p></main></div></body></html>''')
+{tags}</head><body><div id="stranka"><main><div id="menitko"></div><p>Text</p></main></div></body></html>''')
     pg = b.new_page()
     pg.goto(page_file.as_uri())
     pg.wait_for_timeout(700)

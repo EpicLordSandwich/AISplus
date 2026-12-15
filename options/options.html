@@ -13,7 +13,7 @@
 <img alt="AIS+" height="32" src="../icons/ais-logo.png" width="86"/>
 <h1><small>nastavenia</small></h1>
 <button type="button" class="ghost mode-quick-toggle" id="modeQuickToggle" title="Prepnúť režim (Shift+M)" aria-label="Prepnúť na tmavý režim">
-<span aria-hidden="true" id="modeQuickIcon" data-icon="moon"><svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span id="modeQuickLabel">Tmavý režim</span>
+<span aria-hidden="true" id="modeQuickIcon"></span><span id="modeQuickLabel">Tmavý režim</span>
 </button>
 <div class="history-actions" aria-label="História zmien">
 <button type="button" class="ghost" id="undoSettings" aria-label="Vrátiť poslednú zmenu" disabled title="Vrátiť poslednú zmenu (Ctrl+Z)">Späť</button>
@@ -82,15 +82,10 @@
 </div>
 </section>
 <section class="panel" id="volitelne">
-<div class="panel-heading"><h2>Voliteľné funkcie</h2><p>Na jednom mieste zapni alebo vypni doplnky AIS+. Vypnuté funkcie sa na stránke AIS nebudú zobrazovať.</p></div>
+<div class="panel-heading"><h2>Voliteľné funkcie</h2><p>Doplnky AIS+ mimo panelov domovskej stránky. Panely Dnes, Pošta, Rozvrh, Úlohy a Pomodoro pridáš alebo odoberieš vo <a href="#domov">Widgety a rozloženie</a>.</p></div>
 <div class="card" id="optionalFeatureControls">
-<h2>Domovská stránka a nástroje</h2>
-<div class="row"><div class="info"><strong>Panel Dnes</strong><small>Prehľad dňa a najbližšie udalosti.</small></div><label class="switch"><input data-optional-setting="today" type="checkbox"/><span>Zapnuté</span></label></div>
-<div class="row"><div class="info"><strong>Pošta</strong><small>Náhľad posledných správ a neprečítaných e-mailov.</small></div><label class="switch"><input data-optional-setting="mail" type="checkbox"/><span>Zapnuté</span></label></div>
-<div class="row"><div class="info"><strong>Rozvrh</strong><small>Náhľad najbližších hodín a rozvrhu.</small></div><label class="switch"><input data-optional-setting="schedule" type="checkbox"/><span>Zapnuté</span></label></div>
-<div class="row"><div class="info"><strong>Úlohy</strong><small>Lokálne úlohy a termíny.</small></div><label class="switch"><input data-optional-setting="todo" type="checkbox"/><span>Zapnuté</span></label></div>
-<div class="row"><div class="info"><strong>Pomodoro</strong><small>Časovač sústredenia na stránke AIS.</small></div><label class="switch"><input data-optional-setting="pomodoro" type="checkbox"/><span>Zapnuté</span></label></div>
-<div class="row"><div class="info"><strong>Notifikačné centrum</strong><small>Bočný panel s upozorneniami.</small></div><label class="switch"><input data-optional-setting="notifications" type="checkbox"/><span>Zapnuté</span></label></div>
+<h2>Notifikačné centrum</h2>
+<div class="row"><div class="info"><strong>Bočný panel s upozorneniami</strong><small>Oznamy AIS, správy, rozvrh a termíny na jednom mieste. Otvára sa zvončekom alebo skratkou.</small></div><label class="switch"><input data-optional-setting="notifications" type="checkbox"/><span>Zapnuté</span></label></div>
 <div class="notification-settings-inline" id="notificationSettingsInline" hidden>
   <div class="notification-block-settings">
     <h3>Obsah bočného panela</h3>
@@ -193,14 +188,7 @@
 </div>
 <div class="card" id="bgCard">
 <h2>Vlastné pozadie</h2>
-<p class="sub">Vlastný obrázok ako pozadie, zvlášť pre svetlý a tmavý režim. Predvolene sa zobrazuje iba na domovskej stránke, aby zostali detaily predmetov, formuláre a tabuľky prehľadné.</p>
-<div class="row bg-scope-row">
-<div class="info"><label for="bgScope"><strong>Kde zobrazovať pozadie</strong></label><small class="note" id="bgScopeNote">Na ostatných stránkach AIS zostane čisté pozadie zvolenej témy. Priehľadnosť kariet sa uplatní iba na domovskej stránke.</small></div>
-<select id="bgScope">
-<option value="home">Iba domovská stránka</option>
-<option value="all">Všetky stránky AIS</option>
-</select>
-</div>
+<p class="sub">Vlastný obrázok ako pozadie domovskej stránky AIS, zvlášť pre svetlý a tmavý režim. Ostatné stránky (detaily predmetov, formuláre a tabuľky) ostanú na čistom pozadí témy, aby boli prehľadné.</p>
 <p class="note" id="bgSupportNote" hidden></p>
 <div class="bg-slots">
 <section class="bg-slot" data-slot="light">
@@ -473,8 +461,9 @@ Jakub Bystrý" rows="3"></textarea>
 <section class="panel" id="pristupnost"><div class="panel-heading"><h2>Prístupnosť</h2><p>Uprav farebné rozlíšenie tak, aby sa rozhranie lepšie čítalo.</p></div>
 <div class="card">
 <h2>Farby pre farboslepých</h2>
-<p class="sub">Nahradí farby, ktoré sa pri danom type farbosleposti zlievajú. Kontrast textu sa zachová.</p>
-<select id="colorblind">
+<p class="sub">Nahradí farby, ktoré sa pri danom type farbosleposti zlievajú. Kontrast textu sa zachová. Pri každej možnosti vidíš akcent, informácie, upozornenia a chyby v aktuálnej téme.</p>
+<div class="cb-options" id="colorblindOptions" role="radiogroup" aria-label="Farby pre farboslepých"></div>
+<select id="colorblind" hidden>
 <option value="off">Vypnuté</option>
 <option value="protanopia">Protanopia (červená)</option>
 <option value="deuteranopia">Deuteranopia (zelená)</option>

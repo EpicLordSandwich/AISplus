@@ -15,10 +15,7 @@
   const ownProfileWrites = new Set();
   const HISTORY_LIMIT = 30;
   const THEME_PREVIEW_KEY = 'ap:theme-preview';
-  const MODE_ICONS = {
-    moon: '<svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    sun: '<svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>',
-  };
+  const modeIcon = (name) => '<svg class="mode-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + AP.MODE_ICONS[name] + '</svg>';
   let themeDraft = null;
   let themeDraftSourceId = '';
   let themeDraftMode = 'light';
@@ -192,6 +189,8 @@
     root.style.setProperty('--font', c.font || 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif');
     root.dataset.mode = c.mode;
     root.style.colorScheme = c.mode;
+    // The AIS+ logo is black artwork; on a dark header it is inverted, as on the AIS pages.
+    root.toggleAttribute('data-logo-invert', AP.luminance(c.vars['--bg']) < 0.3);
   }
 
   /* ---------- keyboard commands ---------- */
@@ -244,7 +243,7 @@
       const target = current === 'dark' ? 'light' : 'dark';
       // Inline SVG (no font glyphs as icons): the sun offers light mode, the moon dark mode.
       const icon = current === 'dark' ? 'sun' : 'moon';
-      if (quickIcon.dataset.icon !== icon) { quickIcon.dataset.icon = icon; quickIcon.innerHTML = MODE_ICONS[icon]; }
+      if (quickIcon.dataset.icon !== icon) { quickIcon.dataset.icon = icon; quickIcon.innerHTML = modeIcon(icon); }
       quickLabel.textContent = target === 'dark' ? 'Tmavý režim' : 'Svetlý režim';
       quickToggle.disabled = !!fixed;
       quickToggle.setAttribute('aria-label', 'Prepnúť na ' + (target === 'dark' ? 'tmavý' : 'svetlý') + ' režim');
@@ -674,6 +673,41 @@
         const toggle = el('label', 'switch'); toggle.append(input, el('span', '', 'Zobraziť'));
         row.append(info, toggle); host.appendChild(row);
       }
+    }
+  }
+
+  /* ---------- accessibility ---------- */
+  const COLORBLIND_INFO = {
+    off: 'Farby zvolenej témy bez zmeny.',
+    protanopia: 'Červená a zelená sa ťažko rozlišujú, červená pôsobí tmavšie.',
+    deuteranopia: 'Červená a zelená sa ťažko rozlišujú.',
+    tritanopia: 'Modrá a žltá sa ťažko rozlišujú.',
+    achromatopsia: 'Žiadne farby, iba odtiene sivej.',
+  };
+  /** One radio row per option, with the four status colours it produces in the current theme. */
+  function renderColorblind() {
+    const host = $('colorblindOptions');
+    if (!host) return;
+    host.replaceChildren();
+    for (const option of $('colorblind').options) {
+      const value = option.value;
+      const c = AP.compute(AP.normalize(Object.assign({}, S, { ui: Object.assign({}, S.ui, { colorblind: value }) })));
+      const row = el('label', 'cb-option');
+      const input = el('input');
+      input.type = 'radio'; input.name = 'colorblindChoice'; input.value = value;
+      input.checked = S.ui.colorblind === value;
+      input.addEventListener('change', () => { if (input.checked) setUi('colorblind', value); });
+      const text = el('span', 'cb-text');
+      text.append(el('strong', '', option.textContent), el('small', '', COLORBLIND_INFO[value] || ''));
+      const swatches = el('span', 'cb-swatches');
+      swatches.setAttribute('aria-hidden', 'true');
+      for (const key of ['--accent', '--info', '--warn', '--crit']) {
+        const dot = el('span', 'cb-swatch');
+        dot.style.background = c.vars[key];
+        swatches.appendChild(dot);
+      }
+      row.append(input, text, swatches);
+      host.appendChild(row);
     }
   }
 
@@ -1314,7 +1348,11 @@
   /** How the text will read on this slot's picture, with the one change that would help. */
   function bgVerdict(mode) {
     const c = AP.compute(Object.assign({}, S, { mode }));
-    const a = AP.wallpaperAdvice(c, P.background[mode]);
+    const slot = P.background[mode] || {};
+    if (slot.dataUrl && !AP.wallpaperFits(slot.dataUrl)) {
+      return { text: 'Tento obrázok je na zobrazenie príliš veľký, preto sa na stránke AIS neukáže. Nahraj ho znova a AIS+ ho zmenší.', fix: null };
+    }
+    const a = AP.wallpaperAdvice(c, slot);
     if (!a) return { text: 'Kontrast sa vyhodnotí po načítaní obrázka.', fix: null };
     if (a.ok) return { text: 'Text je na tomto pozadí dobre čitateľný (kontrast ' + fmtRatio(a.contrast) + ').', fix: null };
     if (a.needDim != null) {
@@ -1368,10 +1406,6 @@
         fix.hidden = true;
       }
     }
-    $('bgScope').value = P.background.scope || 'home';
-    $('bgScopeNote').textContent = P.background.scope === 'all'
-      ? 'Tapeta aj priehľadnosť sa použijú na všetkých stránkach AIS. Na stránkach s hustými tabuľkami alebo formulármi môže byť potrebné upraviť priehľadnosť.'
-      : 'Na ostatných stránkach AIS zostane čisté pozadie zvolenej témy. Priehľadnosť kariet sa uplatní iba na domovskej stránke.';
     $('bgGlass').checked = P.background.glass;
     $('bgGlassQuality').value = P.background.glassQuality;
     $('bgQualityRow').hidden = !P.background.glass;
@@ -1872,12 +1906,7 @@
           if (!saved) toast('Pozadie sa nepodarilo uložiť. Skús menší obrázok alebo skontroluj úložisko.');
         } catch (error) {
           AP.warn('wallpaper upload', error);
-          const message = error && error.message === 'image-too-large'
-            ? 'Obrázok môže mať najviac 20 MB.'
-            : error && error.message === 'unsupported-image-type'
-              ? 'Podporované sú JPG, PNG, WebP, GIF a AVIF.'
-              : 'Obrázok sa nepodarilo načítať. Skús iný súbor.';
-          toast(message);
+          toast(AP.wallpaperError(error));
         }
       });
       // Removing the picture keeps the dim and tint, so putting another one in doesn't mean
@@ -1890,7 +1919,6 @@
     $('iconFile').addEventListener('change', onIconFile);
     for (const id of ['composeGreeting', 'composeSignature']) $(id).addEventListener('input', saveCompose);
     for (const id of ['composeOnNew', 'composeOnReply']) $(id).addEventListener('change', saveCompose);
-    $('bgScope').addEventListener('change', () => setBackground({ scope: $('bgScope').value }));
     $('bgGlass').addEventListener('change', () => setBackground({ glass: $('bgGlass').checked }));
     $('bgGlassQuality').addEventListener('change', () => setBackground({ glassQuality: $('bgGlassQuality').value }));
 
@@ -1980,6 +2008,7 @@
     renderBackground();
     renderIcons();
     $('colorblind').value = S.ui.colorblind;
+    renderColorblind();
     renderKeybinds();
     renderDemo();
     renderDev();
@@ -2111,8 +2140,10 @@
     for (const panel of document.querySelectorAll('.panel')) {
       if (!RESET_LABELS[panel.id] || panel.querySelector('.panel-reset')) continue;
       const b = button('Obnoviť túto kategóriu', 'ghost panel-reset', () => resetPanel(panel.id));
+      // In the heading, beside the title: no extra row and divider of its own.
       const heading = panel.querySelector('.panel-heading');
-      panel.insertBefore(b, heading ? heading.nextSibling : panel.firstElementChild);
+      if (heading) { heading.classList.add('has-reset'); heading.appendChild(b); }
+      else panel.insertBefore(b, panel.firstElementChild);
     }
   }
 
@@ -2135,16 +2166,26 @@
     document.title = 'AIS+: ' + (title ? title.textContent : 'nastavenia');
   }
 
+  /** Desktop: the panel sits beside the menu, so the page starts at the top. Phone: the menu is
+      above the panels, so the opened panel is brought into view under the sticky bar. */
+  const NARROW = matchMedia('(max-width: 760px)');
+  function showPanelTop() {
+    const panel = document.querySelector('.panel.active');
+    if (NARROW.matches && panel && location.hash) panel.scrollIntoView({ block: 'start' });
+    else scrollTo(0, 0);
+  }
+
   async function init() {
     addBackgroundPanel();
     route();
     // Opening a panel by its link makes the browser jump to the anchor, which hides the heading
     // behind the sticky bar; start at the top, as switching panels does.
-    scrollTo(0, 0);
-    addEventListener('load', () => scrollTo(0, 0), { once: true });
+    showPanelTop();
+    // Chrome scrolls to the #panel fragment once more right after the load event; correct it after that.
+    addEventListener('load', () => setTimeout(showPanelTop, 0), { once: true });
     addPanelResetButtons();
     bindSettingsSearch();
-    addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+    addEventListener('hashchange', () => { route(); showPanelTop(); setTimeout(showPanelTop, 0); });
     const m = chrome.runtime.getManifest();
     $('version').textContent = 'v' + (m.version_name || m.version);
     [S, P] = await Promise.all([AP.load(), AP.loadProfile()]);

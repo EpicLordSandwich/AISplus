@@ -118,8 +118,9 @@
     const wall = computed.wallpaper;
     // Keep custom imagery and translucent surfaces on the dashboard by default.
     // The full-site option is explicit because many AIS detail pages contain dense forms/tables.
-    const backgroundScope = profile.background.scope === 'all' || isHomeDashboard(path);
-    if (restyle && backgroundScope && computed.allowsWallpaper && wall && wall.dataUrl) {
+    // Wallpaper and glass are for the dashboard only: detail pages are dense forms and tables.
+    const backgroundScope = isHomeDashboard(path);
+    if (restyle && backgroundScope && computed.allowsWallpaper && wall && wall.dataUrl && AP.wallpaperFits(wall.dataUrl)) {
       attrs['data-ap-bg'] = '';
       vars['--ap-bg-image'] = `url("${wall.dataUrl}")`;
       vars['--ap-bg-dim'] = wall.dim + '%';
@@ -168,7 +169,7 @@
     if (cached && cached.attrs) {
       // localStorage is shared by AIS pages on this origin. Never flash a wallpaper/glass
       // dashboard cache onto a detail page while the real profile is still loading.
-      if (cached.backgroundScope !== 'all' && !AP.text.isAuthLandingPage(page.path)) {
+      if (!AP.text.isAuthLandingPage(page.path)) {
         cached.attrs = Object.assign({}, cached.attrs);
         cached.vars = Object.assign({}, cached.vars || {});
         delete cached.attrs['data-ap-bg'];
@@ -306,7 +307,6 @@
     // stays out of it: the first paint shows the tint, the picture follows with the settings.
     const boot = Object.assign({}, d, {
       vars: Object.assign({}, d.vars),
-      backgroundScope: effectiveProfile.background.scope === 'all' ? 'all' : 'home',
     });
     delete boot.vars['--ap-bg-image'];
     try { localStorage.setItem(BOOT_KEY, JSON.stringify(boot)); } catch (e) { AP.debug('boot cache write', e); }

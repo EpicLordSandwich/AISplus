@@ -60,7 +60,7 @@ with sync_playwright() as p:
         # The options page measures a picture on upload; the same measurement is stored here.
         mean = average(HERE / 'fixtures' / f'{pic}.png')
         slot = {'dataUrl': data_url, 'dim': 20, 'stats': {'lo': hexc(lo), 'hi': hexc(hi), 'mean': hexc(mean)}}
-        store = {'local': {'settings': settings, 'profile': {'background': {'light': slot, 'dark': slot, 'scope': 'all'}}}, 'sync': {}}
+        store = {'local': {'settings': settings, 'profile': {'background': {'light': slot, 'dark': slot}}}, 'sync': {}}
         # The dim the settings page would offer for this picture.
         need = advised_dim(settings, slot)
         if need is not None: slot['dim'] = need
@@ -69,7 +69,7 @@ with sync_playwright() as p:
 <link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
 <script>window.__AP_STORE__ = {json.dumps(store)};</script>
 <script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
-{tags}</head><body><div id="stranka"><main><table><tr><td id="cell">Zoznam predmetov</td></tr></table></main></div></body></html>'''
+{tags}</head><body><div id="stranka"><main><div id="menitko"></div><table><tr><td id="cell">Zoznam predmetov</td></tr></table></main></div></body></html>'''
         page_file = HERE / 'fixtures' / '_wallpaper_page.html'
         page_file.write_text(html)
         pg = b.new_page(viewport={'width': 800, 'height': 400})

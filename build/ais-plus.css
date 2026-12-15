@@ -1426,8 +1426,8 @@
 
 /* Theme editor on the AIS page: a quiet side panel, so the page it changes stays in view. */
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te {
-  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 2147482000; width: min(340px, calc(100vw - 24px));
-  display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; overflow-y: auto; overscroll-behavior: contain;
+  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 2147482000; width: min(380px, calc(100vw - 24px));
+  display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; overscroll-behavior: contain;
   background: var(--popup-bg, var(--surface)); color: var(--text); border: 1px solid var(--popup-border, var(--border));
   border-radius: var(--radius); box-shadow: var(--popup-shadow, var(--shadow-3));
 }
@@ -1470,7 +1470,39 @@
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component > summary { cursor: pointer; font-size: var(--text-sm); font-weight: 650; }
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-component-body { display: grid; gap: 8px; padding-top: 8px; }
 :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-css { min-height: 88px; resize: vertical; font: 12px/1.45 var(--font-mono, monospace); }
-@media (max-width: 520px) { :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te { top: 6px; right: 6px; bottom: 6px; width: calc(100vw - 12px); padding: 12px; } }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-top { display: grid; gap: 12px; padding: 14px 18px 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-base-theme .ap-te-control { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tab { flex: 1; padding: 9px 6px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tab:hover { color: var(--text); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 16px; scrollbar-width: thin; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tabpanel { display: grid; gap: 14px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-body > [hidden] { display: none !important; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-body > .ap-te-section, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tabpanel > .ap-te-fields { border-top: 0; padding-top: 10px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-tabpanel > .ap-te-section { padding-top: 14px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-components-section { padding-top: 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-subhead { margin-top: 6px !important; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-foot { display: grid; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--border); background: var(--popup-bg, var(--surface)); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-foot .ap-te-actions .ap-btn-primary { flex: 1; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-more { font-size: 12px; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te select { box-sizing: border-box; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te select:not(.ap-input) { min-height: 32px; padding: 5px 8px; border: 1px solid var(--field-border, var(--border)); border-radius: var(--radius-sm); background: var(--field-bg, var(--surface)); color: var(--field-fg, var(--text)); font: inherit; font-size: var(--text-sm); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te select:disabled { opacity: .5; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0;
+  display: inline-grid; place-content: center; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--text) 50%, var(--surface)); border-radius: 4px; background: var(--surface);
+}
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te input[type="checkbox"]::after { content: ""; width: 10px; height: 10px; transform: scale(0); background: var(--on-accent, #fff); clip-path: polygon(14% 52%, 0 66%, 40% 100%, 100% 22%, 86% 9%, 39% 72%); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te input[type="checkbox"]:checked::after { transform: scale(1); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te .ap-te-component-row { grid-template-columns: minmax(0, 1fr) minmax(0, 128px); }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te .ap-te-component-select { width: 100%; max-width: 100%; }
+:root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-check { padding: 4px 0; font-weight: 600; cursor: pointer; }
+@media (max-width: 520px) { :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te { top: 6px; right: 6px; bottom: 6px; width: calc(100vw - 12px); } :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-top, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-body, :root[data-ap-ui]:not([data-ap-skip~="apOverlays"]) .ap-te-foot { padding-inline: 12px; } }
 
 /* The on-page editor must stay inside its own narrow viewport, even with long component names
    or wide native controls (notably select and textarea at elevated browser zoom). */

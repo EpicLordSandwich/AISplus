@@ -45,3 +45,26 @@ test('the glass rules exist once, with the blur taken from the quality level', (
   assert.equal((css.match(/--ap-glass-blur: blur\(6px\)/g) || []).length, 1);
   assert.doesNotMatch(css, /audit fixes/);
 });
+
+test('wallpapers stay under the 2 MB a CSS custom property can carry in Chromium', () => {
+  const themes = read('src/core/themes.js');
+  const page = read('src/content/page.js');
+  assert.match(themes, /WALLPAPER_MAX_DATA_URL = 1900000/);
+  assert.match(page, /AP\.wallpaperFits\(wall\.dataUrl\)/);
+  // The wallpaper is for the dashboard only; there is no all-pages option any more.
+  assert.match(page, /const backgroundScope = isHomeDashboard\(path\);/);
+  assert.doesNotMatch(read('options/options.html'), /id="bgScope"/);
+});
+
+test('the mode button uses the same SVG icons on AIS pages and in settings', () => {
+  assert.match(read('src/core/ap.js'), /const MODE_ICONS = \{/);
+  assert.match(read('src/content/ui.js'), /sun: AP\.MODE_ICONS\.sun/);
+  assert.match(read('options/options.js'), /AP\.MODE_ICONS\[name\]/);
+  assert.doesNotMatch(read('options/options.html'), /☾|☀/);
+});
+
+test('home panels are managed only in the layout editor, not duplicated in optional features', () => {
+  const html = read('options/options.html');
+  const optional = (html.match(/<section\b[^>]*id="volitelne"[\s\S]*?<\/section>/) || [''])[0];
+  for (const key of ['today', 'mail', 'schedule', 'todo', 'pomodoro']) assert.doesNotMatch(optional, new RegExp('data-optional-setting="' + key + '"'));
+});

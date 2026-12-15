@@ -171,7 +171,7 @@
   };
   const PROFILE_DEFAULTS = {
     nick: '', avatar: { mode: 'original', dataUrl: '', url: '', source: '', crop: null },
-    background: { light: {}, dark: {}, scope: 'home', glass: false, glassQuality: 'auto' },
+    background: { light: {}, dark: {}, glass: false, glassQuality: 'auto' },
     demo: false,
   };
 
@@ -419,8 +419,6 @@
       background: {
         light: bgSlot(bgRaw.light),
         dark: bgSlot(bgRaw.dark),
-        // Wallpapers and glass surfaces are home-page only by default; all-pages is opt-in.
-        scope: oneOf(bgRaw.scope, ['home', 'all'], 'home'),
         glass: bool(bgRaw.glass, false),
         // How hard the translucency is allowed to work the machine. The blur behind a surface is
         // repainted constantly and is what costs; 'low' drops it and keeps the transparency.

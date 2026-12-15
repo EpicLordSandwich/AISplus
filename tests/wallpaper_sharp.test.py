@@ -23,9 +23,11 @@ with sync_playwright() as p:
     pg.goto((ROOT / 'options/options.html').as_uri()); pg.wait_for_timeout(400)
     stored = lambda: pg.evaluate("async () => (await chrome.storage.local.get('profile')).profile.background.light.dataUrl")
     size = lambda u: pg.evaluate("(u) => new Promise((r) => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = u; })", u)
-    pg.set_input_files('#bgFile-light', str(big)); pg.wait_for_timeout(2500)
+    pg.set_input_files('#bgFile-light', str(big)); pg.wait_for_function("() => (document.getElementById('bgStatus-light').textContent || '').includes(':1')", timeout=20000)
     u = stored(); s = size(u)
-    check(s == [3000, 2000], f'a 3000 px picture is stored at its own size, not resized to the screen {s}')
+    # Pure noise cannot be compressed, so it is scaled until it fits under Chromium's 2 MB limit
+    # for a CSS custom property; a real photo of this size fits at full size.
+    check(len(u) <= 1900000 and s[0] >= 1500 and abs(s[0] / s[1] - 1.5) < 0.01, f'a huge picture is stored small enough to show, aspect kept {s} {len(u)}')
     pg.set_input_files('#bgFile-light', str(small)); pg.wait_for_timeout(1500)
     u = stored()
     check(u == 'data:image/jpeg;base64,' + base64.b64encode(small.read_bytes()).decode(), 'a picture that fits is stored byte for byte')
@@ -33,12 +35,12 @@ with sync_playwright() as p:
 
     # On the AIS page the wallpaper shows, but the boot cache in AIS's localStorage stays small.
     slot = {'dataUrl': 'data:image/jpeg;base64,' + base64.b64encode(small.read_bytes()).decode(), 'dim': 30}
-    store = {'local': {'settings': {'theme': 'classic'}, 'profile': {'background': {'light': slot, 'scope': 'all'}}}, 'sync': {}}
+    store = {'local': {'settings': {'theme': 'classic'}, 'profile': {'background': {'light': slot}}}, 'sync': {}}
     tags = '\n'.join(f'<script src="{(ROOT / s).as_uri()}"></script>' for s in scripts)
     f = HERE / 'fixtures' / '_sharp.html'
     f.write_text(f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="{(ROOT / 'build/ais-plus.css').as_uri()}">
 <script>window.__AP_STORE__ = {json.dumps(store)};</script><script src="{(HERE / 'chrome-stub.js').as_uri()}"></script>
-{tags}</head><body><div id="stranka"><main><p>x</p></main></div></body></html>''')
+{tags}</head><body><div id="stranka"><main><div id="menitko"></div><p>x</p></main></div></body></html>''')
     pg = b.new_page(); pg.goto(f.as_uri()); pg.wait_for_timeout(700)
     st = pg.evaluate("() => ({ bg: document.documentElement.style.getPropertyValue('--ap-bg-image').startsWith('url(\"data:image/jpeg'), boot: (localStorage.getItem('ap:boot') || '').length, hasImg: (localStorage.getItem('ap:boot') || '').includes('data:image') })")
     check(st['bg'], 'the wallpaper is applied on the page')
@@ -54,7 +56,7 @@ with sync_playwright() as p:
 </head><body>{body}{tags}</body></html>''')
         pg = b.new_page(); pg.goto(f.as_uri()); pg.wait_for_timeout(700)
         got = pg.evaluate("() => [document.documentElement.hasAttribute('data-ap-bg'), document.documentElement.hasAttribute('data-ap-bg-glass')]")
-        check(got == [want, want], f'{name}: wallpaper and glass {"on" if want else "off"} with the default scope {got}')
+        check(got == [want, want], f'{name}: wallpaper and glass {"on" if want else "off"} (dashboard only) {got}')
         pg.close()
     pg.close(); f.unlink(missing_ok=True)
     b.close()

@@ -2,6 +2,14 @@
 
 ## 2.6.0
 
+### Úpravy po testovaní
+- Opravené: veľké tapety (napr. 5K JPG alebo 4K PNG) sa uložili, ale na stránke sa nezobrazili. Chromium zahodí hodnotu CSS premennej nad 2 MB, preto sa tapeta teraz vždy uloží pod tento limit (do 3840 px, WebP). Príliš veľký starší obrázok nastavenia označia a stačí ho nahrať znova.
+- Vlastné pozadie a priehľadnosť sú iba na domovskej stránke; voľba „Všetky stránky AIS“ bola odstránená.
+- Téma Default má novú tmavú paletu: neutrálny grafit bez modrofialového nádychu a čistý azúrový akcent.
+- Editor vlastnej témy na stránke AIS: názov, základ a režim navrchu, záložky Farby / Pozadie / Komponenty a tlačidlá Uložiť a Zrušiť vždy viditeľné dole.
+- Panely Dnes, Pošta, Rozvrh, Úlohy a Pomodoro sa nastavujú iba v časti Widgety a rozloženie (už nie duplicitne vo Voliteľných funkciách).
+- Nastavenia: rovnaké SVG ikony režimu ako na stránke AIS, logo AIS+ sa v tmavom režime prefarbí, viditeľné zaškrtávacie polia, tenší posuvník menu, tlačidlo „Obnoviť túto kategóriu“ pri nadpise, nová Prístupnosť s ukážkou farieb a stránka sa po otvorení sekcie už neodroluje pod hlavičku.
+
 ### Stabilizácia pred vydaním
 - Notifikačné centrum zobrazuje aj vlastné oznamy AIS (kritické, upozornenia, informačné a ďalšie typy) – aj vtedy, keď sú na domovskej stránke skryté. Kritické oznamy sú navrchu.
 - Katalóg natívnych kariet a ich skrytie sa ukladajú zvlášť pre STU a SPU. Staršie spoločné skrytie ostáva platné, kým kartu znova neprepneš.

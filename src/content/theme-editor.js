@@ -111,9 +111,7 @@
   }
 
   function makeBaseThemeSection() {
-    const section = el('section', 'ap-te-section ap-te-base-theme');
-    section.append(el('h3', '', 'Základ vlastnej témy'));
-    section.append(el('p', 'ap-te-note', 'Vyber predvolenú tému, z ktorej sa prevezmú farby, povrchy a východiskový vzhľad komponentov. Potom si všetko uprav podľa seba.'));
+    const section = el('div', 'ap-te-base-theme');
     const label = el('label', 'ap-te-control', 'Vychádzať z témy');
     const select = el('select', 'ap-input');
     select.dataset.role = 'baseTheme';
@@ -218,8 +216,8 @@
 
   function makeWallpaperSection() {
     const section = el('section', 'ap-te-section');
-    section.append(el('h3', '', 'Pozadie a priehľadnosť'));
-    section.append(el('p', 'ap-te-note', 'Tapeta (JPG, PNG, WebP, GIF alebo AVIF do 20 MB), farebné prekrytie a priehľadnosť kariet sa nastavujú samostatne pre svetlý a tmavý režim.'));
+    section.append(el('h3', '', 'Tapeta'));
+    section.append(el('p', 'ap-te-note', 'Iba na domovskej stránke. Pre svetlý a tmavý režim zvlášť; JPG, PNG, WebP, GIF alebo AVIF.'));
     const previewRow = el('div', 'ap-te-wallpaper');
     const img = el('img', 'ap-te-wallpaper-preview');
     img.dataset.role = 'wallpaperPreview'; img.alt = 'Náhľad vlastnej tapety'; img.hidden = true;
@@ -235,11 +233,7 @@
         preview(); paintWallpaper();
       } catch (error) {
         AP.warn('theme wallpaper upload', error);
-        AP.ui.toast(error && error.message === 'image-too-large'
-          ? 'Obrázok môže mať najviac 20 MB'
-          : error && error.message === 'unsupported-image-type'
-            ? 'Podporované sú JPG, PNG, WebP, GIF a AVIF'
-            : 'Tapetu sa nepodarilo načítať');
+        AP.ui.toast(AP.wallpaperError(error));
       }
     });
     const remove = el('button', 'ap-btn', 'Odstrániť tapetu'); remove.type = 'button'; remove.dataset.role = 'wallpaperRemove';
@@ -256,12 +250,13 @@
     const resetTint = el('button', 'ap-btn', 'Farba témy'); resetTint.type = 'button';
     resetTint.addEventListener('click', () => { draft.background[mode].tint = ''; paintWallpaper(); preview(); });
     tintWrap.append(tint, resetTint); tintLabel.append(tintWrap); section.append(tintLabel);
+    section.append(el('h3', 'ap-te-subhead', 'Priehľadnosť'));
     const glassLabel = el('label', 'ap-te-check');
     const glass = el('input'); glass.type = 'checkbox'; glass.dataset.role = 'glassEnabled';
     glass.addEventListener('change', () => { draft.background.glass = glass.checked; paintWallpaper(); preview(); });
     glassLabel.append(glass, document.createTextNode('Priehľadné karty a panely'));
     section.append(glassLabel);
-    section.append(el('p', 'ap-te-note', 'Priehľadnosť funguje aj bez tapety. Po nahratí obrázka cez karty a panely presvitá aj pozadie.'));
+    section.append(el('p', 'ap-te-note', 'Funguje aj bez tapety; s tapetou cez karty presvitá obrázok.'));
     const qualityLabel = el('label', 'ap-te-control', 'Rozostrenie priehľadných plôch');
     const quality = el('select'); quality.dataset.role = 'glassQuality';
     for (const [value, label] of [['auto','Automaticky'],['low','Nízke'],['medium','Stredné'],['high','Vysoké']]) quality.appendChild(new Option(label, value));
@@ -272,8 +267,8 @@
 
   function makeCardStyleSection() {
     const section = el('section', 'ap-te-section');
-    section.append(el('h3', '', 'Farba povrchu kariet (voliteľná)'));
-    section.append(el('p', 'ap-te-note', 'Toto mení iba farebný odtieň kariet, nie ich priehľadnosť. Odtieň sa s pozadím zmieša až po zapnutí priehľadných kariet vyššie.'));
+    section.append(el('h3', '', 'Odtieň kariet'));
+    section.append(el('p', 'ap-te-note', 'Voliteľné. Mení iba farbu kariet, priehľadnosť sa nastavuje v záložke Pozadie.'));
     const row = el('div', 'ap-te-card-tint');
     const color = el('input'); color.type = 'color'; color.dataset.role = 'cardTintCustom';
     color.setAttribute('aria-label', 'Vlastná farba povrchu kariet');
@@ -287,8 +282,7 @@
 
   function makeComponentsSection() {
     const section = el('section', 'ap-te-section ap-te-components-section');
-    section.append(el('h3', '', 'Vzhľad komponentov'));
-    section.append(el('p', 'ap-te-note', 'Vyber si vzhľad jednotlivých častí AIS. Zmeny sa týkajú iba tejto vlastnej témy a hneď ich uvidíš na stránke.'));
+    section.append(el('p', 'ap-te-note', 'Vzhľad jednotlivých častí AIS pre túto tému. Zmenu hneď vidíš na stránke.'));
     const list = el('div', 'ap-te-component-list');
     for (const group of AP.COMPONENT_GROUPS) {
       const components = AP.COMPONENTS.filter((comp) => comp.group === group.id && comp.variants.length > 1);
@@ -334,7 +328,6 @@
     x.addEventListener('click', cancel);
     head.appendChild(x);
 
-    const intro = el('p', 'ap-te-note', 'Zmeny vidíš hneď na tejto stránke. Nič sa neuloží, kým nestlačíš Uložiť.');
 
     const nameField = el('label', 'ap-te-name');
     nameField.append(el('span', '', 'Názov témy'));
@@ -344,7 +337,7 @@
     nameField.appendChild(name);
 
     const modeRow = el('div', 'ap-te-mode-row');
-    modeRow.append(el('span', '', 'Upravuješ'));
+    modeRow.append(el('span', '', 'Režim'));
     const seg = el('div', 'ap-seg ap-te-mode');
     for (const [m, label] of [['light', 'Svetlý režim'], ['dark', 'Tmavý režim']]) {
       const b = el('button', '', label);
@@ -395,13 +388,56 @@
     back.addEventListener('click', cancel);
     actions.append(save, back);
 
-    const more = el('p', 'ap-te-note');
-    const link = el('a', '', 'Ďalšie možnosti v nastaveniach AIS+');
+    const more = el('p', 'ap-te-note ap-te-more');
+    const link = el('a', '', 'Ďalšie možnosti v nastaveniach');
     link.href = '#';
     link.addEventListener('click', (e) => { e.preventDefault(); AP.ui.openSettings(); });
-    more.append('Bežné vizuálne úpravy zvládneš výberom vyššie. ', link);
+    more.append('Nič sa neuloží, kým nestlačíš Uložiť. ', link);
 
-    panel.append(head, intro, nameField, baseThemeSection, modeRow, fields, wallpaperSection, cardStyleSection, componentsSection, checks, actions, more);
+    // Layout: what the theme is (name, base, mode) stays on top, the three kinds of change are
+    // tabs, and Uložiť / Zrušiť stay in view at the bottom however far a tab is scrolled.
+    const top = el('div', 'ap-te-top');
+    top.append(head, nameField, baseThemeSection, modeRow);
+    const tabs = el('div', 'ap-te-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Časti témy');
+    const body = el('div', 'ap-te-body');
+    const colorsPanel = el('div', 'ap-te-tabpanel');
+    colorsPanel.append(fields, cardStyleSection, checks);
+    const pages = [['colors', 'Farby', colorsPanel], ['background', 'Pozadie', wallpaperSection], ['components', 'Komponenty', componentsSection]];
+    const tabButtons = [];
+    const select = (id) => {
+      for (const [key, , node] of pages) node.hidden = key !== id;
+      for (const b of tabButtons) {
+        const on = b.dataset.tab === id;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      }
+      body.scrollTop = 0;
+    };
+    for (const [key, label, node] of pages) {
+      const b = el('button', 'ap-te-tab', label);
+      b.type = 'button'; b.dataset.tab = key; b.id = 'ap-te-tab-' + key;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'ap-te-panel-' + key);
+      b.addEventListener('click', () => select(key));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const i = pages.findIndex(([k]) => k === key);
+        const next = pages[(i + (e.key === 'ArrowRight' ? 1 : pages.length - 1)) % pages.length][0];
+        select(next);
+        tabButtons.find((t) => t.dataset.tab === next).focus();
+      });
+      node.id = 'ap-te-panel-' + key;
+      node.setAttribute('role', 'tabpanel');
+      node.setAttribute('aria-labelledby', b.id);
+      tabButtons.push(b); tabs.appendChild(b); body.appendChild(node);
+    }
+    select('colors');
+    const foot = el('div', 'ap-te-foot');
+    foot.append(actions, more);
+
+    panel.append(top, tabs, body, foot);
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } });
     return panel;
   }

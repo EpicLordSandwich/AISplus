@@ -64,10 +64,11 @@
 
   const THEMES = {
     classic: {
-      name: 'Default', tagline: 'Čisté neutrálne plochy a tlmený modrý akcent', group: 'general', radius: 7, font: SYSTEM_FONT,
-      // Restrained slate surfaces and one clear blue interaction colour. Warning and error
-      // colours are reserved for status and keep at least 4.5:1 on the light surfaces.
-      dark: P('#15191f', '#1b2027', '#222832', '#29313b', '#3b4652', '#edf1f5', '#a8b2bf', '#9bb9e7', '#4e7fcf', '#75a4e8', '#e8a43a', '#e16b70'),
+      name: 'Default', tagline: 'Podpisová téma AIS+: grafitová tmavá, čistá svetlá a azúrový akcent', group: 'general', radius: 7, font: SYSTEM_FONT,
+      // The AIS+ signature theme. Light: cool paper surfaces. Dark: neutral graphite with no blue
+      // or violet cast (OLED-like depth without pure black), lifted by one clear azure accent.
+      // Warning and error colours are reserved for status and keep at least 4.5:1 in both modes.
+      dark: P('#121212', '#171717', '#1e1e1e', '#262626', '#3a3a3a', '#ececea', '#a6a6a1', '#7cbcec', '#3d8fd6', '#6fb3e3', '#e6a23c', '#ec7a76'),
       light: P('#eef1f4', '#f6f8fa', '#ffffff', '#eef1f4', '#d5dce4', '#202833', '#657180', '#245ba8', '#346fc4', '#397bc5', '#a35f00', '#bd4147'),
     },
     gruvbox: {
@@ -458,12 +459,22 @@
 
   /**
    * Validates and prepares an uploaded wallpaper for both settings and the in-page editor.
-   * The profile, wallpaper included, is read on every AIS page load, so a very large still image
-   * is scaled to at most 3840 px (sharp on a 4K screen) and stored as high-quality WebP when that
-   * is smaller. Pictures that are already reasonable stay byte for byte. GIFs keep their animation.
+   * The picture reaches the page through the --ap-bg-image custom property, and Chromium drops a
+   * custom property value over 2 MB, so the stored data URL must stay below that or the page shows
+   * no wallpaper at all. A picture that already fits stays byte for byte. A larger one is scaled to
+   * at most 3840 px (sharp on a 4K screen) and stored as WebP, stepping quality and then size down
+   * until it fits. An animated GIF cannot be re-encoded without losing its animation, so it must fit.
    */
+  function wallpaperError(error) {
+    const code = error && error.message;
+    if (code === 'image-too-large') return 'Obrázok môže mať najviac 20 MB.';
+    if (code === 'gif-too-large') return 'Animovaný GIF môže mať najviac 1,4 MB.';
+    if (code === 'unsupported-image-type') return 'Podporované sú JPG, PNG, WebP, GIF a AVIF.';
+    return 'Obrázok sa nepodarilo načítať. Skús iný súbor.';
+  }
   const WALLPAPER_MAX_EDGE = 3840;
-  const WALLPAPER_REENCODE_BYTES = 2 * 1024 * 1024;   // data URL length, about 1.5 MB of image
+  const WALLPAPER_MAX_DATA_URL = 1900000;   // characters; Chromium's custom property limit is 2 MiB
+  function wallpaperFits(dataUrl) { return String(dataUrl || '').length <= WALLPAPER_MAX_DATA_URL; }
   async function prepareWallpaper(file) {
     if (!file || file.size > 20 * 1024 * 1024) throw new Error(file ? 'image-too-large' : 'no-image');
     const mime = await wallpaperMime(file);
@@ -471,25 +482,29 @@
     const image = new Image();
     image.src = dataUrl;
     await image.decode();
+    const edge = Math.max(image.naturalWidth, image.naturalHeight);
 
-    if (mime !== 'image/gif') {
-      const scale = Math.min(1, WALLPAPER_MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
-      if (scale < 1 || dataUrl.length > WALLPAPER_REENCODE_BYTES) {
-        const width = Math.max(1, Math.round(image.naturalWidth * scale));
-        const height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('canvas-unavailable');
-        ctx.drawImage(image, 0, 0, width, height);
-        const optimized = canvas.toDataURL('image/webp', 0.92);
-        if (/^data:image\/webp;base64,/i.test(optimized) && optimized.length < dataUrl.length) {
-          dataUrl = optimized;
-        } else if (scale < 1) {
-          dataUrl = canvas.toDataURL('image/png');
-        }
+    if (mime === 'image/gif') {
+      if (!wallpaperFits(dataUrl)) throw new Error('gif-too-large');
+    } else if (edge > WALLPAPER_MAX_EDGE || !wallpaperFits(dataUrl)) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas-unavailable');
+      // Encoding is the slow part, so the size is estimated from each attempt instead of stepped:
+      // file size grows roughly with the pixel count, i.e. with the square of the scale.
+      let scale = Math.min(1, WALLPAPER_MAX_EDGE / edge);
+      let best = '';
+      for (let attempt = 0; attempt < 5 && !best; attempt++) {
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const candidate = canvas.toDataURL('image/webp', 0.88);
+        if (!/^data:image\/webp;base64,/i.test(candidate)) break;
+        if (wallpaperFits(candidate)) best = candidate;
+        else scale *= Math.sqrt(WALLPAPER_MAX_DATA_URL / candidate.length) * 0.95;
       }
+      if (!best) throw new Error('image-too-large');
+      dataUrl = best;
     }
 
     return { dataUrl, stats: await imageStats(dataUrl), mime, originalBytes: file.size, storedBytes: Math.round(dataUrl.length * 0.75) };
@@ -499,6 +514,6 @@
     P, PALETTE_KEYS, THEME_TOKEN_GROUPS, THEME_TOKEN_KEYS, THEMES, FUN_THEME_IDS, FONTS, HEX,
     luminance, contrastRatio, onColor, blend, readable, pastelPalette,
     getTheme, scheduledMode, resolveMode, compute,
-    WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats, prepareWallpaper, imageMime, readImageFile,
+    WALLPAPER_MIN, wallpaperContrast, wallpaperAdvice, computeWithWallpaper, imageStats, prepareWallpaper, wallpaperFits, wallpaperError, imageMime, readImageFile,
   });
 })(self);

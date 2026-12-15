@@ -28,9 +28,14 @@ test('settings are grouped into separate task-oriented panels', () => {
     assert.ok(panelIds.includes(panel), `missing panel ${panel}`);
   }
   const optional = (html.match(/<section\b[^>]*id="volitelne"[\s\S]*?<\/section>/) || [''])[0];
-  for (const key of ['today', 'mail', 'schedule', 'todo', 'pomodoro', 'notifications', 'aisLogo', 'hideOperinfo', 'hideCrumbButtons']) {
+  for (const key of ['notifications', 'aisLogo', 'hideOperinfo', 'hideCrumbButtons']) {
     assert.match(optional, new RegExp('data-optional-setting=\"' + key + '\"'));
   }
+  // Home panels have one place only: the layout editor in Domovská stránka.
+  for (const key of ['today', 'mail', 'schedule', 'todo', 'pomodoro']) {
+    assert.doesNotMatch(optional, new RegExp('data-optional-setting=\"' + key + '\"'));
+  }
+  assert.match(optional, /href="#domov"/);
   assert.match(js, /function renderOptionalFeatures\(\)/);
   const product = (html.match(/<section\b[^>]*id="produktivita"[\s\S]*?<\/section>/) || [''])[0];
   const schedule = (html.match(/<section\b[^>]*id="rozvrh"[\s\S]*?<\/section>/) || [''])[0];
