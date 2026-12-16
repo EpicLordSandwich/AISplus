@@ -97,7 +97,16 @@ Okrem toho si vieš zostaviť **vlastnú tému** v editore priamo na stránke AI
 <img width="1342" height="876" alt="image" src="https://github.com/user-attachments/assets/c9fa6e2a-b13c-4883-bb03-fc490eca0d75" />
 <img width="1096" height="901" alt="image" src="https://github.com/user-attachments/assets/19f8ffbc-9d22-44f1-9f09-8e3c8fd004a5" />
 
+## Podporované prehliadače
 
+- Chrome a ostatné prehliadače postavené na Chromiu (Edge, Brave, Opera, Vivaldi)
+
+## Nepodporované prehliadače
+
+- Firefox — pripravuje sa
+- Safari — implementácia sa neplánuje
+
+Vyvíjané a testované je to v Chrome; ostatné Chromium prehliadače by mali fungovať, ale testované nie sú.
 ## Inštalácia v Chrome
 
 1. Stiahni a rozbaľ ZIP archív.
