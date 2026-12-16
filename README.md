@@ -1,22 +1,96 @@
 # AIS+
 
-AIS+ je neoficiálne rozšírenie pre AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Upravuje vzhľad rozhrania a pridáva nástroje na každodenné používanie. Nie je vytvorené ani podporované STU ani SPU.
+AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
+
+Nie je vytvorené ani podporované STU ani SPU.
+
+<!-- Screenshot: hlavná ukážka (domovská stránka s panelmi).
+     Súbor daj do docs/screenshots/ a odkomentuj riadok nižšie.
+![AIS+](docs/screenshots/hero.png)
+-->
 
 ## Funkcie
 
-- Domovská stránka s panelmi Dnes, Rozvrh, Pošta, Úlohy a Pomodoro; rozloženie a obsah dlaždíc sa upravujú priamo v náhľade.
-- Panel Dnes zobrazuje údaje načítané z prihláseného AIS a lokálne uložené úlohy. Pri nedostupných údajoch zobrazí stav alebo chybu, nie vymyslený obsah.
-- Focus Mode zvýrazní vybranú úlohu, obmedzí rušivé panely a spolupracuje s existujúcim Pomodoro časovačom.
-- Notifikačné centrum sa vysúva ako bočný panel. Používateľ si vyberá a zoraďuje bloky Upozornenia, Rozvrh, Úlohy a Pošta. Predvolená skratka je `Ctrl/Cmd + Shift + P` a možno ju zmeniť. V bloku Upozornenia sú aj oznamy AIS z domovskej stránky.
-- Automatické prepínanie svetlej a tmavej témy podľa miestneho času v režime Auto.
-- Vstavané témy vrátane Gruvbox (svetlá a tmavá paleta), Minimal OLED, Vysoký kontrast, Pastelová a ďalších špeciálnych tém.
-- Vlastné pozadie pre svetlý a tmavý režim, predvolene iba na domovskej stránke. Bežné obrázky sa ukladajú bez zmien; veľmi veľké sa zmenšia na 3840 px alebo uložia ako WebP.
-- Vlastné témy zo súboru alebo ZIP a vizuálny editor vlastnej témy: hlavička, breadcrumb, karty, tlačidlá, formuláre, ovládacie prvky, tabuľky, dialógy, počítadlá, stavové farby, písmo a zaoblenie.
-- Vlastné ikony kariet, odkazy v hornej lište a farby počítadiel.
-- Klávesové skratky, vyhľadávanie naprieč AIS, režimy pre farbosleposť, export a import nastavení.
-- Voliteľné úpravy jednotlivých častí AIS a vlastné CSS.
-- Lokálna prezývka, fotografia a demo režim.
-- Vypnutie AIS+ na vybraných podstránkach.
+### Domovská stránka
+
+- **Panely Dnes, Rozvrh, Pošta, Úlohy a Pomodoro** — rozloženie aj obsah dlaždíc sa upravujú priamo v náhľade, presúvaním.
+- **Panel Dnes** — čerpá z prihláseného AIS a z lokálne uložených úloh. Keď sú údaje nedostupné, ukáže stav alebo chybu, nie vymyslený obsah.
+- **Vlastné ikony kariet** aj farby počítadiel.
+- **Zrozumiteľné ovládanie kariet** — pôvodné „–“ v AIS kartu zatvorí, hoci vyzerá ako minimalizovanie, takže ho AIS+ označí podľa toho, čo naozaj robí.
+
+### Produktivita
+
+- **Úlohy** — lokálny zoznam úloh s termínmi, prepojený s panelom Dnes.
+- **Pomodoro** — časovač priamo na domovskej stránke.
+- **Focus Mode** — zvýrazní vybranú úlohu, stlmí rušivé panely a spolupracuje s Pomodorom.
+- **Notifikačné centrum** — vysúvací bočný panel s blokmi Upozornenia, Rozvrh, Úlohy a Pošta, ktoré si vyberáš a zoraďuješ. Sú tu aj oznamy AIS z domovskej stránky. Skratka `Ctrl/Cmd + Shift + P`, dá sa zmeniť.
+- **Predpripravené maily** — vlastný pozdrav a podpis sa vložia do novej správy aj do odpovede, kurzor ostane medzi nimi. Do rozpísaného konceptu AIS+ nesiahne.
+- **Vyhľadávanie naprieč AIS** a **klávesové skratky**, každú si môžeš predefinovať.
+
+### Vzhľad
+
+- **22 vstavaných tém** — šesť všeobecných a šestnásť zábavných, zoznam je nižšie.
+- **Automatické prepínanie** svetlého a tmavého režimu podľa miestneho času.
+- **Vlastné pozadie** zvlášť pre svetlý a tmavý režim, s voliteľnou priehľadnosťou kariet. Veľké obrázky sa automaticky zmenšia, aby sa naozaj zobrazili.
+- **Vizuálny editor vlastnej témy** priamo na stránke AIS — hlavička, drobčeková navigácia, karty, tlačidlá, formuláre, ovládacie prvky, tabuľky, dialógy, počítadlá, stavové farby, písmo a zaoblenie.
+- **Vlastné témy zo súboru alebo ZIP** a ich export.
+- **Vzhľad jednotlivých súčastí** — každá časť AIS má na výber niekoľko variantov (Rám, Vystúpené, Zasunuté, Sklenené a ďalšie).
+- **Vlastné CSS** pre jednotlivé súčasti.
+- **Vlastné odkazy** v hornej lište.
+
+### Prístupnosť a súkromie
+
+- **Režimy pre farbosleposť** — deuteranopia, protanopia, tritanopia a achromatopsia.
+- **Lokálna prezývka a fotografia** — zobrazujú sa len tebe, v tomto prehliadači.
+- **Demo režim** — nahradí meno, štúdium, poštu a rozvrh vymyslenými údajmi, vhodné na snímky obrazovky.
+- **Export a import nastavení** na prenos do iného prehliadača.
+- **Vypnutie AIS+** na vybraných podstránkach.
+
+## Témy
+
+Režim znamená, či má téma svetlú aj tmavú paletu, alebo je navrhnutá len pre jednu.
+
+### Všeobecné
+
+| Téma | Režim | Popis |
+| --- | --- | --- |
+| **Default** | svetlá / tmavá | Podpisová téma AIS+: grafitová tmavá, čistá svetlá a azúrový akcent |
+| **Gruvbox** | svetlá / tmavá | Teplé retro farby, krémový papier a uhlíková tmavá |
+| **Minimal (OLED)** | svetlá / tmavá | Čiernobiela, OLED čierna, bez farebného akcentu |
+| **Vysoký kontrast** | svetlá / tmavá | Maximálny kontrast pre lepšiu čitateľnosť |
+| **Pastelová** | svetlá / tmavá | Vyberieš farbu, zvyšok palety sa dopočíta |
+| **Bez vzhľadu** | svetlá / tmavá | Pôvodný AIS, ostanú len funkcie AIS+ |
+
+### Zábavné
+
+| Téma | Režim | Popis |
+| --- | --- | --- |
+| **STU Nostalgia** | svetlá | Pôvodná hlavička starého AIS STU, zvyšok AIS bez zmien |
+| **Console '06** | svetlá | Kanály s modrou žiarou a spodná lišta |
+| **OS Y** | svetlá | Pásikové pozadie a lesklé pilulky |
+| **CRT** | tmavá | Zelený fosforový terminál a jemné riadkovanie |
+| **Jantárový terminál** | tmavá | Teplý monochromatický terminál bez CRT riadkovania |
+| **8-Bit Green** | svetlá | Štyri odtiene zelenej a pixelové tiene |
+| **System X** | svetlá | Modré okná a béžové tlačidlá |
+| **Retro 95** | svetlá | Sivé skosené okná a tmavomodrý titulok |
+| **Blue Panel** | tmavá | Modrý panel, tyrkysová lišta a dvojité rámy |
+| **Cloud City** | svetlá / tmavá | Frutiger Aero: slnečné nebo a lesklé sklo, v tmavom režime Dark Aero |
+| **BIOS** | tmavá | Lesklé čierne GUI s farebným podsvietením |
+| **Comic Pop** | svetlá | Rastrové bodky, hrubé čierne linky a pestré farby |
+| **Noviny** | svetlá | Pätkové písmo, dvojité linky a krémový papier |
+| **Editor** | svetlá / tmavá | Programátorský editor: záložky súborov, čísla riadkov a stavový riadok |
+| **Skeuo** | svetlá / tmavá | Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje |
+| **Blueprint** | tmavá | Technický výkres: modrý milimetrový papier a biele čiary |
+
+<!-- Screenshots tém. Súbory daj do docs/screenshots/ a odkomentuj, čo chceš ukázať.
+| | |
+| --- | --- |
+| ![Default](docs/screenshots/default.png) | ![Gruvbox](docs/screenshots/gruvbox.png) |
+| ![Retro 95](docs/screenshots/retro95.png) | ![Cloud City](docs/screenshots/cloudcity.png) |
+| ![CRT](docs/screenshots/crt.png) | ![Comic Pop](docs/screenshots/comic.png) |
+-->
+
+Okrem toho si vieš zostaviť **vlastnú tému** v editore priamo na stránke AIS alebo ju načítať zo súboru.
 
 ## Inštalácia v Chrome
 

@@ -42,15 +42,17 @@
     // Demo hides the real identity; the user's own nickname and photo still win over the stand-ins.
     const shown = page.profile.nick || (page.demo ? AP.demo.profile.name : '');
     for (const node of [name, link]) { if (shown) setText(node, shown); else restoreText(node); }
+    // The name day is the same for everyone and says nothing about the user, so demo mode leaves
+    // AIS's own text alone. It used to print "Demo" there, which only stamped the word across the
+    // header. restoreText also clears that stamp for anyone who still has it from an older version.
+    restoreText(nameDay);
     if (page.demo) {
       setText(ident, AP.demo.profile.study);
       if (ident) ident.title = AP.demo.profile.study;
-      setText(nameDay, AP.demo.profile.nameDay);
       if (link && !link.hasAttribute(ORIG_HREF)) { link.setAttribute(ORIG_HREF, link.getAttribute('href')); link.setAttribute('href', '#'); }
     } else {
       restoreText(ident);
       if (ident && ident.hasAttribute('title')) ident.title = ident.textContent;
-      restoreText(nameDay);
       if (link && link.hasAttribute(ORIG_HREF)) { link.setAttribute('href', link.getAttribute(ORIG_HREF)); link.removeAttribute(ORIG_HREF); }
     }
   }

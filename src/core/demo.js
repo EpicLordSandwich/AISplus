@@ -17,7 +17,6 @@
     name: 'Jakub Bystrý',
     id: '999001',
     study: 'FEI B-API den [sem 1, roč 1]',
-    nameDay: 'Demo',
     avatar: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatarSvg),
   };
 

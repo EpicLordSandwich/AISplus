@@ -29,9 +29,9 @@
     return [...info.children].filter((d) => d.tagName === 'DIV' && !d.classList.contains('dvdr'));
   }
 
-  /** Name day without the AIS "Meniny:" label, which the old header printed as its own icon. */
-  function nameDay(page) {
-    if (page.demo) return String(AP.demo.profile.nameDay || '').replace(/^[^:]*:\s*/, '');
+  /** Name day without the AIS "Meniny:" label, which the old header printed as its own icon.
+      It is a calendar fact, the same for everyone, so demo mode keeps the real one. */
+  function nameDay() {
     const divs = infoDivs();
     return divs.length >= 3 ? divs[0].textContent.replace(/^[^:]*:\s*/, '').trim() : '';
   }
@@ -151,7 +151,7 @@
   function fill(box, page) {
     const now = new Date();
     box.querySelector('.ap-n-date').textContent = stamp(now);
-    const nd = nameDay(page);
+    const nd = nameDay();
     box.querySelector('.ap-n-nameday').textContent = nd;
     box.querySelector('.ap-n-nameday-icon').hidden = !nd;
 

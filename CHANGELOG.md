@@ -1,5 +1,10 @@
 # Zmeny v AIS+
 
+## 2.6.2
+
+- Opravené: v demo režime sa v hlavičke namiesto menín písalo „Demo“. Meniny sú rovnaké pre všetkých a nič o tebe nehovoria, takže demo režim nechá pôvodný text AIS; skryté ostáva meno, štúdium, pošta a rozvrh.
+- README má prehľadnejší popis: funkcie po skupinách a zoznam všetkých vstavaných tém s režimom a krátkym popisom.
+
 ## 2.6.1
 
 ### Opravy po testovaní používateľom
