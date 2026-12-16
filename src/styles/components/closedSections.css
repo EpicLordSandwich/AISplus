@@ -1,24 +1,35 @@
-/* closedSections – #closed-sections (icons of closed cards) and the open/close all links. */
+/* closedSections – #closed-sections (icons of closed cards) and the open/close all links.
+
+   A closed section is the same card as the ones above it, only collapsed to its icon, so it
+   takes the card surface: the card tokens, the look chosen for cards (Rám, Vystúpené, Zasunuté,
+   Sklenené) and the painting a theme gives its cards. Its own chip surface used to leave it
+   flat and, in several themes, invisible against the page. */
 
 $ #closed-sections .closed-section {
-  background: var(--chip-bg) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius) !important;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--card-radius) !important;
+  box-shadow: var(--card-shadow) !important;
   color: var(--text) !important;
   cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
 }
-$ #closed-sections .closed-section:hover { border-color: var(--accent) !important; }
+$ #closed-sections .closed-section:hover { border-color: var(--border-strong) !important; }
 $ #closed-sections .closed-section svg { color: var(--accent); fill: currentColor; }
 $ .menitko-all a { color: var(--link) !important; font-size: var(--text-sm); }
 
-:root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }
-:root[data-ap-bg-glass="medium"] #closed-sections .closed-section { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
-:root[data-ap-bg-glass="high"] #closed-sections .closed-section { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* A wallpaper's transparency and blur come from base.css, which already counts this surface in.
 
-:root[data-ap-v-cards="glass"] #closed-sections .closed-section { background: color-mix(in srgb, var(--chip-bg) 78%, transparent) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-:root[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }
-
-/* A closed card keeps the look chosen for cards (Rám, Vystúpené, Zasunuté), like the open ones. */
-:root[data-ap-v-cards="outline"] #closed-sections .closed-section { background: transparent !important; border-color: var(--border-strong) !important; box-shadow: none !important; }
-:root[data-ap-v-cards="raised"] #closed-sections .closed-section { box-shadow: var(--shadow-2) !important; border-color: transparent !important; }
-:root[data-ap-v-cards="inset"] #closed-sections .closed-section { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 13%, transparent) !important; }
+   The card variants. Rám and Vystúpené ride on the card tokens above; Zasunuté and Sklenené
+   paint directly, as they do in cards.css. These carry the component scope ($), because the
+   rule above sets the same properties with !important: written as plain :root rules they are
+   one step less specific and the surface never changes. */
+$[data-ap-v-cards="outline"] #closed-sections .closed-section { background: transparent !important; }
+$[data-ap-v-cards="inset"] #closed-sections .closed-section { box-shadow: inset 0 2px 7px color-mix(in srgb, var(--text) 13%, transparent) !important; }
+$[data-ap-v-cards="glass"] #closed-sections .closed-section {
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent) !important;
+  border-color: color-mix(in srgb, var(--card-border) 70%, transparent) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+$[data-ap-bg-glass][data-ap-v-cards="glass"] #closed-sections .closed-section { background: var(--card-bg) !important; }

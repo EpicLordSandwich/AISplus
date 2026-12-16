@@ -91,9 +91,11 @@
   }
   function applyAvatar(page) {
     const av = page.profile.avatar;
-    // A fun theme is a whole look of its own; a photo from outside it would break the illusion,
-    // so the AIS photo stays. Demo mode still swaps it, because that is about hiding real data.
-    const ownPhoto = !page.computed.fun && (av.mode === 'custom' ? av.dataUrl : av.mode === 'url' ? av.url : '');
+    // The photo the user uploaded is their own setting, so it holds under every theme, the same
+    // way the nickname above does. Fun themes frame it in their own style (img.ap-avatar in
+    // themes.css); they do not take it away. Demo mode still swaps it: that is about hiding
+    // real data, not about the look.
+    const ownPhoto = av.mode === 'custom' ? av.dataUrl : av.mode === 'url' ? av.url : '';
     const src = ownPhoto || (page.demo ? AP.demo.profile.avatar : '');
     const crop = ownPhoto && av.mode === 'custom' && av.crop && /^data:image\/gif/.test(av.dataUrl) ? av.crop : { zoom: 1, x: 0, y: 0 };
     const id = ownId();

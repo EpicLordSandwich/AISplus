@@ -1,5 +1,13 @@
 # Zmeny v AIS+
 
+## 2.6.1
+
+### Opravy po testovaní používateľom
+- Opravené: vlastná profilová fotka zmizla po zapnutí zábavnej témy. Nahratá fotka je nastavenie používateľa, takže platí pri každej téme, rovnako ako prezývka; zábavné témy jej dávajú už len vlastný rámik.
+- Opravené: zatvorené (zbalené) karty mali vlastný plochý vzhľad, ktorého sa témy ani voľba vzhľadu kariet nedotkli – v niekoľkých témach boli na pozadí takmer neviditeľné. Zatvorená karta je tá istá karta, len zbalená, takže preberá povrch kariet: ich farby, vybraný vzhľad (Rám, Vystúpené, Zasunuté, Sklenené) aj to, čo na karty kreslí téma.
+- Opravené: po odomknutí komponentov pri zábavnej téme sa vybraný vzhľad súčasti (napr. Vystúpené karty) aj tak neprejavil. Nastavenia tvrdili, že zmeny sú odomknuté, ale varianty sa ticho zahadzovali – vlastné CSS a režim súčasti pritom fungovali.
+- Testy navyše prechádzajú každý variant každej súčasti na stránke tvaru AIS, samostatne aj s tapetou, a spadnú, keď niektorá voľba v nastaveniach na stránke nič neurobí.
+
 ## 2.6.0
 
 ### Uvítanie a sprievodca
@@ -9,7 +17,6 @@
 - Opravené: v demo profile sa odobraté widgety vracali na domovskú stránku; demo profil teraz rešpektuje vlastnú prezývku a fotku a panel Dnes už nemá štítok DEMO.
 - Opravené: do prezývky sa dala napísať medzera iba s ťažkosťami.
 - Opravené: žltý gombík v téme OS Y zbalí kartu na jej nadpis, namiesto prázdneho okna.
-- Zatvorené karty AIS majú rovnaký vzhľad (Rám, Vystúpené, Zasunuté) ako otvorené.
 - Vybraná položka v menu nastavení je rovnako široká ako hľadanie a oddeľovače.
 
 ### Úpravy po testovaní

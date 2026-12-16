@@ -235,10 +235,10 @@
   box-shadow: 0 -4px 14px rgb(60 130 190 / .18);
 }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="header"]) #header { box-shadow: 0 4px 14px rgb(60 130 190 / .14) !important; }
-:root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-radius: 18px !important; }
+:root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-radius: 18px !important; }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { font-weight: 700; }
 /* A channel lights up only under the pointer, like the console menu it comes from. */
-:root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel):is(:hover, :focus-within) { border-color: var(--c-glow) !important; box-shadow: var(--c-inset), 0 0 0 4px var(--c-glow) !important; }
+:root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel):is(:hover, :focus-within) { border-color: var(--c-glow) !important; box-shadow: var(--c-inset), 0 0 0 4px var(--c-glow) !important; }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="forms"]) fieldset { border: 1px solid var(--c-line) !important; border-radius: 18px !important; box-shadow: var(--c-inset) !important; }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="console06"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background: #ffffff !important; border: 1px solid var(--c-line) !important; box-shadow: var(--c-inset), 0 2px 6px rgb(60 130 190 / .18) !important; }
 :root[data-ap][data-ap-theme="console06"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="console06"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { border-color: var(--c-glow) !important; box-shadow: var(--c-inset), 0 0 0 3px var(--c-glow) !important; }
@@ -735,7 +735,7 @@
   --badge-radius: 0;
 }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="header"]) #header { border-bottom-width: 4px !important; }
-:root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-width: 3px !important; }
+:root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-width: 3px !important; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 3px solid var(--gb-d) !important; font-weight: 700; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border: 2px solid var(--gb-d) !important; font-weight: 700; }
 :root[data-ap][data-ap-theme="green8"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="green8"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { border: 3px solid var(--gb-d) !important; border-radius: 0 !important; font-weight: 700; color: var(--gb-d) !important; box-shadow: 0 3px 0 var(--gb-d) !important; }
@@ -1033,7 +1033,7 @@
 /* Windows 95: every window is a raised bevel and the bar's buttons are small grey caption buttons. */
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head):is(.ap-panel-head) { background-image: linear-gradient(90deg, var(--t1), #0b5fa5) !important; }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) .ap-panel-status { color: #ffffff !important; }
-:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { box-shadow: var(--bevel-out) !important; }
+:root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { box-shadow: var(--bevel-out) !important; }
 :root[data-ap][data-ap-theme="retro95"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis :is(.menusectionsetup, .menusectionclose) {
   display: grid !important; opacity: 1 !important; place-items: center; width: 16px !important; height: 14px !important; box-sizing: border-box;
   background: var(--fc); box-shadow: var(--bevel-out);
@@ -1147,7 +1147,7 @@
   --ctl-fg: #000000;
 }
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { border-top: 0 !important; border-bottom: 3px double var(--border-strong) !important; }
-:root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border: 3px double var(--border-strong) !important; }
+:root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border: 3px double var(--border-strong) !important; }
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 3px double var(--border-strong) !important; }
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border: 1px solid var(--border-strong) !important; }
 :root[data-ap][data-ap-theme="bluepanel"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="bluepanel"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background: #00aaaa !important; color: #000000 !important; border: 0 !important; border-radius: 0 !important; box-shadow: 3px 3px 0 rgb(0 0 0 / .55) !important; }
@@ -1314,7 +1314,7 @@
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) :is(a, span, b, strong, h2) { text-shadow: 0 0 6px rgb(255 255 255 / .9); }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background-image: linear-gradient(180deg, #ffffff 0, #daf0fc 100%) !important; border: 1px solid #b3d7ee !important; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background-color: #e0f4ff !important; }
-:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: radial-gradient(circle 7px at 12% 10%, rgb(255 255 255 / .95) 0, rgb(255 255 255 / 0) 100%), radial-gradient(circle 4px at 84% 22%, rgb(255 255 255 / .85) 0, rgb(255 255 255 / 0) 100%), linear-gradient(180deg, rgb(255 255 255 / .85) 0, rgb(226 246 255 / .65) 100%) !important; }
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: radial-gradient(circle 7px at 12% 10%, rgb(255 255 255 / .95) 0, rgb(255 255 255 / 0) 100%), radial-gradient(circle 4px at 84% 22%, rgb(255 255 255 / .85) 0, rgb(255 255 255 / 0) 100%), linear-gradient(180deg, rgb(255 255 255 / .85) 0, rgb(226 246 255 / .65) 100%) !important; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="forms"]) fieldset { background: rgb(255 255 255 / .76) !important; border: 1px solid rgb(255 255 255 / .75) !important; border-radius: 14px !important; box-shadow: 0 0 0 1px var(--fa-ring) !important; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="cloudcity"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { background-image: var(--fa-btn) !important; border: 1px solid var(--fa-ring) !important; color: #05233d !important; box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgb(20 100 170 / .32) !important; text-shadow: 0 1px 0 #ffffff; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover, :root[data-ap][data-ap-theme="cloudcity"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])):hover { background-image: var(--fa-btn-h) !important; border-color: #2f86c8 !important; }
@@ -1337,14 +1337,14 @@
   border-bottom: 1px solid var(--fa-deep) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .8);
 }
-:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(6px) saturate(140%); }
+:root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(6px) saturate(140%); }
 /* The blur is what costs: every frame repaints what shows through each card. page.js picks the
    budget from the machine (data-ap-glass): none on a weak one, a lighter blur in between. The
    cards get a touch more white where there is no blur, so text keeps its ground. */
-:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"] { --card-bg: rgb(255 255 255 / .9); }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="low"][data-ap-mode="dark"] { --card-bg: rgb(14 20 16 / .9); }
-:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="medium"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(3px) saturate(130%); }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-glass="medium"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: blur(3px) saturate(130%); }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr {
   box-sizing: border-box; padding: 3px; border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #ffffff 0, rgb(255 255 255 / 0) 45%), radial-gradient(circle at 50% 100%, #c6ecff 0, #ffffff 70%) !important;
@@ -1353,7 +1353,7 @@
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) .ap-panel-head .ap-panel-status { color: var(--card-head-fg) !important; }
 :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="buttons"]) #menitko :is(input[type="button"], input[type="submit"], button) { background-image: var(--fa-green) !important; border-color: #3f9a17 !important; color: #10330a !important; }
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
+  :root[data-ap][data-ap-theme="cloudcity"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { backdrop-filter: none !important; }
 }
 
 /* Dark Aero: the same glass and gloss on black, in the spirit of the Vista Aero Black skins –
@@ -1401,7 +1401,7 @@
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { background-image: linear-gradient(180deg, rgb(40 46 42 / .92), rgb(12 15 13 / .92)) !important; }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"] #stranka main { background-color: rgb(0 0 0 / .18) !important; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 10px 28px rgb(0 0 0 / .45); }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom-color: #000000 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
-:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: linear-gradient(180deg, rgb(255 255 255 / .06) 0, rgb(255 255 255 / 0) 40%) !important; }
+:root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: linear-gradient(180deg, rgb(255 255 255 / .06) 0, rgb(255 255 255 / 0) 40%) !important; }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr { background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / .55) 0, rgb(255 255 255 / 0) 45%), radial-gradient(circle at 50% 100%, #3f4a43 0, #151916 75%) !important; }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background-image: linear-gradient(180deg, #2b302d 0, #151816 100%) !important; border-color: #000000 !important; color: #eaf6ea !important; }
 :root[data-ap][data-ap-theme="cloudcity"][data-ap-mode="dark"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background-color: rgb(95 210 58 / .12) !important; }
@@ -1540,10 +1540,10 @@
 }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="header"]) #header { background-image: linear-gradient(180deg, color-mix(in srgb, var(--bc) 12%, #0a0608) 0, #0a0608 48%, #080507 100%) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 3px 14px var(--bc-glow) !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { background: linear-gradient(180deg, color-mix(in srgb, var(--bc) 8%, #18100e), #0a0608) !important; border-top: 0 !important; border-bottom-color: var(--bc-deep) !important; }
-:root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: linear-gradient(180deg, rgb(255 255 255 / .07) 0, rgb(255 255 255 / 0) 48%, rgb(0 0 0 / .20) 50%, rgb(255 255 255 / .02) 100%) !important; }
+:root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: linear-gradient(180deg, rgb(255 255 255 / .07) 0, rgb(255 255 255 / 0) 48%, rgb(0 0 0 / .20) 50%, rgb(255 255 255 / .02) 100%) !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { background-image: linear-gradient(180deg, rgb(255 255 255 / .06) 0, rgb(255 255 255 / 0) 100%) !important; border-bottom: 1px solid #34343c !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) :is(a, span, b, strong, h2) { color: #f2f2f4 !important; text-shadow: 0 1px 0 #000000; }
-:root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel):hover { border-color: var(--bc-dark) !important; box-shadow: 0 0 0 1px var(--bc-glow), 0 0 20px var(--bc-soft), inset 0 1px 0 rgb(255 255 255 / .14) !important; }
+:root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel):hover { border-color: var(--bc-dark) !important; box-shadow: 0 0 0 1px var(--bc-glow), 0 0 20px var(--bc-soft), inset 0 1px 0 rgb(255 255 255 / .14) !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="forms"]) fieldset { background: rgb(14 14 18 / .94) !important; border: 1px solid #34343c !important; border-radius: 2px !important; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { background-image: linear-gradient(180deg, var(--bc-deep), #140808) !important; border: 1px solid #3a2028 !important; text-transform: uppercase; letter-spacing: .06em; }
 :root[data-ap][data-ap-theme="bios"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background-color: var(--bc-soft) !important; }
@@ -1684,12 +1684,12 @@
 }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="header"]) #header { border-bottom-width: 3px !important; box-shadow: 4px 4px 0 var(--co-ink) !important; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { background: var(--co-paper) !important; border-top: 0 !important; border-bottom: 2px solid var(--co-ink) !important; }
-:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-width: 3px !important; }
+:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-width: 3px !important; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 3px solid var(--co-ink) !important; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) :is(a, span, b, strong, h2) { color: var(--co-ink) !important; font-weight: 800; text-transform: uppercase; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) .ap-panel-status { color: var(--co-ink) !important; font-weight: 700; text-transform: uppercase; }
-:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: radial-gradient(circle at 1px 1px, rgb(20 20 20 / .05) 1px, transparent 1.6px) !important; background-size: 7px 7px !important; }
-:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel):hover { box-shadow: 7px 7px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
+:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background-image: radial-gradient(circle at 1px 1px, rgb(20 20 20 / .05) 1px, transparent 1.6px) !important; background-size: 7px 7px !important; }
+:root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel):hover { box-shadow: 7px 7px 0 var(--co-ink) !important; transform: translate(-1px, -1px); }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="forms"]) fieldset { background: #ffffff !important; border: 3px solid var(--co-ink) !important; border-radius: 2px !important; box-shadow: 5px 5px 0 var(--co-ink) !important; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border: 2px solid var(--co-ink) !important; font-weight: 800; text-transform: uppercase; }
 :root[data-ap][data-ap-theme="comic"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) > tbody > tr:hover > td:not(.ap-keep), .ap-mail-list li:hover) { background: rgb(255 210 63 / .35) !important; }
@@ -1806,7 +1806,7 @@
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="header"]) #header { border-bottom: 4px double var(--border) !important; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { border-top: 0 !important; }
 :root[data-ap][data-ap-theme="newspaper"] #titulek h1 { font-size: 1.9rem; text-align: center; border-bottom: 3px double var(--border); padding-bottom: 8px; }
-:root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-top-width: 3px !important; }
+:root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border-top-width: 3px !important; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid var(--border) !important; font-variant: small-caps; letter-spacing: .04em; font-weight: 700; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) { border-top: 2px solid var(--border) !important; font-variant: small-caps; letter-spacing: .04em; }
 :root[data-ap][data-ap-theme="newspaper"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="newspaper"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { border: 1px solid var(--border) !important; border-radius: 0 !important; font-variant: small-caps; letter-spacing: .03em; }
@@ -2157,7 +2157,7 @@
 /* Each card is a drawing sheet: a double frame and a numbered title block. */
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky { counter-reset: ap-sheet; }
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obal { counter-increment: ap-sheet; }
-:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border: 1px solid #ffffff !important; box-shadow: inset 0 0 0 3px var(--bp), inset 0 0 0 4px rgb(255 255 255 / .5) !important; }
+:root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { border: 1px solid #ffffff !important; box-shadow: inset 0 0 0 3px var(--bp), inset 0 0 0 4px rgb(255 255 255 / .5) !important; }
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid #ffffff !important; text-transform: uppercase; letter-spacing: .08em; }
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b::before { content: counter(ap-sheet, decimal-leading-zero) " · "; opacity: .75; }
 :root[data-ap][data-ap-theme="blueprint"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr svg:not(:has(image.ap-icon-img)) { filter: brightness(0) invert(1); }
@@ -2304,7 +2304,7 @@
 }
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { box-shadow: inset 0 1px 2px rgb(20 30 40 / .08), 0 1px 0 #ffffff !important; }
 /* Modules: a lit top edge and a body shading down by a hair. */
-:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #fbfcfc 0, #f3f5f6 100%) !important; }
+:root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #fbfcfc 0, #f3f5f6 100%) !important; }
 /* The module's label strip, engraved: a dark line with a light line under it. */
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid #d5d9dd !important; box-shadow: 0 1px 0 #ffffff; }
 :root[data-ap][data-ap-theme="skeuo"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b { font-weight: 600 !important; letter-spacing: .005em; }
@@ -2379,7 +2379,7 @@
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]::before { background: radial-gradient(ellipse 90% 60% at 50% 0, #2a2e33 0, #1e2125 55%, #17191c 100%); }
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="header"]) #header { background: linear-gradient(180deg, #33383d 0, #26292e 100%) !important; border-bottom-color: #15181b !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 8px rgb(0 0 0 / .4) !important; }
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] { box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), 0 1px 0 rgb(255 255 255 / .04) !important; }
-:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #31363b 0, #2a2e33 100%) !important; }
+:root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) { background: linear-gradient(180deg, #31363b 0, #2a2e33 100%) !important; }
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom-color: #1a1d20 !important; box-shadow: 0 1px 0 rgb(255 255 255 / .05); }
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="cards"]) #vsechny-polozky .polozky-obr { background: #24282c !important; }
 :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)), :root[data-ap][data-ap-theme="skeuo"][data-ap-mode="dark"] :is(#ap-ctl .ap-ctl-btn, li.ap-links a.ap-link, .ap-ui :is(.ap-btn, .ap-icon-btn), .ap-ui .ap-seg > button:not([aria-pressed="true"])) { border-color: #4a5057 !important; color: #e8eaec !important; }
@@ -2424,7 +2424,7 @@
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="header"]) #header { border-bottom: 1px solid var(--header-border) !important; }
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) { border-bottom: 1px solid var(--border) !important; text-transform: none !important; letter-spacing: 0 !important; }
 :root[data-ap][data-ap-theme="amber"]:not([data-ap-skip~="buttons"]) :is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { text-transform: none !important; letter-spacing: 0 !important; border-radius: 3px !important; }
-:root[data-ap][data-ap-theme="amber"] :is(.ap-panel, #vsechny-polozky .polozky-obal) { box-shadow: none !important; }
+:root[data-ap][data-ap-theme="amber"] :is(.ap-panel, #vsechny-polozky .polozky-obal, #closed-sections .closed-section) { box-shadow: none !important; }
 :root[data-ap][data-ap-theme="amber"] .ap-panel-head { background: color-mix(in srgb, var(--accent) 5%, var(--bg-2)) !important; }
 
 

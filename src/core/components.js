@@ -58,7 +58,8 @@
       variants: [v('default', 'Ploché'), v('outline', 'Rám'), v('glass', 'Sklenené'), v('raised', 'Vystúpené'), v('inset', 'Zasunuté'), v('compact', 'Kompaktné')],
       tokens: ['--card-bg', '--card-border', '--card-shadow', '--card-head-bg', '--card-head-fg'] },
     { id: 'closedSections', group: 'home', name: 'Zatvorené sekcie', selector: '#closed-sections, .menitko-all',
-      description: 'Lišta zatvorených sekcií a odkazy Otvoriť všetko a Zatvoriť všetko.', variants: BASIC, tokens: ['--chip-bg'] },
+      description: 'Lišta zatvorených sekcií a odkazy Otvoriť všetko a Zatvoriť všetko. Vzhľad preberá z kariet aplikácií.',
+      variants: BASIC, tokens: ['--card-bg', '--card-border', '--card-shadow'] },
     { id: 'appIcons', group: 'home', name: 'Ikony aplikácií', selector: '.rada-ikon',
       description: 'Riadky veľkých ikon (napríklad v Portáli študenta).', variants: BASIC, tokens: ['--card-bg', '--card-border'] },
     { id: 'faculty', group: 'home', name: 'Výber fakulty', selector: '.vyber-fakult, .uis-masonry',
@@ -241,7 +242,11 @@
       const cfg = componentConfig(settings, comp.id, computed.theme);
       if (!allowCustom) continue;
       if (cfg.mode === 'replace' || cfg.mode === 'original') skip.push(comp.id);
-      if (cfg.variant !== 'default' && !computed.fun && cfg.mode !== 'replace' && cfg.mode !== 'original') variants[comp.id] = cfg.variant;
+      // Under a fun theme the whole block is already off through allowCustom; once the user
+      // unlocks it (and takes the warning), a picked variant has to land like the mode and the
+      // custom CSS beside it. Testing computed.fun here instead kept variants dead after the
+      // unlock, so the choice in the settings did nothing.
+      if (cfg.variant !== 'default' && cfg.mode !== 'replace' && cfg.mode !== 'original') variants[comp.id] = cfg.variant;
       if (cfg.css && cfg.mode !== 'original') css.push('/* ' + comp.id + ' */\n' + scopeUserCss(comp.id, cfg.css));
     }
     return { skip, variants, css: css.join('\n') };
