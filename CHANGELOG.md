@@ -1,5 +1,11 @@
 # Zmeny v AIS+
 
+## 2.6.3
+
+- Opravené: vlastnú tému sa nedalo poriadne upravovať, dala sa len vytvoriť nová. Uložené témy sú teraz v sekcii **Vlastné** (predtým „Importované“) a každá má tlačidlo **Upraviť**, ktoré ju otvorí v editore.
+- Opravené: editor načítal z uloženej témy iba farby. Zaoblenie, písmo, farby jednotlivých častí aj vlastné CSS témy sa nahradili predvolenými hodnotami – a uložením sa tým prepísala uložená téma. Teraz sa téma otvorí presne tak, ako si ju uložil.
+- Tlačidlo **Obnoviť predvolené hodnoty** funguje ako doteraz: vráti editor na predvolené, otvorenie témy ho už neobchádza.
+
 ## 2.6.2
 
 - Opravené: v demo režime sa v hlavičke namiesto menín písalo „Demo“. Meniny sú rovnaké pre všetkých a nič o tebe nehovoria, takže demo režim nechá pôvodný text AIS; skryté ostáva meno, štúdium, pošta a rozvrh.

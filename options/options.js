@@ -316,7 +316,7 @@
     const groups = [
       ['general', 'Všeobecné'],
       ['fun', 'Zábavné'],
-      ['custom', 'Importované'],
+      ['custom', 'Vlastné'],
     ];
     for (const [group, label] of groups) {
       const entries = group === 'custom'
@@ -330,7 +330,24 @@
         const card = themeCard(id, theme);
         if (group === 'custom') {
           const wrap = el('div', 'theme-wrap');
-          wrap.append(card, button('Odstrániť', 'link small', async () => {
+          // Your own theme is there to be changed, not only thrown away, so say so on the card.
+          // The editor builds on the theme that is on, so picking it is a part of editing it.
+          wrap.append(card, button('Upraviť', 'link small', async () => {
+            if (S.theme !== id) {
+              const ok = await commit({ theme: id }, { render: renderAppearance });
+              if (!ok) return;
+            }
+            const editor = $('customThemeEditor');
+            if (editor) {
+              editor.open = true;
+              editor.dataset.openedFor = id;
+              renderThemeBuilder();
+              editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              const nameField = $('customThemeName');
+              if (nameField) nameField.focus({ preventScroll: true });
+            }
+          }));
+          wrap.append(button('Odstrániť', 'link small', async () => {
             if (!confirm('Odstrániť tému „' + theme.name + '“?')) return;
             const customThemes = Object.assign({}, S.customThemes);
             delete customThemes[id];
@@ -379,6 +396,9 @@
   function sourceThemeForBuilder() {
     return AP.getTheme(S.theme, S.customThemes) || AP.THEMES.classic;
   }
+  /** The draft the editor starts from: the palette of the theme that is on, everything else at
+      its default. This is also what "Obnoviť predvolené hodnoty" goes back to, so it must drop
+      the colours set for single parts, the radius, the font and the theme's own CSS. */
   function resetThemeDraft() {
     clearThemePreview();
     themeDraftDirty = false;
@@ -398,8 +418,23 @@
     themeDraftSourceId = S.theme;
     themeDraftMode = (S.mode === 'dark' ? 'dark' : 'light');
   }
+  /** Opening a theme of the user's own: as they saved it. Only the palette used to come back, so
+      the radius, the font, the colours of single parts and the theme's own CSS were replaced by
+      defaults and the next save wrote those defaults over the saved theme. */
+  function loadThemeDraft() {
+    resetThemeDraft();
+    const own = S.theme.startsWith('c-') ? S.customThemes[S.theme] : null;
+    if (!own) return;
+    for (const mode of ['light', 'dark']) {
+      const saved = own.tokens && own.tokens[mode];
+      if (saved) Object.assign(themeDraft.tokens[mode], clone(saved));
+    }
+    if (Number.isFinite(Number(own.radius))) themeDraft.radius = Number(own.radius);
+    themeDraft.font = own.font || '';
+    themeDraft.css = own.css || '';
+  }
   function ensureThemeDraft() {
-    if (!themeDraft || themeDraftSourceId !== S.theme) resetThemeDraft();
+    if (!themeDraft || themeDraftSourceId !== S.theme) loadThemeDraft();
   }
   const publishThemePreview = debounce(() => {
     if (!themeDraft || !themeDraftDirty) return;
