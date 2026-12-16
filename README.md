@@ -4,10 +4,8 @@ AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný sys
 
 Nie je vytvorené ani podporované STU ani SPU.
 
-<!-- Screenshot: hlavná ukážka (domovská stránka s panelmi).
-     Súbor daj do docs/screenshots/ a odkomentuj riadok nižšie.
-![AIS+](docs/screenshots/hero.png)
--->
+<img width="2052" height="766" alt="Charcoal Gray AIS+ Logo" src="https://github.com/user-attachments/assets/9d3205d5-edbf-4a72-9a3e-98d55b2ab168" />
+
 
 ## Funkcie
 
