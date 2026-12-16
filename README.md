@@ -1,6 +1,6 @@
 # AIS+
 
-AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Dalšie univerzity pribudnú neskôr. Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
+AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`).SPU nieje overená. Dalšie univerzity pribudnú neskôr. Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
 
 Nie je vytvorené ani podporované STU ani SPU.
 
