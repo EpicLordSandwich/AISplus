@@ -1,6 +1,6 @@
 # AIS+
 
-AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
+AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`). Dalšie univerzity pribudnú neskôr. Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
 
 Nie je vytvorené ani podporované STU ani SPU.
 
@@ -82,15 +82,22 @@ Režim znamená, či má téma svetlú aj tmavú paletu, alebo je navrhnutá len
 | **Skeuo** | svetlá / tmavá | Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje |
 | **Blueprint** | tmavá | Technický výkres: modrý milimetrový papier a biele čiary |
 
-<!-- Screenshots tém. Súbory daj do docs/screenshots/ a odkomentuj, čo chceš ukázať.
-| | |
-| --- | --- |
-| ![Default](docs/screenshots/default.png) | ![Gruvbox](docs/screenshots/gruvbox.png) |
-| ![Retro 95](docs/screenshots/retro95.png) | ![Cloud City](docs/screenshots/cloudcity.png) |
-| ![CRT](docs/screenshots/crt.png) | ![Comic Pop](docs/screenshots/comic.png) |
--->
+## Ukážky AIS+
+<img width="1343" height="870" alt="image" src="https://github.com/user-attachments/assets/a35b69e7-68c2-4aff-93aa-4871fe9f28fd" />
+<img width="1327" height="871" alt="image" src="https://github.com/user-attachments/assets/94a7feab-f169-41d9-b641-17a1e68749ce" />
+<img width="1340" height="875" alt="image" src="https://github.com/user-attachments/assets/485690c7-fbae-45cf-beac-fef6fa590c6f" />
+<img width="1343" height="878" alt="image" src="https://github.com/user-attachments/assets/5d4a0372-6cea-4c6d-aa54-ba850ca9ce02" />
+<img width="1331" height="873" alt="image" src="https://github.com/user-attachments/assets/047bab60-a074-40c2-a605-ff82abb18a86" />
+<img width="1336" height="881" alt="image" src="https://github.com/user-attachments/assets/dd3b3d5b-59b7-48ed-911d-b218d3e1bc00" />
+<img width="1310" height="878" alt="image" src="https://github.com/user-attachments/assets/9df5a1f1-779c-493a-83cc-95323b2f1eb1" />
+<img width="1329" height="874" alt="image" src="https://github.com/user-attachments/assets/9d026a51-0a50-4898-bb30-65801ae195ba" />
+<img width="1331" height="876" alt="image" src="https://github.com/user-attachments/assets/a438aa91-99cb-4954-a0b7-5fc3152eb1dc" />
+<img width="1327" height="872" alt="image" src="https://github.com/user-attachments/assets/9b88a274-8441-496a-8607-3d62e064328b" />
 
 Okrem toho si vieš zostaviť **vlastnú tému** v editore priamo na stránke AIS alebo ju načítať zo súboru.
+<img width="1342" height="876" alt="image" src="https://github.com/user-attachments/assets/c9fa6e2a-b13c-4883-bb03-fc490eca0d75" />
+<img width="1096" height="901" alt="image" src="https://github.com/user-attachments/assets/19f8ffbc-9d22-44f1-9f09-8e3c8fd004a5" />
+
 
 ## Inštalácia v Chrome
 
