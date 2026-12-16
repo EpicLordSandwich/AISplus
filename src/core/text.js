@@ -74,9 +74,30 @@
   function isAuthLandingPage(path) { return /^\/auth\/?$/i.test(String(path || '')); }
   function isLoginPage(path) { return /^\/system\/login\.pl/i.test(String(path || '')); }
 
-  // Sites that run the same university information system. AIS+ only trusts links and requests to these.
-  const AIS_HOSTS = ['is.stuba.sk', 'is.uniag.sk'];
+  // The schools that run the same university information system (UIS). AIS+ only trusts links and
+  // requests to these, and tools/sync-hosts.mjs copies the addresses into the manifest, so this
+  // list is the one place a school is added. A school needs nothing of its own here: every
+  // installation serves the same pages, so its address is the whole of the work.
+  // `name` is the school's own name, written the way the school writes it, for the places that
+  // print it in full (the old UIS header the Nostalgia theme rebuilds).
+  const AIS_SCHOOLS = [
+    { host: 'is.stuba.sk', label: 'STU', name: ['Slovenská technická', 'univerzita v Bratislave'] },
+    { host: 'is.uniag.sk', label: 'SPU', name: ['Slovenská poľnohospodárska', 'univerzita v Nitre'] },
+    { host: 'is.tuzvo.sk', label: 'TUZVO', name: ['Technická univerzita', 'vo Zvolene'] },
+    { host: 'is.euba.sk', label: 'EUBA', name: ['Ekonomická univerzita', 'v Bratislave'] },
+    { host: 'is.paneurouni.com', label: 'PEVŠ', name: ['Paneurópska', 'vysoká škola'] },
+    { host: 'is.mendelu.cz', label: 'MENDELU', name: ['Mendelova univerzita', 'v Brně'] },
+    { host: 'is.czu.cz', label: 'ČZU', name: ['Česká zemědělská', 'univerzita v Praze'] },
+    { host: 'insis.vse.cz', label: 'VŠE', name: ['Vysoká škola', 'ekonomická v Praze'] },
+    { host: 'is.vskk.cz', label: 'VŠKK', name: ['Vysoká škola', 'kreativní komunikace'] },
+  ];
+  const AIS_HOSTS = AIS_SCHOOLS.map((school) => school.host);
   const isAisHost = (host) => AIS_HOSTS.includes(String(host || '').toLowerCase());
+  const aisSchool = (host) => AIS_SCHOOLS.find((school) => school.host === String(host || '').toLowerCase()) || null;
+  /** The school's short name for a host, for places that name the site to the user. */
+  const aisLabel = (host) => { const s = aisSchool(host); return s ? s.label : String(host || ''); };
+  /** The school's full name, as lines to print. Falls back to the address of an unknown site. */
+  const aisName = (host) => { const s = aisSchool(host); return s ? s.name.slice() : [String(host || '')]; };
   // Origin the page itself runs on when that is one of the sites above, STU otherwise (tests, options page).
   const aisOrigin = () => (typeof location !== 'undefined' && location && isAisHost(location.hostname)) ? location.origin : 'https://' + AIS_HOSTS[0];
 
@@ -86,5 +107,5 @@
     return isAisHost(host) && !/^\/auth\//i.test(String(path || ''));
   }
 
-  AP.text = { AIS_HOSTS, isAisHost, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage, isAuthPage, isAuthLandingPage };
+  AP.text = { AIS_SCHOOLS, AIS_HOSTS, isAisHost, aisSchool, aisLabel, aisName, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage, isAuthPage, isAuthLandingPage };
 })(self);

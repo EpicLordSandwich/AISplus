@@ -95,14 +95,27 @@
   // The images therefore come in as custom properties, built from the extension's own origin.
   const IMAGES = ['clock', 'nameday', 'flag-sk', 'flag-en', 'flag-cz', 'logout', 'sep'];
 
-  // The university mark is AIS's own file, loaded from the page we are already running on, not a
-  // copy of ours: shipping someone else's logo inside the extension would mean distributing it.
-  // The name beside it is set as text here, because AIS serves the mark on its own.
-  // These are STU's own; on another school's AIS the logo and faculty links would be wrong, so there
-  // the header carries only the address of the site.
+  // The university mark is the school's own file, taken from the page we are already running on:
+  // every school running UIS serves its own mark, and the theme hides the header it sits in. The
+  // extension ships no school's logo, so none is distributed with it, and the right mark shows up
+  // on every school by itself. The name beside it comes from the school list in core/text.js.
+  // The faculty links stay STU's: they are STU's faculties, so elsewhere that row is left out.
   const isStu = () => location.hostname === 'is.stuba.sk';
-  const MARK_URL = 'https://is.stuba.sk/img/loga/stuba/main.png';
-  const UNI_LINES = () => isStu() ? ['Slovenská technická', 'univerzita v Bratislave'] : [location.hostname];
+  const STU_MARK_URL = 'https://is.stuba.sk/img/loga/stuba/main.png';
+  const UNI_LINES = () => AP.text.aisName(location.hostname);
+
+  /** The school's own mark as AIS serves it on this page, whatever element it sits in. */
+  function markUrl() {
+    const slot = document.getElementById('uis-logo');
+    const img = slot && (slot.tagName === 'IMG' ? slot : slot.querySelector('img'));
+    const src = img && (img.currentSrc || img.src || img.getAttribute('src'));
+    if (src) return src;
+    const style = slot && getComputedStyle(slot).backgroundImage;
+    const fromCss = style && style !== 'none' && style.match(/url\(["']?([^"')]+)["']?\)/);
+    if (fromCss) return fromCss[1];
+    // Only STU has a known address to fall back on; elsewhere the banner goes without a mark.
+    return isStu() ? STU_MARK_URL : '';
+  }
 
   function build() {
     const box = el('div', 'ap-ui');
@@ -114,10 +127,11 @@
     const ie1 = el('div', 'ap-n-banner');
     const mark = el('img', 'ap-n-mark');
     mark.alt = '';
-    if (isStu()) mark.src = MARK_URL;
+    const src = markUrl();
+    if (src) mark.src = src;
     // If AIS ever moves the file, drop the slot rather than leave a gap where a logo should be.
     mark.addEventListener('error', () => mark.remove());
-    if (!isStu()) mark.remove();
+    if (!src) mark.remove();
     const uniName = el('div', 'ap-n-uniname');
     for (const line of UNI_LINES()) uniName.append(el('span', '', line));
     ie1.append(mark, uniName);

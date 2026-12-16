@@ -4,8 +4,28 @@ import assert from 'node:assert/strict';
 import { loadCore, read } from './helpers/core.mjs';
 const manifest = JSON.parse(read('manifest.json'));
 const load = (location) => loadCore(['src/core/ap.js', 'src/core/text.js', 'src/core/schedule.js'], { location });
-test('manifest matches exactly the supported AIS sites', () => {
-  for (const cs of manifest.content_scripts) assert.deepEqual(cs.matches, ['https://is.stuba.sk/*', 'https://is.uniag.sk/*']);
+test('manifest matches exactly the school sites listed in the core', () => {
+  const AP = load({ hostname: 'is.stuba.sk', origin: 'https://is.stuba.sk' });
+  // Array.from rebuilds the list in this realm; the core runs in its own.
+  const expected = Array.from(AP.text.AIS_HOSTS, (host) => `https://${host}/*`);
+  assert.ok(expected.length >= 2, 'the core lists the school sites');
+  for (const cs of manifest.content_scripts) assert.deepEqual(cs.matches, expected);
+  for (const entry of manifest.web_accessible_resources || []) assert.deepEqual(entry.matches, expected);
+});
+
+test('a school added to the core list is trusted and keeps requests on its own site', () => {
+  const AP = load({ hostname: 'is.mendelu.cz', origin: 'https://is.mendelu.cz' });
+  assert.equal(AP.text.isAisHost('is.mendelu.cz'), true);
+  assert.equal(AP.text.aisOrigin(), 'https://is.mendelu.cz');
+  assert.ok(AP.schedule.buildScheduleUrl('999001', '01.01.2027', '07.01.2027', 'student').startsWith('https://is.mendelu.cz/'));
+  assert.equal(AP.text.aisLabel('is.mendelu.cz'), 'MENDELU');
+});
+
+test('a site that only looks like one stays untrusted', () => {
+  const AP = load({ hostname: 'is.stuba.sk', origin: 'https://is.stuba.sk' });
+  for (const host of ['is.mendelu.cz.evil.example', 'is-czu.cz', 'insis.vse.cz.attacker.test', '']) {
+    assert.equal(AP.text.isAisHost(host), false, host);
+  }
 });
 test('schedule requests stay on the site the page runs on', () => {
   const AP = load({ hostname: 'is.uniag.sk', origin: 'https://is.uniag.sk' });
@@ -32,4 +52,15 @@ test('signed-in pages and other hosts keep them', () => {
   assert.equal(pub('is.stuba.sk', '/auth/'), false);
   assert.equal(pub('is.stuba.sk', '/auth/dok_server/index.pl'), false);
   assert.equal(pub('localhost', '/tests/fixtures/x.html'), false);
+});
+
+test('every school prints its own name, an unknown site only its address', () => {
+  const AP = load({ hostname: 'is.stuba.sk', origin: 'https://is.stuba.sk' });
+  for (const school of AP.text.AIS_SCHOOLS) {
+    assert.ok(Array.isArray(school.name) && school.name.length && school.name.every((line) => line.trim()),
+      `${school.host} has a name to print`);
+    assert.deepEqual(Array.from(AP.text.aisName(school.host)), Array.from(school.name));
+    assert.equal(AP.text.aisLabel(school.host), school.label);
+  }
+  assert.deepEqual(Array.from(AP.text.aisName('example.org')), ['example.org']);
 });

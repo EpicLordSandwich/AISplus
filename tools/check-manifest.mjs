@@ -18,13 +18,17 @@ else ok('No broad host_permissions');
 const optionalHosts = manifest.optional_host_permissions || [];
 if (optionalHosts.some((host) => host !== 'https://api.github.com/*')) fail('optional host permissions must remain limited to api.github.com');
 else ok(optionalHosts.length ? 'Only the opt-in GitHub API origin is optional' : 'No optional host permissions');
+// The sites AIS+ may run on, read from the one list that defines them.
+const schools = fs.readFileSync(path.join(root, 'src/core/text.js'), 'utf8').match(/const AIS_SCHOOLS = \[([\s\S]*?)\n {2}\];/);
+const AIS_MATCHES = [...(schools ? schools[1].matchAll(/host:\s*'([^']+)'/g) : [])].map((m) => `https://${m[1]}/*`);
+if (!AIS_MATCHES.length) fail('could not read the school list from src/core/text.js');
 if (!Array.isArray(manifest.content_scripts) || !manifest.content_scripts.length) fail('content_scripts are missing');
 const referenced = new Set();
 const add = (value) => { if (typeof value === 'string') referenced.add(value); };
 for (const script of manifest.content_scripts || []) {
   for (const file of script.js || []) add(file);
   for (const file of script.css || []) add(file);
-  if (!(script.matches || []).every((match) => ['https://is.stuba.sk/*', 'https://is.uniag.sk/*'].includes(match))) fail('content script match scope should remain restricted to AIS');
+  if (!(script.matches || []).every((match) => AIS_MATCHES.includes(match))) fail('content script match scope should remain restricted to the school sites in src/core/text.js');
 }
 for (const file of manifest.background?.service_worker ? [manifest.background.service_worker] : []) add(file);
 add(manifest.action?.default_popup);

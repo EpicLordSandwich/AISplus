@@ -1,8 +1,8 @@
 # AIS+
 
-AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS na STU (`is.stuba.sk`) a SPU (`is.uniag.sk`).SPU nieje overená. Dalšie univerzity pribudnú neskôr. Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie.
+AIS+ je neoficiálne rozšírenie prehliadača pre univerzitný informačný systém AIS/UIS. Prekresľuje rozhranie, pridáva domovskú stránku s panelmi a nástroje na každodennú prácu — rozvrh, poštu, úlohy a sústredenie. Zoznam škôl, na ktorých beží, je [nižšie](#podporované-školy).
 
-Nie je vytvorené ani podporované STU ani SPU.
+Nie je vytvorené ani podporované žiadnou zo škôl, ktoré tento systém používajú.
 
 <img width="600" height="223" alt="5377422b-d646-4b3d-9e01-9566f8837ac2_removalai_preview" src="https://github.com/user-attachments/assets/16708172-2af2-47ec-ae66-046588353b1d" />
 
@@ -64,7 +64,7 @@ Režim znamená, či má téma svetlú aj tmavú paletu, alebo je navrhnutá len
 
 | Téma | Režim | Popis |
 | --- | --- | --- |
-| **STU Nostalgia** | svetlá | Pôvodná hlavička starého AIS STU, zvyšok AIS bez zmien |
+| **Nostalgia** | svetlá | Pôvodná hlavička starého AIS so znakom tvojej školy, zvyšok AIS bez zmien |
 | **Console '06** | svetlá | Kanály s modrou žiarou a spodná lišta |
 | **OS Y** | svetlá | Pásikové pozadie a lesklé pilulky |
 | **CRT** | tmavá | Zelený fosforový terminál a jemné riadkovanie |
@@ -96,6 +96,26 @@ Režim znamená, či má téma svetlú aj tmavú paletu, alebo je navrhnutá len
 Okrem toho si vieš zostaviť **vlastnú tému** v editore priamo na stránke AIS alebo ju načítať zo súboru.
 <img width="1342" height="876" alt="image" src="https://github.com/user-attachments/assets/c9fa6e2a-b13c-4883-bb03-fc490eca0d75" />
 <img width="1096" height="901" alt="image" src="https://github.com/user-attachments/assets/19f8ffbc-9d22-44f1-9f09-8e3c8fd004a5" />
+
+## Podporované školy
+
+Systém UIS používa viacero škôl a všetky majú rovnako postavené stránky, takže AIS+ funguje na každej z nich rovnako. Žiadna z nich nemá vlastnú tému ani vlastné nastavenia.
+
+| Škola | Adresa | Overené |
+| --- | --- | --- |
+| STU Bratislava | `is.stuba.sk` | áno |
+| SPU Nitra | `is.uniag.sk` | zatiaľ nie |
+| Technická univerzita vo Zvolene | `is.tuzvo.sk` | zatiaľ nie |
+| Ekonomická univerzita v Bratislave | `is.euba.sk` | zatiaľ nie |
+| Paneurópska vysoká škola | `is.paneurouni.com` | zatiaľ nie |
+| Mendelova univerzita v Brne | `is.mendelu.cz` | zatiaľ nie |
+| Česká zemědělská univerzita | `is.czu.cz` | zatiaľ nie |
+| Vysoká škola ekonomická v Praze | `insis.vse.cz` | zatiaľ nie |
+| Vysoká škola kreativní komunikace | `is.vskk.cz` | zatiaľ nie |
+
+„Overené“ znamená, že rozšírenie niekto vyskúšal po prihlásení do daného systému. Tam, kde to overené nie je, by malo fungovať rovnako — ale potvrdené to zatiaľ nemáme. Ak si to vyskúšal, daj vedieť cez issue.
+
+Rozhranie AIS+ je zatiaľ len v slovenčine.
 
 ## Podporované prehliadače
 

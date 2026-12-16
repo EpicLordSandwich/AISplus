@@ -689,7 +689,7 @@
   }
 
   const CARD_CATALOG_PREFIX = 'ais:home-cards:';
-  const HOST_LABELS = { 'is.stuba.sk': 'STU', 'is.uniag.sk': 'SPU' };
+  const HOST_LABELS = Object.fromEntries(AP.text.AIS_SCHOOLS.map((school) => [school.host, school.label]));
   async function renderNativeAisCards() {
     const host = $('nativeAisCardList');
     if (!host) return;
@@ -2002,7 +2002,9 @@
     // Opens AIS (the school site used last) with the editor panel; colours are picked on the real page.
     $('editOnAis').addEventListener('click', async () => {
       const r = await chrome.storage.local.get('ap:last-origin').catch(() => ({}));
-      const origin = /^https:\/\/is\.(?:stuba|uniag)\.sk$/.test(r['ap:last-origin'] || '') ? r['ap:last-origin'] : 'https://is.stuba.sk';
+      const last = String(r['ap:last-origin'] || '');
+      const known = AP.text.AIS_HOSTS.some((host) => last === 'https://' + host);
+      const origin = known ? last : AP.text.aisOrigin();
       chrome.tabs.create({ url: origin + '/auth/?lang=sk#ap-theme-editor' });
     });
     $('resetCustomThemeDraft').addEventListener('click', () => { resetThemeDraft(); renderThemeBuilder(); toast('Predvolené hodnoty témy obnovené v editore'); });

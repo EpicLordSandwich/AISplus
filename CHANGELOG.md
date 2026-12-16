@@ -1,5 +1,13 @@
 # Zmeny v AIS+
 
+## 2.7.0
+
+- AIS+ funguje na ďalších školách, ktoré používajú ten istý systém UIS: TUZVO, EUBA, PEVŠ, MENDELU, ČZU, VŠE a VŠKK, popri STU a SPU. Stránky sú všade rovnaké, takže žiadna škola nemá vlastnú tému ani nastavenia – stačí, že je v zozname.
+- Školy sú na jednom mieste v `src/core/text.js` a `npm run build:hosts` ich prepíše do manifestu, takže sa zoznam a manifest nemôžu rozísť. `npm test` to kontroluje.
+- Téma „STU Nostalgia“ sa volá len **Nostalgia**, keďže už nie je viazaná na jednu školu. Uložené nastavenia sa nemenia.
+- Téma Nostalgia berie značku školy priamo zo stránky, na ktorej beží – AIS ju tam má pre každú školu. Rozšírenie tak nenesie logo žiadnej školy a na každej sa ukáže to správne. Vedľa nej je názov školy namiesto holej adresy. Odkazy na fakulty ostávajú len na STU, lebo sú to fakulty STU.
+- Overené je zatiaľ len STU; ostatné školy by mali fungovať rovnako, ale potvrdené to nie je.
+
 ## 2.6.3
 
 - Opravené: vlastnú tému sa nedalo poriadne upravovať, dala sa len vytvoriť nová. Uložené témy sú teraz v sekcii **Vlastné** (predtým „Importované“) a každá má tlačidlo **Upraviť**, ktoré ju otvorí v editore.
