@@ -168,3 +168,5 @@ Pred vydaním treba navyše ručne overiť rozšírenie po prihlásení do AIS, 
 
 - [Zmeny vo verziách](CHANGELOG.md)
 - [Ochrana súkromia](PRIVACY.md)
+
+<img width="1404" height="1120" alt="image" src="https://github.com/user-attachments/assets/79c1ac64-12b7-4dc8-84f5-3f5b9f48e205" />
