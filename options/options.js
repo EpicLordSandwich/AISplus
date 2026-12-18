@@ -956,6 +956,7 @@
      Everything else (mode, CSS, tokens) lives in the developer block below, because a list of
      33 names where 22 ask nothing reads as a wall and tells the reader nothing. */
   const CHOICE_HINTS = {
+    scrollbar: 'Posuvník vpravo na stránke',
     header: 'Pruh hore s logom a tvojím menom',
     breadcrumb: 'Riadok s cestou pod hlavičkou',
     tabs: 'Záložky v portáli študenta',
@@ -1767,8 +1768,21 @@
       components: Object.fromEntries(Object.entries(S.components).map(([id, cfg]) => [id, {
         variant: cfg.variant || 'default', mode: cfg.mode || 'default', cssBytes: (cfg.css || '').length, perTheme: !!cfg.perTheme,
       }])),
-      ui: S.ui,
+      ui: safeUi(S.ui),
     }, null, 2);
+  }
+
+  /* The report says the diagnostics carry no data from AIS, so it has to be true. Most of `ui`
+     is switches and is fine as it stands, but three entries are filled from what the user sees
+     in AIS: the group filter is typed by hand and names a study group, which on its own can
+     point at one person in a year, and the two hidden-item lists spell out which cards and
+     notices somebody chose to hide. None of that helps with a bug, so only the shape goes in. */
+  function safeUi(ui) {
+    const out = { ...ui };
+    out.scheduleGroups = ui.scheduleGroups ? `(nastavený, ${ui.scheduleGroups.length} znakov)` : '';
+    out.hiddenAisCards = `(${ui.hiddenAisCards.length})`;
+    out.hiddenNoticeTypes = `(${ui.hiddenNoticeTypes.length})`;
+    return out;
   }
 
   /* ---------- backup ---------- */

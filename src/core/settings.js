@@ -151,6 +151,9 @@
       order: ['mail', 'todo', 'schedule'],
       featured: 'schedule', // retained for compatibility with older exports; no longer used by layout.
       colorblind: 'off', badgeColor: 'off', badgeCustomColor: '#386ad0',
+      // Zábavné témy môžu meniť aj kurzor. Vypnuté, lebo vlastný kurzor je vec vkusu a prekáža
+      // skôr, než pomôže; kto ho chce, zapne si ho.
+      funCursor: false,
       scheduleDay: 'today', scheduleFormat: 'compact', scheduleGroups: '',
     },
     // Minutes. Kept out of ui because they are the widget's own numbers, not its placement.
@@ -327,6 +330,7 @@
       logo: typeof s.logo === 'string' && /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/i.test(s.logo) && s.logo.length <= 60000 ? s.logo : '',
       ui: {
         aisLogo: bool(ui.aisLogo, DEFAULTS.ui.aisLogo),
+        funCursor: bool(ui.funCursor, DEFAULTS.ui.funCursor),
         hideOperinfo: bool(ui.hideOperinfo, DEFAULTS.ui.hideOperinfo),
         hideCrumbButtons: bool(ui.hideCrumbButtons, DEFAULTS.ui.hideCrumbButtons),
         noticesVisibility: oneOf(ui.noticesVisibility, ['show', 'hide-warnings', 'hide-all'], DEFAULTS.ui.noticesVisibility),

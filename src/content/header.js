@@ -103,9 +103,14 @@
     const id = ownId();
     if (!page.demo) rememberOriginalPhoto(id);
     for (const img of photoImages(id)) {
+      // The class marks the profile photo slot, not a file of ours: the picture AIS serves is
+      // the profile photo just as much as an uploaded one. It used to be added only where the
+      // photo was being swapped, so a theme that frames or tints the photo — the green of the
+      // CRT screen, the dithering of 8-Bit Green — did nothing at all unless you had uploaded
+      // one of your own.
+      img.classList.toggle('ap-avatar', !!page.restyle);
       if (!src) { restoreAvatar(img); continue; }
       if (!img.hasAttribute('data-ap-orig-src')) img.setAttribute('data-ap-orig-src', img.getAttribute('src') || '');
-      img.classList.add('ap-avatar');
       img.referrerPolicy = 'no-referrer';
       // Static photos arrive already cropped by the settings editor; for animated GIFs only
       // the focus point is stored, because re-encoding would drop the animation.
@@ -116,12 +121,14 @@
       }
     }
   }
+  /** Puts AIS's own file back in the slot. The class stays: whose file is in the slot does not
+      change the fact that it is the profile photo, and the theme frames it either way. Taking it
+      off belongs to the two places that end the styling — the toggle above and stop(). */
   function restoreAvatar(img) {
+    img.style.removeProperty('--ap-av-pos');
     if (!img.hasAttribute('data-ap-orig-src')) return;
     img.setAttribute('src', img.getAttribute('data-ap-orig-src'));
     img.removeAttribute('data-ap-orig-src');
-    img.classList.remove('ap-avatar');
-    img.style.removeProperty('--ap-av-pos');
   }
 
   /* ---------- logo ---------- */
@@ -276,7 +283,10 @@
     stop() {
       for (const node of document.querySelectorAll('#ap-ctl, li.ap-links, img.ap-logo')) node.remove();
       for (const node of document.querySelectorAll('.ap-hidden-original')) node.classList.remove('ap-hidden-original');
-      for (const img of document.querySelectorAll('img[data-ap-orig-src]')) restoreAvatar(img);
+      for (const img of document.querySelectorAll('img[data-ap-orig-src], img.ap-avatar')) {
+        restoreAvatar(img);
+        img.classList.remove('ap-avatar');
+      }
       clearIdentity();
     },
   });

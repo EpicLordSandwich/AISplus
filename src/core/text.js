@@ -80,16 +80,22 @@
   // installation serves the same pages, so its address is the whole of the work.
   // `name` is the school's own name, written the way the school writes it, for the places that
   // print it in full (the old UIS header the Nostalgia theme rebuilds).
+  // `logo` je priečinok, z ktorého UIS podáva znak školy: /img/loga/<logo>/main.png. Nie je to
+  // doména, ale skratka školy, a tie dve sa nie vždy zhodujú: is.uniag.sk má `spu`,
+  // is.mendelu.cz má `mzlu` a is.paneurouni.com dokonca `baspu`. Každý kód je overený otvorením
+  // súboru, hádaný nie je ani jeden. Prázdna hodnota znamená, že škola znak v UIS vôbec nemá
+  // (TUZVO ho nemá ani v okne „o systéme“), takže sa oň ani nepokúšame a v hlavičke ostane sám
+  // názov školy — žiadny zbytočný request, ktorý by aj tak spadol.
   const AIS_SCHOOLS = [
-    { host: 'is.stuba.sk', label: 'STU', name: ['Slovenská technická', 'univerzita v Bratislave'] },
-    { host: 'is.uniag.sk', label: 'SPU', name: ['Slovenská poľnohospodárska', 'univerzita v Nitre'] },
-    { host: 'is.tuzvo.sk', label: 'TUZVO', name: ['Technická univerzita', 'vo Zvolene'] },
-    { host: 'is.euba.sk', label: 'EUBA', name: ['Ekonomická univerzita', 'v Bratislave'] },
-    { host: 'is.paneurouni.com', label: 'PEVŠ', name: ['Paneurópska', 'vysoká škola'] },
-    { host: 'is.mendelu.cz', label: 'MENDELU', name: ['Mendelova univerzita', 'v Brně'] },
-    { host: 'is.czu.cz', label: 'ČZU', name: ['Česká zemědělská', 'univerzita v Praze'] },
-    { host: 'insis.vse.cz', label: 'VŠE', name: ['Vysoká škola', 'ekonomická v Praze'] },
-    { host: 'is.vskk.cz', label: 'VŠKK', name: ['Vysoká škola', 'kreativní komunikace'] },
+    { host: 'is.stuba.sk', label: 'STU', name: ['Slovenská technická', 'univerzita v Bratislave'], logo: 'stuba' },
+    { host: 'is.uniag.sk', label: 'SPU', name: ['Slovenská poľnohospodárska', 'univerzita v Nitre'], logo: 'spu' },
+    { host: 'is.tuzvo.sk', label: 'TUZVO', name: ['Technická univerzita', 'vo Zvolene'], logo: '' },
+    { host: 'is.euba.sk', label: 'EUBA', name: ['Ekonomická univerzita', 'v Bratislave'], logo: 'euba' },
+    { host: 'is.paneurouni.com', label: 'PEVŠ', name: ['Paneurópska', 'vysoká škola'], logo: 'baspu' },
+    { host: 'is.mendelu.cz', label: 'MENDELU', name: ['Mendelova univerzita', 'v Brně'], logo: 'mzlu' },
+    { host: 'is.czu.cz', label: 'ČZU', name: ['Česká zemědělská', 'univerzita v Praze'], logo: 'czu' },
+    { host: 'insis.vse.cz', label: 'VŠE', name: ['Vysoká škola', 'ekonomická v Praze'], logo: 'vse' },
+    { host: 'is.vskk.cz', label: 'VŠKK', name: ['Vysoká škola', 'kreativní komunikace'], logo: 'vskk' },
   ];
   const AIS_HOSTS = AIS_SCHOOLS.map((school) => school.host);
   const isAisHost = (host) => AIS_HOSTS.includes(String(host || '').toLowerCase());
@@ -98,6 +104,12 @@
   const aisLabel = (host) => { const s = aisSchool(host); return s ? s.label : String(host || ''); };
   /** The school's full name, as lines to print. Falls back to the address of an unknown site. */
   const aisName = (host) => { const s = aisSchool(host); return s ? s.name.slice() : [String(host || '')]; };
+  /**
+   * Address of the school's own mark on a host, as UIS serves it. UIS keeps the mark out of the
+   * ordinary page: the only place it appears is the "o systéme" box, which is built on demand, so
+   * there is usually no element to read it from and the address has to be put together.
+   */
+  const aisMark = (host) => { const s = aisSchool(host); return s && s.logo ? 'https://' + s.host + '/img/loga/' + s.logo + '/main.png' : ''; };
   // Origin the page itself runs on when that is one of the sites above, STU otherwise (tests, options page).
   const aisOrigin = () => (typeof location !== 'undefined' && location && isAisHost(location.hostname)) ? location.origin : 'https://' + AIS_HOSTS[0];
 
@@ -107,5 +119,5 @@
     return isAisHost(host) && !/^\/auth\//i.test(String(path || ''));
   }
 
-  AP.text = { AIS_SCHOOLS, AIS_HOSTS, isAisHost, aisSchool, aisLabel, aisName, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage, isAuthPage, isAuthLandingPage };
+  AP.text = { AIS_SCHOOLS, AIS_HOSTS, isAisHost, aisSchool, aisLabel, aisName, aisMark, aisOrigin, isPublicAisPage, fold, fuzzyScore, redact, parseColor, isSaturated, idParam, isGamePage, isLoginPage, isAuthPage, isAuthLandingPage };
 })(self);

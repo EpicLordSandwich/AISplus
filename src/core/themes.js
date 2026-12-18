@@ -61,6 +61,9 @@
   const SYSTEM_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const MONO = 'ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace';
   const ROUND = 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", system-ui, sans-serif';
+  // Rukopisné písmo pre tému Tabuľa. Len systémové rodiny: Windows má Segoe Print aj Comic Sans,
+  // macOS Bradley Hand aj Chalkboard SE. Kde nie je ani jedno, ostane všeobecné cursive.
+  const HAND = '"Bradley Hand", "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive';
 
   const THEMES = {
     classic: {
@@ -182,6 +185,10 @@
     blueprint: {
       name: 'Blueprint', tagline: 'Technický výkres: modrý milimetrový papier a biele čiary', group: 'fun', radius: 0, mode: 'dark', font: MONO,
       dark: P('#163d6d', '#1d4e89', '#215796', '#245a9a', '#9db8dc', '#ffffff', '#d3e2f5', '#ffe08a', '#ffd34d', '#cfe6ff', '#ffe08a', '#ffc4c4'),
+    },
+    tabula: {
+      name: 'Tabuľa', tagline: 'Zelená školská tabuľa, kriedové písmo a rukou kreslené rámy', group: 'fun', radius: 2, mode: 'dark', font: HAND,
+      dark: P('#1b2f26', '#20382c', '#27422f', '#1d3328', '#6f8578', '#f6f4ea', '#cbd8c9', '#ffe9a8', '#ffe9a8', '#a8d8ff', '#ffd98a', '#ff9f9f'),
     },
   };
   // Fun themes have a fixed mode; mirror the palette so lookups by either mode work.

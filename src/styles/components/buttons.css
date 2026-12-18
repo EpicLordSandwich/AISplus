@@ -31,3 +31,25 @@ $[data-ap-v-buttons="pill"] { --button-radius: 999px; }
 
 $[data-ap-v-buttons="raised"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: 0 3px 7px color-mix(in srgb, var(--text) 16%, transparent) !important; transform: translateY(-1px); }
 $[data-ap-v-buttons="inset"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--text) 13%, transparent) !important; }
+
+/* The file picker, as in the attachment row of a new message. The button inside it is drawn by
+   the browser, which keeps its own light chrome no matter what the page around it does, while
+   the label on it inherits the page's text colour. On a dark theme that put white text on a
+   near-white button and the control read as an empty box. It is a button like the ones above,
+   so it takes the same tokens; the file name beside it is the page's own text. */
+$ :where(input[type="file"]):not(.ap-ui *) { color: var(--text) !important; }
+$ :where(input[type="file"]):not(.ap-ui *)::file-selector-button {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: var(--button-radius) !important;
+  margin-right: 9px;
+  padding: 5px 12px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+$ :where(input[type="file"]):not(.ap-ui *)::file-selector-button:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--button-bg)) !important;
+  border-color: var(--button-hover-border) !important;
+}

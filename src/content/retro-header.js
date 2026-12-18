@@ -95,27 +95,19 @@
   // The images therefore come in as custom properties, built from the extension's own origin.
   const IMAGES = ['clock', 'nameday', 'flag-sk', 'flag-en', 'flag-cz', 'logout', 'sep'];
 
-  // The university mark is the school's own file, taken from the page we are already running on:
-  // every school running UIS serves its own mark, and the theme hides the header it sits in. The
-  // extension ships no school's logo, so none is distributed with it, and the right mark shows up
-  // on every school by itself. The name beside it comes from the school list in core/text.js.
+  // The university mark is the school's own file, served by the school's own AIS. The extension
+  // ships no school's logo, so none is distributed with it, and each school's banner carries that
+  // school's mark. The name beside it comes from the school list in core/text.js.
   // The faculty links stay STU's: they are STU's faculties, so elsewhere that row is left out.
   const isStu = () => location.hostname === 'is.stuba.sk';
-  const STU_MARK_URL = 'https://is.stuba.sk/img/loga/stuba/main.png';
   const UNI_LINES = () => AP.text.aisName(location.hostname);
 
-  /** The school's own mark as AIS serves it on this page, whatever element it sits in. */
-  function markUrl() {
-    const slot = document.getElementById('uis-logo');
-    const img = slot && (slot.tagName === 'IMG' ? slot : slot.querySelector('img'));
-    const src = img && (img.currentSrc || img.src || img.getAttribute('src'));
-    if (src) return src;
-    const style = slot && getComputedStyle(slot).backgroundImage;
-    const fromCss = style && style !== 'none' && style.match(/url\(["']?([^"')]+)["']?\)/);
-    if (fromCss) return fromCss[1];
-    // Only STU has a known address to fall back on; elsewhere the banner goes without a mark.
-    return isStu() ? STU_MARK_URL : '';
-  }
+  /**
+   * The school's own mark, never the UIS one: AIS serves it at /img/loga/<škola>/main.png. This
+   * used to be one fixed address for STU and worked; reading `#uis-logo` off the page instead was
+   * the mistake, because that is the mark of the system and is the same file on every school.
+   */
+  const markUrl = () => AP.text.aisMark(location.hostname);
 
   function build() {
     const box = el('div', 'ap-ui');

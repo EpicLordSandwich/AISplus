@@ -28,7 +28,7 @@ Nie je vytvorené ani podporované žiadnou zo škôl, ktoré tento systém pou�
 
 ### Vzhľad
 
-- **22 vstavaných tém** — šesť všeobecných a šestnásť zábavných, zoznam je nižšie.
+- **23 vstavaných tém** — šesť všeobecných a sedemnásť zábavných, zoznam je nižšie.
 - **Automatické prepínanie** svetlého a tmavého režimu podľa miestneho času.
 - **Vlastné pozadie** zvlášť pre svetlý a tmavý režim, s voliteľnou priehľadnosťou kariet. Veľké obrázky sa automaticky zmenšia, aby sa naozaj zobrazili.
 - **Vizuálny editor vlastnej témy** priamo na stránke AIS — hlavička, drobčeková navigácia, karty, tlačidlá, formuláre, ovládacie prvky, tabuľky, dialógy, počítadlá, stavové farby, písmo a zaoblenie.
@@ -80,6 +80,7 @@ Režim znamená, či má téma svetlú aj tmavú paletu, alebo je navrhnutá len
 | **Editor** | svetlá / tmavá | Programátorský editor: záložky súborov, čísla riadkov a stavový riadok |
 | **Skeuo** | svetlá / tmavá | Skeuomorfizmus: moduly ako hardvér, vypuklé klávesy a zapustené displeje |
 | **Blueprint** | tmavá | Technický výkres: modrý milimetrový papier a biele čiary |
+| **Tabuľa** | tmavá | Zelená školská tabuľa, kriedové písmo a rukou kreslené rámy |
 
 ## Ukážky AIS+
 <img width="1343" height="870" alt="image" src="https://github.com/user-attachments/assets/a35b69e7-68c2-4aff-93aa-4871fe9f28fd" />

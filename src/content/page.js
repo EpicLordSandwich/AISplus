@@ -94,6 +94,9 @@
       'data-ap-skin': computed.skinless ? 'none' : null,
       'data-ap-retro': computed.retro ? '' : null,
       'data-ap-skip': state.skip.length ? state.skip.join(' ') : null,
+      // Len zábavné témy majú vlastný kurzor a len keď si ho používateľ zapol: pri bežnej téme
+      // by nemal čo kresliť a nikomu ho nenútime.
+      'data-ap-cursor': restyle && computed.fun && S.ui.funCursor ? '' : null,
       'data-ap-logo': restyle && S.ui.aisLogo ? '' : null,
       'data-ap-logo-invert': restyle && S.ui.aisLogo && !S.logo && AP.luminance(headerBg) < 0.3 ? '' : null,
       'data-ap-hide-operinfo': S.ui.hideOperinfo ? '' : null,

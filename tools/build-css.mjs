@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const components = [
-  'page', 'header', 'usermenu', 'breadcrumb', 'title', 'footer', 'tabs',
+  'page', 'scrollbar', 'header', 'usermenu', 'breadcrumb', 'title', 'footer', 'tabs',
   'paginator', 'tree', 'cards', 'closedSections', 'appIcons', 'faculty',
   'notices', 'tables', 'tableTools', 'forms', 'legend', 'details', 'buttons',
   'fields', 'checks', 'suggest', 'messages', 'cookies', 'dialogs', 'datepicker',

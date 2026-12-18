@@ -64,3 +64,24 @@ test('every school prints its own name, an unknown site only its address', () =>
   }
   assert.deepEqual(Array.from(AP.text.aisName('example.org')), ['example.org']);
 });
+
+test('every school points at its own mark, and nothing else does', async () => {
+  const AP = await load({ hostname: 'is.stuba.sk', origin: 'https://is.stuba.sk' });
+  // A school with no mark of its own in UIS (TUZVO) asks for nothing rather than a broken file.
+  const withMark = AP.text.AIS_SCHOOLS.filter((s) => s.logo);
+  const marks = withMark.map((s) => AP.text.aisMark(s.host));
+  // One file per school: a shared address would put another school's logo in the banner.
+  assert.equal(new Set(marks).size, marks.length, 'each school has a mark of its own');
+  for (const [i, school] of withMark.entries()) {
+    // The mark is served by that school's own AIS, so no request leaves the site the user is on.
+    assert.equal(new URL(marks[i]).hostname, school.host);
+    assert.match(marks[i], /^https:\/\/[^/]+\/img\/loga\/[a-z]+\/main\.png$/);
+  }
+  assert.equal(AP.text.aisMark('is.tuzvo.sk'), '', 'a school without a mark asks for none');
+  assert.equal(AP.text.aisMark('is.uniag.sk'), 'https://is.uniag.sk/img/loga/spu/main.png');
+  assert.equal(AP.text.aisMark('is.mendelu.cz'), 'https://is.mendelu.cz/img/loga/mzlu/main.png');
+  assert.equal(AP.text.aisMark('is.stuba.sk'), 'https://is.stuba.sk/img/loga/stuba/main.png');
+  // An unknown site gets nothing rather than a guessed address.
+  assert.equal(AP.text.aisMark('is.stuba.sk.evil.test'), '');
+  assert.equal(AP.text.aisMark(''), '');
+});

@@ -23,6 +23,9 @@ PROBE = {
     'cards': '#vsechny-polozky .polozky-obal',
     'closedSections': '#closed-sections .closed-section',
     'notices': '.zasadky-container table.zasadky-crit',
+    # The scrollbar lives on the root element and is drawn by the browser's own pseudo-elements,
+    # so there is nothing in the page to point at — MEASURE reads those for ':root'.
+    'scrollbar': ':root',
     'tables': '#probe-table',
     'buttons': '#probe-button',
     'fields': '#probe-field',
@@ -62,6 +65,15 @@ MEASURE = """(sel) => {
     'borderBottomWidth','borderBottomColor','borderRadius','boxShadow','backdropFilter','color',
     'paddingTop','paddingLeft','fontWeight','textDecorationLine','opacity','outlineWidth'];
   const read = (n) => { if (!n) return ''; const s = getComputedStyle(n); return keys.map(k => s[k]).join('|'); };
+  if (sel === ':root') {
+    // Shape and colour of the bar itself; the element's own style says nothing about it.
+    const parts = ['::-webkit-scrollbar', '::-webkit-scrollbar-thumb', '::-webkit-scrollbar-track'];
+    const own = getComputedStyle(el);
+    return [own.scrollbarColor, own.scrollbarWidth].concat(parts.map((q) => {
+      const s = getComputedStyle(el, q);
+      return [s.width, s.height, s.backgroundColor, s.borderTopLeftRadius, s.borderTopWidth, s.boxShadow].join('|');
+    })).join(' ## ');
+  }
   const kids = [...el.querySelectorAll('tr, td, th, a, button, li, div')].slice(0, 6);
   return [read(el), ...kids.map(read)].join(' ## ');
 }"""

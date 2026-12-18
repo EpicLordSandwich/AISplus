@@ -1,5 +1,31 @@
 # Zmeny v AIS+
 
+## 2.8.0
+
+### Nové
+
+- Nová zábavná téma **Tabuľa**: zelená školská tabuľa, kriedové písmo, rukou kreslené rámy kariet a drevená lišta pod hlavičkou. Písmo berie zo systému (Segoe Print, Bradley Hand, Comic Sans), takže sa nič nesťahuje — a keď ho počítač nemá, tabuľa vyzerá rovnako, len s bežným písmom.
+- Nový komponent **Posuvník** (Komponenty). Okrem predvoleného „Podľa témy“ si vieš vybrať zo šiestich tvarov: Tenký, S dráhou, Farebný, Nenápadný, Hranatý a Systémový. Platí na posuvník stránky aj na tie vnútri panelov, tabuliek a textových polí, a farby si berie z témy, takže sa mení spolu s ňou. Kto si nevyberie nič, nezbadá žiadny rozdiel.
+- Nové nastavenie **Kurzor podľa témy** (Farby a prvky AIS → Úpravy), predvolene vypnuté. Po zapnutí dostanú zábavné témy aj vlastný kurzor: blok v CRT a Jantárovom termináli, pixelovú šípku v 8-Bit Green, hrubú šípku v Retro 95 a System X, kriedu na Tabuli a zameriavač vo Výkrese. Platí aj nad odkazmi a tlačidlami; textové polia si I-beam nechávajú, ten ukazuje, kam sa píše. Obrázky sú vložené priamo v štýle, nič sa nesťahuje.
+
+### Opravené
+
+- Nostalgia ťahala do hlavičky logo UIS namiesto znaku školy. Pri prerábke na viac škôl dostal prednosť element `#uis-logo` na stránke, lenže to je znak samotného systému a je na všetkých deviatich školách rovnaký. Teraz sa berie znak danej školy z `/img/loga/<skratka>/main.png`. Skratka sa pritom nie vždy zhoduje s doménou: SPU v Nitre má `spu`, MENDELU `mzlu` a PEVŠ `baspu`. Všetky sú overené. TU vo Zvolene znak v UIS vôbec nemá, takže sa oň už ani nepokúšame a v hlavičke ostane sám názov školy.
+- Znak školy bol v hlavičke Nostalgie natlačený do rohu všade okrem STU. Hlavička bola vysádzaná presne na súbor STU — pevná výška a záporné okraje zodpovedajúce priehľadnému okraju ich obrázka — lenže školy neposielajú rovnaký tvar: SPU má 200×80, MENDELU 200×100, VŠE a VŠKK dokonca štvorec 140×140. Každý znak teraz dostane rovnaký priestor a drží si vlastné proporcie; STU si svoje doladenie ponecháva.
+- Témy, ktoré prefarbujú profilovú fotku (zelená v CRT, jantárová, rastrovanie v 8-Bit Green), sa chytili len na nahratú fotku, nie na pôvodnú z AIS. Trieda, na ktorej efekt visí, sa pridávala iba vtedy, keď sa fotka aj vymieňala. Teraz platí na profilovú fotku bez ohľadu na to, čí súbor v nej je.
+- Tlač z tmavej témy dávala čierne obdĺžniky na bielom papieri. Zbelela sa len samotná stránka, ale karty, hlavička a hlavičky tabuliek si nechali farby témy. Teraz sa tlačí ako obyčajný papier pri každej téme; na obrazovke sa nemení nič.
+- Tlačidlo na výber súboru pri prílohe správy bolo pod tmavými témami nečitateľné. Tlačidlo vnútri poľa kreslí prehliadač a drží si svoju svetlú podobu bez ohľadu na stránku, kým nápis na ňom preberá farbu textu stránky — pod OLED tak bol biely nápis na takmer bielom tlačidle. Teraz berie farby tlačidiel z témy.
+- Domček v drobčekovej navigácii je v téme Nostalgia tmavý. Bral si farbu zo svetlého písma bordového pruhu nad ním, takže na bledosivom riadku bol takmer neviditeľný.
+- Vybraná položka v navigácii nastavení pôsobila odsadene a akoby orezaná zľava. Ako jediná nemala rámik a mala o 3 px väčšie odsadenie, takže jej podklad presahoval o pixel cez ostatné položky. Teraz má rovnaký rámček aj odsadenie ako zvyšok zoznamu.
+- Zjednotené zaoblenie v nastaveniach. Rohy boli naprieč stránkou poskladané z hodnôt 3, 4, 5, 6, 7, 8, 9, 11 px a pilúľ, takže v jednom riadku vedľa seba sedeli tri rôzne tvary. Teraz existuje jedno zaoblenie pre ovládacie prvky a jedno pre plochy, ktoré ich držia, a obe sa riadia vybranou témou.
+
+### Súkromie a dokumentácia
+
+- Diagnostika pre hlásenie problému už neobsahuje filter krúžkov, zoznam skrytých kariet ani skrytých oznamov. Filter si človek píše ručne a názov krúžku vie v ročníku ukázať na konkrétneho študenta; na hľadanie chyby netreba jeho obsah, len či je nastavený. Pri hlásení tak platí, čo sa pri ňom píše: sú tam verzia, prehliadač a nastavenia AIS+, nič z AIS.
+- Opravené nepravdivé tvrdenie v Právnych informáciách: nastavenia sa vraj pri zapnutej synchronizácii Chromu prenášajú cez účet Google. Rozšírenie `chrome.storage.sync` nepoužíva vôbec, všetko leží len v tomto prehliadači.
+- Popis rozšírenia už nehovorí, že je len pre STU — beží na AIS deviatich škôl. Zásady ochrany súkromia aktualizované na aktuálnu verziu a na všetkých deväť škôl; predtým uvádzali dve.
+- Pridané `docs/chrome-web-store.md` s podkladmi na zverejnenie v obchodoch.
+
 ## 2.7.0
 
 - AIS+ funguje na ďalších školách, ktoré používajú ten istý systém UIS: TUZVO, EUBA, PEVŠ, MENDELU, ČZU, VŠE a VŠKK, popri STU a SPU. Stránky sú všade rovnaké, takže žiadna škola nemá vlastnú tému ani nastavenia – stačí, že je v zozname.

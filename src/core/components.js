@@ -25,8 +25,12 @@
   // selector: what `&` means in user CSS for this component.
   const COMPONENTS = [
     { id: 'page', group: 'layout', name: 'Stránka a písmo', selector: 'body',
-      description: 'Pozadie, farba textu, odkazy, nadpisy, oddeľovače a posuvníky.',
+      description: 'Pozadie, farba textu, odkazy, nadpisy a oddeľovače.',
       variants: BASIC, tokens: ['--page-bg', '--text', '--muted', '--link', '--font', '--radius'] },
+    { id: 'scrollbar', group: 'layout', name: 'Posuvník', selector: ':root',
+      description: 'Posuvník stránky aj tie vnútri panelov, tabuliek a textových polí.',
+      variants: [v('default', 'Podľa témy'), v('slim', 'Tenký'), v('track', 'S dráhou'), v('accent', 'Farebný'), v('ghost', 'Nenápadný'), v('retro', 'Hranatý'), v('system', 'Systémový')],
+      tokens: ['--sb-size', '--sb-thumb', '--sb-thumb-hover', '--sb-track', '--sb-radius'] },
     { id: 'header', group: 'layout', name: 'Hlavička', selector: '#header',
       description: 'Horný pruh s logom, dátumom, menom a fotkou.',
       variants: [v('default', 'Plná'), v('accent', 'Farba akcentu'), v('line', 'Priehľadná s linkou'), v('glass', 'Sklenená'), v('raised', 'Vystúpená'), v('inset', 'Zasunutá')],

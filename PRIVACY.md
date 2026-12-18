@@ -2,7 +2,7 @@
 
 AIS+ je rozšírenie prehliadača, ktoré mení vzhľad akademického informačného systému (AIS) a pridáva doň pomôcky. Tento dokument popisuje, s akými údajmi pracuje a kam ich posiela.
 
-Platí pre verziu 2.5.0.
+Platí pre verziu 2.8.0.
 
 ## V skratke
 
@@ -12,7 +12,7 @@ Platí pre verziu 2.5.0.
 
 ## Kde AIS+ beží
 
-Len na stránkach `is.stuba.sk` a `is.uniag.sk`. Na iných stránkach nerobí nič.
+Len na AIS tých škôl, ktoré ho používajú: `is.stuba.sk`, `is.uniag.sk`, `is.tuzvo.sk`, `is.euba.sk`, `is.paneurouni.com`, `is.mendelu.cz`, `is.czu.cz`, `insis.vse.cz` a `is.vskk.cz`. Na iných stránkach nerobí nič.
 
 Mimo prihlásenej časti AIS (všetko mimo `/auth/`, napríklad úvodná a prihlasovacia stránka) AIS+ len mení vzhľad. Nič z AIS nenačítava a nepridáva panely, zvonček ani odkazy.
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AIS+",
-  "version": "2.7.0",
-  "description": "AIS+ pre AIS STU: prispôsobiteľný vzhľad, dashboard, notifikačný panel a nástroje na sústredenie.",
+  "version": "2.8.0",
+  "description": "Vzhľad a pomôcky pre univerzitný AIS: témy, domovská stránka s poštou a rozvrhom, upozornenia a sústredenie.",
   "homepage_url": "https://github.com/EpicLordSandwich/AISplus",
   "permissions": [
     "storage",

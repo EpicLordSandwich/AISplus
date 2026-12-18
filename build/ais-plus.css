@@ -337,11 +337,136 @@
 
 @media print {
   :root[data-ap]:not([data-ap-skip~="page"]), :root[data-ap]:not([data-ap-skip~="page"]) body { background: #ffffff !important; color: #000000 !important; }
+  /* Only the page itself used to turn white: the cards, the header and the table headings kept
+     the surfaces of the theme, so a schedule printed from a dark theme came out as black boxes
+     on white paper. The surfaces are built from these tokens, so neutralising them here lets
+     every part print as plain paper under any theme. The accent and the state colours stay,
+     because they carry meaning the print still needs. */
+  :root[data-ap]:not([data-ap-skip~="page"]) {
+    --bg-0: #ffffff !important; --bg: #ffffff !important; --bg-2: #ffffff !important; --bg-3: #f2f2f2 !important;
+    --text: #000000 !important; --muted: #333333 !important; --on-header: #000000 !important;
+    --border: #999999 !important; --border-strong: #666666 !important;
+    --card-bg: #ffffff !important; --card-border: #999999 !important; --card-shadow: none !important;
+    --chip-bg: #ffffff !important; --surface-raised: #ffffff !important;
+  }
+  /* A few themes paint these surfaces themselves instead of through the tokens, and those rules
+     are written to beat the components, so they survive the block above. They are matched here
+     one step more narrowly ([data-ap-mode] is always set) to keep the paper clean. */
+  :root[data-ap][data-ap-theme][data-ap-mode]:not([data-ap-skip~="page"]) :is(#header, nav[aria-label="breadcrumb"], #vsechny-polozky .polozky-obal, #vsechny-polozky .sekce-nadpis, #closed-sections .closed-section, .ap-panel, .ap-panel-head, table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) {
+    background: #ffffff !important; background-image: none !important;
+    color: #000000 !important; box-shadow: none !important; text-shadow: none !important;
+  }
 }
 
 
 /* Global glass applies to compact AIS closed-card chips as well as full cards. */
 :root[data-ap-bg-glass] #closed-sections .closed-section { background: var(--card-bg) !important; }
+
+/* scrollbar – the page's own scrollbar and the ones inside panels, tables and text areas.
+
+   Two mechanisms exist and they do not mix: the standard `scrollbar-color` / `scrollbar-width`,
+   which base.css and several themes already set, and the `::-webkit-scrollbar` pseudo-elements,
+   which can actually change the shape. Chrome ignores the pseudo-elements as soon as
+   `scrollbar-color` is set on the element, so every variant below hands those back to `auto`
+   first. The default variant is written as the absence of the attribute, so it touches nothing
+   and a theme's own scrollbar colours keep working exactly as before for anyone who does not
+   pick a shape.
+
+   The guard sits in `:where()` so it adds nothing to specificity: without that, the shared rules
+   below outweighed the per-variant ones that follow them and every variant came out the same. */
+
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) {
+  scrollbar-color: auto !important;
+  scrollbar-width: auto !important;
+  /* The thumb is drawn from the text colour so it follows every theme, light or dark, without a
+     palette entry of its own. Any of these can be overridden from a theme or from custom CSS. */
+  --sb-size: 12px;
+  --sb-thumb: color-mix(in srgb, var(--text) 30%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 48%, transparent);
+  --sb-track: transparent;
+  --sb-radius: 999px;
+  --sb-border: 3px;
+}
+
+/* The page's own bar sits on the root element, the rest on whatever scrolls inside it. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar {
+  width: var(--sb-size);
+  height: var(--sb-size);
+  background: var(--sb-track);
+}
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-track,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-thumb,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border: var(--sb-border) solid transparent;
+  border-radius: var(--sb-radius);
+  background-clip: padding-box;
+}
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-thumb:hover,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
+  background-clip: padding-box;
+}
+/* The little arrows at the ends; only the retro variant brings them back. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-button,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-button { display: none; }
+/* Where the two bars meet, so the corner does not stay the browser's grey. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-corner,
+:root[data-ap]:not([data-ap-skip~="scrollbar"]):where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-corner { background: var(--sb-track); }
+
+/* Tenký – out of the way, for people who want the content and not the furniture. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="slim"] { --sb-size: 8px; --sb-border: 2px; }
+
+/* S dráhou – the groove is drawn as well, so you can see how far down the page you are. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="track"] {
+  --sb-track: color-mix(in srgb, var(--text) 8%, var(--bg));
+  --sb-thumb: color-mix(in srgb, var(--text) 38%, transparent);
+  --sb-radius: var(--radius);
+}
+
+/* Farebný – the thumb takes the accent of the theme. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="accent"] {
+  --sb-thumb: color-mix(in srgb, var(--accent) 70%, transparent);
+  --sb-thumb-hover: var(--accent);
+}
+
+/* Nenápadný – barely there until the pointer comes near, then it shows itself. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="ghost"] {
+  --sb-size: 10px;
+  --sb-thumb: color-mix(in srgb, var(--text) 13%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Hranatý – square thumb in a bordered groove, the way scrollbars looked before they got soft.
+   Sits well under Retro 95, BIOS and the terminal themes. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="retro"] {
+  --sb-size: 15px;
+  --sb-radius: 0;
+  --sb-border: 0;
+  --sb-track: color-mix(in srgb, var(--text) 10%, var(--bg));
+  --sb-thumb: var(--bg-3);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 20%, var(--bg-3));
+}
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="retro"]::-webkit-scrollbar-thumb,
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="retro"] *::-webkit-scrollbar-thumb {
+  border: 1px solid var(--border);
+  /* The bevel is mixed from the theme's own text colour rather than from white, so it reads as
+     a raised edge on a light theme and stays a quiet highlight on a dark one. */
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--text) 22%, transparent),
+              inset -1px -1px 0 color-mix(in srgb, var(--bg-0) 60%, transparent);
+}
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="retro"]::-webkit-scrollbar-track,
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="retro"] *::-webkit-scrollbar-track {
+  border-left: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+/* Systémový – the browser's own bar as the operating system draws it, with the theme's colours
+   dropped as well. The rules above skip this variant entirely, so there is nothing to undo. */
+:root[data-ap]:not([data-ap-skip~="scrollbar"])[data-ap-v-scrollbar="system"] { scrollbar-color: auto !important; scrollbar-width: auto !important; }
 
 /* header – #header: logo, date, name day, user name and photo. */
 
@@ -839,6 +964,28 @@
 
 :root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="raised"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: 0 3px 7px color-mix(in srgb, var(--text) 16%, transparent) !important; transform: translateY(-1px); }
 :root[data-ap]:not([data-ap-skip~="buttons"])[data-ap-v-buttons="inset"] :where(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *) { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--text) 13%, transparent) !important; }
+
+/* The file picker, as in the attachment row of a new message. The button inside it is drawn by
+   the browser, which keeps its own light chrome no matter what the page around it does, while
+   the label on it inherits the page's text colour. On a dark theme that put white text on a
+   near-white button and the control read as an empty box. It is a button like the ones above,
+   so it takes the same tokens; the file name beside it is the page's own text. */
+:root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="file"]):not(.ap-ui *) { color: var(--text) !important; }
+:root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="file"]):not(.ap-ui *)::file-selector-button {
+  background: var(--button-bg) !important;
+  color: var(--button-fg) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: var(--button-radius) !important;
+  margin-right: 9px;
+  padding: 5px 12px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+:root[data-ap]:not([data-ap-skip~="buttons"]) :where(input[type="file"]):not(.ap-ui *)::file-selector-button:hover {
+  background: color-mix(in srgb, var(--accent) 5%, var(--button-bg)) !important;
+  border-color: var(--button-hover-border) !important;
+}
 
 /* fields – text inputs, selects and textareas. Checkboxes, radios, files and
    images are deliberately excluded (see checks.css). */
@@ -1576,6 +1723,11 @@
 }
 :root[data-ap-theme="nostalgia"] nav[aria-label="breadcrumb"] a { color: #831135 !important; }
 :root[data-ap-theme="nostalgia"] nav[aria-label="breadcrumb"] .breadcrumb-item.active span { color: #333333 !important; font-weight: 700; }
+/* The little house is an SVG filled from --nav-fg, which in this theme is the light ink of the
+   burgundy bar above. On this pale grey strip that left it almost invisible, so here it takes the
+   dark ink of the row it actually sits in. */
+:root[data-ap-theme="nostalgia"] nav[aria-label="breadcrumb"] .uf-icon svg { --uc-fill-inner: #333333 !important; }
+:root[data-ap-theme="nostalgia"] nav[aria-label="breadcrumb"] a:hover .uf-icon svg { --uc-fill-inner: #831135 !important; }
 
 /* The header sits before AIS's own .wholepage wrapper, so both sides of the seam are
    flattened: no margin of ours, and none of the page's own gap above the breadcrumb. */
@@ -1607,17 +1759,29 @@
   gap: 16px;
   padding-left: 12px;
 }
-/* AIS's file is mostly empty: the mark fills 36 of its 74px, so a plain height leaves it half
-   the size it looks. It is scaled to put the mark itself at the 47px the old banner had, and the
-   transparent border is pulled back off with negative margins so it does not push the name away.
-   The fractions are the file's own padding (19/74 a side), kept as calc so the two stay in step. */
+/* Every school serves a different file and they are not the same shape: STU's is wide (200×74),
+   SPU's 200×80, MENDELU's 200×100, VŠE's and VŠKK's are square (140×140). A plain height would
+   blow the square ones up to the width of half the bar, so the mark gets a box it has to fit
+   inside and keeps its own proportions within it. */
 :root[data-ap-theme="nostalgia"] #ap-retro-header .ap-n-mark {
+  height: 58px;
+  max-width: 230px;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+  filter: brightness(0) invert(1);
+}
+/* STU's file is the one exception: it is mostly empty, the mark fills 36 of its 74px, so fitted
+   like the others it comes out half the size it looks. It is scaled to put the mark itself at the
+   47px the old banner had and the transparent border is pulled back off with negative margins, so
+   it does not push the name away. The fractions are that file's own padding (19/74 a side), kept
+   as calc so the two stay in step. Matched on the file itself, so it applies to no one else. */
+:root[data-ap-theme="nostalgia"] #ap-retro-header .ap-n-mark[src*="/loga/stuba/"] {
   --mark-h: 96px;
   height: var(--mark-h);
-  width: auto;
+  max-width: none;
   margin-block: calc(var(--mark-h) * -19 / 74);
   margin-left: calc(var(--mark-h) * -19 / 74);
-  filter: brightness(0) invert(1);
 }
 :root[data-ap-theme="nostalgia"] #ap-retro-header .ap-n-uniname {
   color: #ffffff;
@@ -4026,3 +4190,103 @@
 /* High contrast: a selection must stay as legible as the text itself. */
 :root[data-ap][data-ap-theme="highcontrast"] ::selection { background: var(--accent); color: var(--on-accent); }
 :root[data-ap][data-ap-theme="console06"] ::selection { background: #34bdf2; color: #ffffff; }
+
+/* Tabuľa – a school blackboard: chalk on slate, hand-drawn frames and a wooden rail.
+   Everything is drawn with the chalk colours of the palette, so nothing is loaded from outside
+   and the board keeps working when the handwriting font is missing from the system. */
+
+:root[data-ap][data-ap-theme="tabula"] {
+  --tb-chalk: #f6f4ea;
+  --tb-faint: rgb(246 244 234 / .45);
+  --tb-yellow: #ffe9a8;
+  --tb-wood: #8a6a46;
+  --tb-dust:
+    radial-gradient(circle at 18% 22%, rgb(255 255 255 / .05), transparent 42%),
+    radial-gradient(circle at 76% 68%, rgb(255 255 255 / .045), transparent 38%),
+    radial-gradient(circle at 45% 88%, rgb(255 255 255 / .035), transparent 36%);
+  --card-border: var(--tb-faint);
+  --card-shadow: none;
+}
+/* Chalk dust the cloth left behind, and the wooden rail under the board. */
+:root[data-ap][data-ap-theme="tabula"], :root[data-ap][data-ap-theme="tabula"] body { background-image: var(--tb-dust) !important; }
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="header"]) #header {
+  background: var(--bg-0) !important; border-bottom: 4px solid var(--tb-wood) !important; box-shadow: 0 2px 6px rgb(0 0 0 / .35) !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="breadcrumb"]) nav[aria-label="breadcrumb"] {
+  background: transparent !important; border-bottom: 1px dashed var(--tb-faint) !important;
+}
+/* Cards are boxes drawn on the board, not panels laid on top of it. */
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .polozky-obal, #closed-sections .closed-section, .ap-panel, .uis-masonry-box, .uisLegend, .zasadky-container :is(table.zasadky-crit, table.zasadky-warning)) {
+  background: transparent !important; border: 2px dashed var(--tb-faint) !important; border-radius: 3px !important; box-shadow: none !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="cards"]) :is(#vsechny-polozky .sekce-nadpis, .ap-panel-head) {
+  background: transparent !important; border-bottom: 1px dashed var(--tb-faint) !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="cards"]) #vsechny-polozky .sekce-nadpis > b {
+  text-decoration: underline wavy var(--tb-yellow) !important; text-underline-offset: 5px !important; text-decoration-thickness: 1px !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="tables"]) :is(table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) {
+  background: transparent !important; border-bottom: 2px solid var(--tb-yellow) !important; color: var(--tb-yellow) !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="tables"]) table:has(tr.zahlavi) td { border-bottom: 1px dashed rgb(246 244 234 / .25) !important; }
+/* Buttons are circled by hand, so each corner rounds a little differently. */
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)) {
+  background: transparent !important; color: var(--tb-chalk) !important; border: 2px solid var(--tb-chalk) !important;
+  border-radius: 12px 7px 11px 8px !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="buttons"]) :is(:is(input[type="submit"], input[type="button"], input[type="reset"], button):not(.ap-ui *, .ui-datepicker *, #cookieconsent *)):hover {
+  background: rgb(246 244 234 / .12) !important;
+}
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="buttons"]) input[type="submit"]:not(.ap-ui *) { border-color: var(--tb-yellow) !important; color: var(--tb-yellow) !important; }
+/* Fields are a line to write on. */
+:root[data-ap][data-ap-theme="tabula"]:not([data-ap-skip~="fields"]) :is(:is(input:not([type="submit"], [type="button"], [type="reset"], [type="checkbox"], [type="radio"]), select, textarea):not(.ap-ui *, .ui-datepicker *)) {
+  background: transparent !important; color: var(--tb-chalk) !important;
+  border: 0 !important; border-bottom: 2px dashed var(--tb-faint) !important; border-radius: 0 !important;
+}
+:root[data-ap][data-ap-theme="tabula"] :is(a, button, input, select, textarea):focus-visible { outline: 2px dashed var(--tb-yellow) !important; outline-offset: 3px !important; }
+:root[data-ap][data-ap-theme="tabula"] ::selection { background: var(--tb-yellow); color: #22362c; }
+
+/* ===== Kurzor podľa témy =============================================================
+   Zapína sa v nastaveniach (Témy a režimy → Kurzor podľa témy) a nasadzuje sa len na zábavné
+   témy, preto `[data-ap-cursor]`. Kurzor sedí na `body`, nie na `*`: prehliadač má vlastné
+   pravidlá pre odkazy (ruka) a textové polia (I-beam) a tie majú prednosť pred zdedenou
+   hodnotou, takže ovládanie stránky ostáva čitateľné a mení sa len kurzor „nad ničím“.
+   Obrázky sú vložené priamo ako SVG, nič sa nesťahuje a v balíku nepribúda žiadny súbor. */
+
+/* Terminály: blikajúci blok, aký mala textová konzola. */
+:root[data-ap][data-ap-cursor][data-ap-theme="crt"] body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='17'%3E%3Crect x='1' y='1' width='8' height='15' fill='%2300ff66'/%3E%3C/svg%3E") 1 1, auto;
+}
+:root[data-ap][data-ap-cursor][data-ap-theme="amber"] body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='17'%3E%3Crect x='1' y='1' width='8' height='15' fill='%23ffb000'/%3E%3C/svg%3E") 1 1, auto;
+}
+
+/* 8-Bit Green: šípka poskladaná zo štvorcov, bez jediného šikmého okraja. */
+:root[data-ap][data-ap-cursor][data-ap-theme="green8"] body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='28' shape-rendering='crispEdges'%3E%3Cg transform='translate(2,2)'%3E%3Cpath d='M-2 -2h6v2h-6zM-2 0h2v2h-2zM2 0h4v2h-4zM-2 2h2v2h-2zM4 2h4v2h-4zM-2 4h2v2h-2zM6 4h4v2h-4zM-2 6h2v2h-2zM8 6h4v2h-4zM-2 8h2v2h-2zM10 8h4v2h-4zM-2 10h2v2h-2zM12 10h4v2h-4zM-2 12h2v2h-2zM14 12h4v2h-4zM-2 14h2v2h-2zM16 14h2v2h-2zM-2 16h2v2h-2zM10 16h8v2h-8zM-2 18h2v2h-2zM4 18h2v2h-2zM10 18h4v2h-4zM-2 20h2v2h-2zM2 20h6v2h-6zM12 20h2v2h-2zM-2 22h6v2h-6zM6 22h2v2h-2zM12 22h2v2h-2zM6 24h8v2h-8z' fill='%230f380f'/%3E%3Cpath d='M0 0h2v2h-2zM0 2h4v2h-4zM0 4h6v2h-6zM0 6h8v2h-8zM0 8h10v2h-10zM0 10h12v2h-12zM0 12h14v2h-14zM0 14h16v2h-16zM0 16h10v2h-10zM0 18h4v2h-4zM6 18h4v2h-4zM0 20h2v2h-2zM8 20h4v2h-4zM8 22h4v2h-4z' fill='%239bbc0f'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto;
+}
+
+/* Staré okná: hrubá biela šípka s čiernym obrysom. */
+:root[data-ap][data-ap-cursor]:is([data-ap-theme="retro95"], [data-ap-theme="systemx"]) body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='26'%3E%3Cpath d='M3 2 L3 19 L7.5 15 L10.5 22 L13.5 20.5 L10.5 14 L16 14 Z' fill='%23ffffff' stroke='%23000000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+}
+
+/* Tabuľa: kúsok kriedy so žltou špičkou, nasmerovaný do bodu, kde sa píše. */
+:root[data-ap][data-ap-cursor][data-ap-theme="tabula"] body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg transform='rotate(-38 13 13)'%3E%3Crect x='10' y='4' width='6' height='16' rx='1.5' fill='%23f6f4ea' stroke='%23cbd8c9' stroke-width='.8'/%3E%3Crect x='10' y='4' width='6' height='3.5' rx='1.5' fill='%23ffe9a8'/%3E%3C/g%3E%3C/svg%3E") 6 5, auto;
+}
+
+/* Výkres: zameriavač, ktorý prehliadač kreslí sám – presne to, čo patrí k rysovaniu. */
+:root[data-ap][data-ap-cursor][data-ap-theme="blueprint"] body { cursor: crosshair; }
+
+
+/* Nad odkazom a tlačidlom prehliadač nasadzuje vlastnú ruku, takže kurzor témy tam zmizol a
+   zablikal späť systémový – presne na prvkoch, po ktorých človek najčastejšie chodí. Preto ho
+   držíme aj tam. Textové polia si I-beam nechávajú: ten nie je ozdoba, ale ukazuje, kam sa píše,
+   a klikateľnosť odkazu je aj tak vidieť na podčiarknutí a farbe. */
+:root[data-ap][data-ap-cursor][data-ap-theme="crt"] :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='17'%3E%3Crect x='1' y='1' width='8' height='15' fill='%2300ff66'/%3E%3C/svg%3E") 1 1, auto; }
+:root[data-ap][data-ap-cursor][data-ap-theme="amber"] :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='17'%3E%3Crect x='1' y='1' width='8' height='15' fill='%23ffb000'/%3E%3C/svg%3E") 1 1, auto; }
+:root[data-ap][data-ap-cursor][data-ap-theme="green8"] :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='28' shape-rendering='crispEdges'%3E%3Cg transform='translate(2,2)'%3E%3Cpath d='M-2 -2h6v2h-6zM-2 0h2v2h-2zM2 0h4v2h-4zM-2 2h2v2h-2zM4 2h4v2h-4zM-2 4h2v2h-2zM6 4h4v2h-4zM-2 6h2v2h-2zM8 6h4v2h-4zM-2 8h2v2h-2zM10 8h4v2h-4zM-2 10h2v2h-2zM12 10h4v2h-4zM-2 12h2v2h-2zM14 12h4v2h-4zM-2 14h2v2h-2zM16 14h2v2h-2zM-2 16h2v2h-2zM10 16h8v2h-8zM-2 18h2v2h-2zM4 18h2v2h-2zM10 18h4v2h-4zM-2 20h2v2h-2zM2 20h6v2h-6zM12 20h2v2h-2zM-2 22h6v2h-6zM6 22h2v2h-2zM12 22h2v2h-2zM6 24h8v2h-8z' fill='%230f380f'/%3E%3Cpath d='M0 0h2v2h-2zM0 2h4v2h-4zM0 4h6v2h-6zM0 6h8v2h-8zM0 8h10v2h-10zM0 10h12v2h-12zM0 12h14v2h-14zM0 14h16v2h-16zM0 16h10v2h-10zM0 18h4v2h-4zM6 18h4v2h-4zM0 20h2v2h-2zM8 20h4v2h-4zM8 22h4v2h-4z' fill='%239bbc0f'/%3E%3C/g%3E%3C/svg%3E") 2 2, auto; }
+:root[data-ap][data-ap-cursor]:is([data-ap-theme="retro95"], [data-ap-theme="systemx"]) :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='26'%3E%3Cpath d='M3 2 L3 19 L7.5 15 L10.5 22 L13.5 20.5 L10.5 14 L16 14 Z' fill='%23ffffff' stroke='%23000000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto; }
+:root[data-ap][data-ap-cursor][data-ap-theme="tabula"] :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg transform='rotate(-38 13 13)'%3E%3Crect x='10' y='4' width='6' height='16' rx='1.5' fill='%23f6f4ea' stroke='%23cbd8c9' stroke-width='.8'/%3E%3Crect x='10' y='4' width='6' height='3.5' rx='1.5' fill='%23ffe9a8'/%3E%3C/g%3E%3C/svg%3E") 6 5, auto; }
+:root[data-ap][data-ap-cursor][data-ap-theme="blueprint"] :is(a[href], button, summary, [role="button"], label, input[type="checkbox"], input[type="radio"], select) { cursor: crosshair; }

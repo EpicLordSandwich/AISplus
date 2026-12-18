@@ -67,6 +67,25 @@ $[data-ap-hide-operinfo] .operinfo { display: none !important; }
 
 @media print {
   $, $ body { background: #ffffff !important; color: #000000 !important; }
+  /* Only the page itself used to turn white: the cards, the header and the table headings kept
+     the surfaces of the theme, so a schedule printed from a dark theme came out as black boxes
+     on white paper. The surfaces are built from these tokens, so neutralising them here lets
+     every part print as plain paper under any theme. The accent and the state colours stay,
+     because they carry meaning the print still needs. */
+  $ {
+    --bg-0: #ffffff !important; --bg: #ffffff !important; --bg-2: #ffffff !important; --bg-3: #f2f2f2 !important;
+    --text: #000000 !important; --muted: #333333 !important; --on-header: #000000 !important;
+    --border: #999999 !important; --border-strong: #666666 !important;
+    --card-bg: #ffffff !important; --card-border: #999999 !important; --card-shadow: none !important;
+    --chip-bg: #ffffff !important; --surface-raised: #ffffff !important;
+  }
+  /* A few themes paint these surfaces themselves instead of through the tokens, and those rules
+     are written to beat the components, so they survive the block above. They are matched here
+     one step more narrowly ([data-ap-mode] is always set) to keep the paper clean. */
+  :root[data-ap][data-ap-theme][data-ap-mode]:not([data-ap-skip~="page"]) :is(#header, nav[aria-label="breadcrumb"], #vsechny-polozky .polozky-obal, #vsechny-polozky .sekce-nadpis, #closed-sections .closed-section, .ap-panel, .ap-panel-head, table:has(tr.zahlavi) :is(th.zahlavi, tr.zahlavi > td)) {
+    background: #ffffff !important; background-image: none !important;
+    color: #000000 !important; box-shadow: none !important; text-shadow: none !important;
+  }
 }
 
 

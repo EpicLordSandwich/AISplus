@@ -1,0 +1,105 @@
+/* scrollbar – the page's own scrollbar and the ones inside panels, tables and text areas.
+
+   Two mechanisms exist and they do not mix: the standard `scrollbar-color` / `scrollbar-width`,
+   which base.css and several themes already set, and the `::-webkit-scrollbar` pseudo-elements,
+   which can actually change the shape. Chrome ignores the pseudo-elements as soon as
+   `scrollbar-color` is set on the element, so every variant below hands those back to `auto`
+   first. The default variant is written as the absence of the attribute, so it touches nothing
+   and a theme's own scrollbar colours keep working exactly as before for anyone who does not
+   pick a shape.
+
+   The guard sits in `:where()` so it adds nothing to specificity: without that, the shared rules
+   below outweighed the per-variant ones that follow them and every variant came out the same. */
+
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) {
+  scrollbar-color: auto !important;
+  scrollbar-width: auto !important;
+  /* The thumb is drawn from the text colour so it follows every theme, light or dark, without a
+     palette entry of its own. Any of these can be overridden from a theme or from custom CSS. */
+  --sb-size: 12px;
+  --sb-thumb: color-mix(in srgb, var(--text) 30%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 48%, transparent);
+  --sb-track: transparent;
+  --sb-radius: 999px;
+  --sb-border: 3px;
+}
+
+/* The page's own bar sits on the root element, the rest on whatever scrolls inside it. */
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar {
+  width: var(--sb-size);
+  height: var(--sb-size);
+  background: var(--sb-track);
+}
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-track,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-thumb,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border: var(--sb-border) solid transparent;
+  border-radius: var(--sb-radius);
+  background-clip: padding-box;
+}
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-thumb:hover,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
+  background-clip: padding-box;
+}
+/* The little arrows at the ends; only the retro variant brings them back. */
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-button,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-button { display: none; }
+/* Where the two bars meet, so the corner does not stay the browser's grey. */
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"]))::-webkit-scrollbar-corner,
+$:where([data-ap-v-scrollbar]):where(:not([data-ap-v-scrollbar="system"])) *::-webkit-scrollbar-corner { background: var(--sb-track); }
+
+/* Tenký – out of the way, for people who want the content and not the furniture. */
+$[data-ap-v-scrollbar="slim"] { --sb-size: 8px; --sb-border: 2px; }
+
+/* S dráhou – the groove is drawn as well, so you can see how far down the page you are. */
+$[data-ap-v-scrollbar="track"] {
+  --sb-track: color-mix(in srgb, var(--text) 8%, var(--bg));
+  --sb-thumb: color-mix(in srgb, var(--text) 38%, transparent);
+  --sb-radius: var(--radius);
+}
+
+/* Farebný – the thumb takes the accent of the theme. */
+$[data-ap-v-scrollbar="accent"] {
+  --sb-thumb: color-mix(in srgb, var(--accent) 70%, transparent);
+  --sb-thumb-hover: var(--accent);
+}
+
+/* Nenápadný – barely there until the pointer comes near, then it shows itself. */
+$[data-ap-v-scrollbar="ghost"] {
+  --sb-size: 10px;
+  --sb-thumb: color-mix(in srgb, var(--text) 13%, transparent);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Hranatý – square thumb in a bordered groove, the way scrollbars looked before they got soft.
+   Sits well under Retro 95, BIOS and the terminal themes. */
+$[data-ap-v-scrollbar="retro"] {
+  --sb-size: 15px;
+  --sb-radius: 0;
+  --sb-border: 0;
+  --sb-track: color-mix(in srgb, var(--text) 10%, var(--bg));
+  --sb-thumb: var(--bg-3);
+  --sb-thumb-hover: color-mix(in srgb, var(--text) 20%, var(--bg-3));
+}
+$[data-ap-v-scrollbar="retro"]::-webkit-scrollbar-thumb,
+$[data-ap-v-scrollbar="retro"] *::-webkit-scrollbar-thumb {
+  border: 1px solid var(--border);
+  /* The bevel is mixed from the theme's own text colour rather than from white, so it reads as
+     a raised edge on a light theme and stays a quiet highlight on a dark one. */
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--text) 22%, transparent),
+              inset -1px -1px 0 color-mix(in srgb, var(--bg-0) 60%, transparent);
+}
+$[data-ap-v-scrollbar="retro"]::-webkit-scrollbar-track,
+$[data-ap-v-scrollbar="retro"] *::-webkit-scrollbar-track {
+  border-left: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+/* Systémový – the browser's own bar as the operating system draws it, with the theme's colours
+   dropped as well. The rules above skip this variant entirely, so there is nothing to undo. */
+$[data-ap-v-scrollbar="system"] { scrollbar-color: auto !important; scrollbar-width: auto !important; }

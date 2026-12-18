@@ -29,10 +29,12 @@ CLOSED = '''<div id="closed-sections">
 </div><div class="menitko-all"><a href="#">Otvoriť všetko</a></div>'''
 
 
-def open_page(b, theme, name):
+def open_page(b, theme, name, own=True):
+    avatar = ({'mode': 'custom', 'dataUrl': OWN, 'url': '', 'source': '', 'crop': None} if own
+              else {'mode': 'ais', 'dataUrl': '', 'url': '', 'source': '', 'crop': None})
     store = {'local': {
         'settings': {'theme': theme, 'mode': 'light', 'ui': {'order': ['today'], 'today': True}},
-        'profile': {'nick': 'Oliver', 'avatar': {'mode': 'custom', 'dataUrl': OWN, 'url': '', 'source': '', 'crop': None}},
+        'profile': {'nick': 'Oliver', 'avatar': avatar},
     }, 'sync': {}}
     body = f'{HEADER}<div id="stranka"><main><div id="menitko"></div>{cards}{CLOSED}</main></div>'
     return open_ais(b, store, body, name, '?lang=sk', head=style)
@@ -54,6 +56,26 @@ with sync_playwright() as p:
         check(got['src'] == OWN and got['cls'], f'{label} ({theme}): the uploaded photo is shown {got["src"][:32]}…')
         pg.close()
 
+    # A theme that tints or frames the photo has to reach the photo AIS itself serves, not only
+    # an uploaded one. The class carrying that styling used to be put on only where the photo was
+    # being swapped, so on the AIS photo the CRT green and the 8-bit dithering did nothing.
+    READ = """() => { const i = document.querySelector('#pfp img');
+        return { src: i.getAttribute('src'), cls: i.classList.contains('ap-avatar'),
+                 filter: getComputedStyle(i).filter }; }"""
+    for theme in ['crt', 'green8', 'amber']:
+        pg = open_page(b, theme, '_avt_ais', own=False)
+        got = pg.evaluate(READ)
+        check(got['src'] == AIS_PHOTO, f"{theme}: AIS's own photo is left in place ({got['src']})")
+        check(got['cls'], f'{theme}: the theme styles the AIS photo too')
+        check(got['filter'] != 'none', f"{theme}: the theme's tint reaches it ({got['filter'][:40]})")
+        pg.close()
+
+    # A plain theme leaves the photo as it is, tint and all.
+    pg = open_page(b, 'default', '_avt_plain', own=False)
+    got = pg.evaluate(READ)
+    check(got['filter'] == 'none', f"a general theme does not tint the photo ({got['filter'][:40]})")
+    pg.close()
+
     # Every theme that paints cards must paint the closed ones the same way.
     for theme in ['retro95', 'comic', 'skeuo', 'blueprint', 'cloudcity', 'bios', 'green8', 'bluepanel', 'newspaper', 'console06']:
         pg = open_page(b, theme, '_cls')
@@ -70,5 +92,5 @@ with sync_playwright() as p:
     pg.close()
 
     b.close()
-cleanup('_avt', '_cls', '_var')
+cleanup('_avt_ais', '_avt_plain', '_avt', '_cls', '_var')
 done()
